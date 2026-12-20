@@ -1,8 +1,9 @@
 package base
 
 import (
-	"sillo/sillo/internal/objects"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestAssert(t *testing.T) {

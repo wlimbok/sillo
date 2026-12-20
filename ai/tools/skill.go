@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/ai/skill"
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/skill"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/jsonschema"
 )
 
 // Skill 把 skill 暴露成工具。Roots 交给 skill.Reader。Def 和 Call 只处理工具参数和文本结果。

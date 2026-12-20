@@ -3,11 +3,11 @@ package graph
 import (
 	"encoding/json"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"slices"
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // state 保存graph调度现场；节点output和shared分别独立持有。

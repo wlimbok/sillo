@@ -3,10 +3,11 @@ package runtime
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
 	"strings"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // GetPromise 返回当前 frame 中名为 name 的 Promise 的 id、status、result 和 error。

@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/builtin/runtime"
-	"sillo/sillo/graph"
-	"sillo/sillo/storer"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/builtin/runtime"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/storer"
 )
 
 func runToolDefinition(t *testing.T, name string, actor graph.Actor) spec.ToolDef {

@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/jsonschema"
 )
 
 func textPart(content string) spec.Part {

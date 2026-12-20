@@ -2,7 +2,7 @@
 
 ## 定位
 
-`sillo/sillo/ir` 提供可序列化的 Graph 描述、严格 JSON 解码、结构与类型校验、builtin catalog，以及到 `workflow/graph.Builder` 的编译入口。
+`github.com/wlimbok/sillo/ir` 提供可序列化的 Graph 描述、严格 JSON 解码、结构与类型校验、builtin catalog，以及到 `workflow/graph.Builder` 的编译入口。
 
 IR 只描述构图信息，不描述 Launch 时的 `Slot`、`Storer`、`ThreadId`、checkpoint 或 runtime input。
 

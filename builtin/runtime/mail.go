@@ -3,10 +3,11 @@ package runtime
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
 	"strings"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // PostMail 向 frameId 指定的、正在运行的 frame 投递 mails。

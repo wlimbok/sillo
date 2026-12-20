@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/llms"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/llms"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func mustLLM(t *testing.T, resource any) spec.LLM {

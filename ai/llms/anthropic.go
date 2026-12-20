@@ -7,13 +7,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/utils"
-	"sillo/sillo/ai/spec"
 	"maps"
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 type Anthropic struct {

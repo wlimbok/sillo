@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 func splitLines(text string) []string {

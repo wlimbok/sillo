@@ -3,7 +3,6 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
 	"sync"
@@ -11,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type runtime struct {

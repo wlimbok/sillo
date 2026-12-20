@@ -3,12 +3,13 @@ package spec
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
 	"mime"
 	"net/url"
 	"sort"
 	"strings"
+
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 const (

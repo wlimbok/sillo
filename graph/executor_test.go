@@ -3,10 +3,11 @@ package graph
 import (
 	"context"
 	"errors"
-	"sillo/sillo/internal/objects"
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type returnedErrorNode struct{}

@@ -2,9 +2,10 @@ package graph
 
 import (
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // from,to,flag

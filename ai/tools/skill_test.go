@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 func TestSkillToolWrapsRead(t *testing.T) {

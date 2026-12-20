@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
-	"sillo/sillo/ir"
-	"sillo/sillo/storer"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/ir"
+	"github.com/wlimbok/sillo/storer"
 )
 
 type irChallengeRunResult struct {

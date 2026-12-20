@@ -2,11 +2,12 @@ package base
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestCalculate(t *testing.T) {

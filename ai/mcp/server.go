@@ -8,7 +8,7 @@ import (
 	"mime"
 	"strings"
 
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 // Server 包装一个已经连上的 server。它不建立连接。

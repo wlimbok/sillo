@@ -13,10 +13,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/internal/cmdtree"
-	"sillo/sillo/internal/local"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/cmdtree"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/local"
 )
 
 // ReadFile 读取文本、图片、PDF 和 Jupyter notebook。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。工具说明不写这个限制。

@@ -3,9 +3,10 @@ package runtime
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // SetFrameName 设置当前 frame 的名称；name 可通过 config 或 input 提供，input 优先。空字符串清除名称。

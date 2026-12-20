@@ -2,10 +2,11 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestMutexSerializesCriticalSections(t *testing.T) {

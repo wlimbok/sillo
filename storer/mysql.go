@@ -5,11 +5,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"sillo/sillo/graph"
 
 	"github.com/go-sql-driver/mysql"
 	"github.com/gocraft/dbr/v2"
 	"github.com/gocraft/dbr/v2/dialect"
+	"github.com/wlimbok/sillo/graph"
 )
 
 var _ graph.Storer = (*Mysql)(nil)

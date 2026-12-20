@@ -3,10 +3,11 @@ package runtime
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
 	"strings"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // GetCargo 从当前 frame 的 cargo 读取 key，返回 exists 和 value。

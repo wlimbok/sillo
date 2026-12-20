@@ -2,9 +2,10 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"sync"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestNodeOutputDoesNotWriteShared(t *testing.T) {

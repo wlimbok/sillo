@@ -2,11 +2,12 @@ package runtime
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/graph"
 	"strings"
 	"testing"
+
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestGetPromise(t *testing.T) {

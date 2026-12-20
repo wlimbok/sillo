@@ -4,13 +4,13 @@
 package sillo_test
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo"
-	"sillo/sillo/ai/llms"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/ai/tools"
+	"github.com/wlimbok/sillo"
+	"github.com/wlimbok/sillo/ai/llms"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/tools"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 
-	"sillo/sillo/graph"
 	"log"
 	"os"
 	"testing"

@@ -5,10 +5,11 @@ package sillo_test
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
-	"sillo/sillo/storer"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/storer"
 )
 
 func TestManualGraphSuspendResume(t *testing.T) {

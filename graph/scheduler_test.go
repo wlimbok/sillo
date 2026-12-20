@@ -3,7 +3,6 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"reflect"
 	"slices"
 	"strings"
@@ -11,6 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestSelfDockUsesAsyncBookToChooseChildOrReentry(t *testing.T) {

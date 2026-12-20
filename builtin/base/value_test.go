@@ -1,12 +1,12 @@
 package base
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestPass(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func routeInput(t *testing.T, router graph.Router, input map[string]*objects.Value) []graph.Route {

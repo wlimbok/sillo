@@ -4,10 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sillo/sillo/internal/utils"
 	"log"
 	"reflect"
 	"unsafe"
+
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 // Value 是一次初始化的只读值容器；构造和读取都会隔离内部数据。

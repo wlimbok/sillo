@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // Tools 是资源节点。它交出一个 spec.ToolGetter，输出 toolKey。它不从输入构造工具，也不复制工具表。

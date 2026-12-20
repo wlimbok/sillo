@@ -2,11 +2,12 @@ package ir
 
 import (
 	"fmt"
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/graph"
 	"maps"
 	"slices"
 	"time"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
 )
 
 type ActorFactory func(spec ActorSpec) (graph.Actor, error)

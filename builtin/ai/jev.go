@@ -3,9 +3,9 @@ package ai
 import (
 	"context"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/jev"
-	"sillo/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/ai/jev"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // Jev 把 state、questions 和 assets 发给 System One，返回 answers、model 和 usage。

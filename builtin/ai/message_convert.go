@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"strings"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 const (

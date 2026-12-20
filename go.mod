@@ -1,4 +1,4 @@
-module sillo/sillo
+module github.com/wlimbok/sillo
 
 go 1.25.0
 

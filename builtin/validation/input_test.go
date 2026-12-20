@@ -1,10 +1,11 @@
 package validation
 
 import (
-	"sillo/sillo/internal/objects"
 	"math"
 	"reflect"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestValueEqualComparesNestedNumbers(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 func resultText(t *testing.T, result []spec.Part) string {

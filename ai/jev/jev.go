@@ -9,9 +9,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"sillo/sillo/ai/spec"
 	"net/http"
 	"strings"
+
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 const (

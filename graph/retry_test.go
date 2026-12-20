@@ -3,11 +3,12 @@ package graph
 import (
 	"context"
 	"errors"
-	"sillo/sillo/internal/objects"
 	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func retryNodePolicy(retry RetryPolicy) *NodePolicy {

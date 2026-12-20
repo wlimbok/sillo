@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/ir"
+	"github.com/wlimbok/sillo/ir"
 )
 
 func TestDecodeJSONUsesCurrentNodeShape(t *testing.T) {

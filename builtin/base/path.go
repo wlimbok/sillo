@@ -4,8 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // PathAbs 返回 path 的绝对路径。

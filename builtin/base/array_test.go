@@ -2,10 +2,11 @@ package base
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"reflect"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestArrayNodes(t *testing.T) {

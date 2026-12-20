@@ -3,7 +3,8 @@ package storer
 import (
 	"encoding/json"
 	"fmt"
-	"sillo/sillo/graph"
+
+	"github.com/wlimbok/sillo/graph"
 )
 
 // ValidateCheckpoint 校验 Storer 写入所需的身份字段和 JSON payload。

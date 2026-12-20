@@ -2,8 +2,9 @@ package graph
 
 import (
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"slices"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func (rt *runtime) postMail(t *task, target string, mails ...Mail) error {

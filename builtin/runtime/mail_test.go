@@ -2,11 +2,12 @@ package runtime
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestPostMailTargetsRunningChildFrame(t *testing.T) {

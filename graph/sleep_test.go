@@ -3,10 +3,11 @@ package graph
 import (
 	"context"
 	"errors"
-	"sillo/sillo/internal/objects"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestSleepParksSameTaskUntilReadyAt(t *testing.T) {

@@ -2,8 +2,9 @@ package graph
 
 import (
 	"fmt"
-	"sillo/sillo/internal/slicesx"
 	"strings"
+
+	"github.com/wlimbok/sillo/internal/slicesx"
 )
 
 type islandInfo struct {

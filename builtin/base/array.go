@@ -3,12 +3,13 @@ package base
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
 	"math"
 	"reflect"
 	"slices"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // ArrayFrom 按输入字段名的字典序组成数组，result 是值，keys 是对应的字段名。

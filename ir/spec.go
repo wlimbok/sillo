@@ -1,6 +1,6 @@
 package ir
 
-import "sillo/sillo/internal/jsonschema"
+import "github.com/wlimbok/sillo/internal/jsonschema"
 
 const (
 	TypeAny     = "any"

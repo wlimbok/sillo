@@ -2,8 +2,9 @@ package graph
 
 import (
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func (rt *runtime) frameOutput(frameId, nodeName string) map[string]*objects.Value {

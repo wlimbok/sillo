@@ -1,11 +1,12 @@
 package sillo_test
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/example"
-	"sillo/sillo/graph"
 	"sort"
 	"testing"
+
+	"github.com/wlimbok/sillo/example"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestKeymapWorkflowRoutesComputedResult(t *testing.T) {

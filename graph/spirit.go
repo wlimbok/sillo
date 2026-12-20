@@ -3,11 +3,12 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type ctxKey string

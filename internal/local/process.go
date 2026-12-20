@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"sillo/sillo/internal/cmdtree"
+	"github.com/wlimbok/sillo/internal/cmdtree"
 )
 
 // Run 用本机 bash -c 执行一条命令，返回 stdout、stderr 和退出码。

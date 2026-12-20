@@ -3,10 +3,10 @@ package example
 import (
 	"context"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/builtin/runtime"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/builtin/runtime"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func NewKeymapWorkflow() (*graph.Graph, error) {

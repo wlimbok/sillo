@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/ai/tools"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/tools"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func namedToolDef(ctx context.Context, node, name string, definition spec.ToolDef) (map[string]*objects.Value, error) {

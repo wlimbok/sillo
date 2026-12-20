@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type emittedMessagePart struct {

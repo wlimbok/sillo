@@ -3,9 +3,9 @@ package example
 import (
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
-	"sillo/sillo/storer"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/storer"
 )
 
 type challengeRunResult struct {

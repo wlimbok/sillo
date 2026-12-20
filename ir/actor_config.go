@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"strings"
 
-	"sillo/sillo/internal/utils"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 // configSpec 描述一份 config 接受哪些字段。

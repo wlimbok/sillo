@@ -3,9 +3,10 @@ package runtime
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"maps"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // Suspend 用当前全部输入作为挂起消息暂停任务。恢复执行时，输出是 resume 传入的值。

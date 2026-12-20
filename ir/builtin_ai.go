@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"maps"
 
-	"sillo/sillo/internal/utils"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/ai"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/ai"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 func registerAIBuiltins(compiler *Compiler) {

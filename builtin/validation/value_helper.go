@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"sillo/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func DereferenceValue(value any) reflect.Value {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestSkillNodeLoadsNamedSkill(t *testing.T) {

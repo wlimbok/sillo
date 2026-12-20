@@ -3,11 +3,12 @@ package base
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
 	"maps"
 	"reflect"
 	"sort"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // ObjectFrom 把全部输入字段组成一个对象，字段名就是输入名，写入 result。

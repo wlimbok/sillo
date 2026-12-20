@@ -3,12 +3,13 @@ package graph
 import (
 	"context"
 	"encoding/json"
-	"sillo/sillo/internal/objects"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type launchContextKey struct{}

@@ -2,10 +2,11 @@ package base
 
 import (
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
 	"math"
 	"reflect"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func requireNonNegativeIntegerInput(input map[string]*objects.Value, key string) (int, error) {

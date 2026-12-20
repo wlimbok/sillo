@@ -2,12 +2,13 @@ package action_test
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/action"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/wlimbok/sillo/builtin/action"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestHTTPRequest(t *testing.T) {

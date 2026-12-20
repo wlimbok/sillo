@@ -1,9 +1,10 @@
 package runtime
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestEmitEventAndListEventHistory(t *testing.T) {

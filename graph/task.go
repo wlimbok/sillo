@@ -3,12 +3,13 @@ package graph
 import (
 	"context"
 	"errors"
-	"sillo/sillo/internal/objects"
 	"log"
 	"maps"
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // command 是进入 frame 调度层的命令；普通命令来自 graph edge。

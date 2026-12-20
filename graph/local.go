@@ -3,7 +3,8 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type localNodes struct {

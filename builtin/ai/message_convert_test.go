@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestToolDefFromObject(t *testing.T) {

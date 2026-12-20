@@ -2,10 +2,11 @@ package runtime
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestSleepNodeRejectsDuration(t *testing.T) {

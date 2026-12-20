@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
 )
 
 func TestServerToolsUsesListAndCall(t *testing.T) {

@@ -3,9 +3,10 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"strings"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type mutexState struct {

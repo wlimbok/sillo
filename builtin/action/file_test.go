@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/action"
-	"sillo/sillo/graph"
-	"sillo/sillo/ir"
+	"github.com/wlimbok/sillo/builtin/action"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/ir"
 )
 
 func TestFileReadReturnsSelectedText(t *testing.T) {

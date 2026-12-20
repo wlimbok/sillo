@@ -3,8 +3,9 @@ package storer
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/graph"
 	"sync"
+
+	"github.com/wlimbok/sillo/graph"
 )
 
 var _ graph.Storer = (*Memory)(nil)

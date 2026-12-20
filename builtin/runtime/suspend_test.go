@@ -1,10 +1,11 @@
 package runtime
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
-	"sillo/sillo/storer"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/storer"
 )
 
 func TestSuspendResumesWithInjectedValue(t *testing.T) {

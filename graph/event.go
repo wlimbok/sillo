@@ -1,9 +1,10 @@
 package graph
 
 import (
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func (e Event) clone() Event {

@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/internal/local"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/local"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // Bash 用本机 bash -c 执行一条命令，返回 stdout、stderr 和退出码。

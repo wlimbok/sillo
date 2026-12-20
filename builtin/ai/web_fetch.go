@@ -3,12 +3,12 @@ package ai
 import (
 	"context"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/action"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/action"
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。

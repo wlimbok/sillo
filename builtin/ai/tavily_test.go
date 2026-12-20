@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

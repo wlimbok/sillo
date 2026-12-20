@@ -1,7 +1,7 @@
 package ir
 
 import (
-	"sillo/sillo/builtin/action"
+	"github.com/wlimbok/sillo/builtin/action"
 )
 
 func registerActionBuiltins(compiler *Compiler) {

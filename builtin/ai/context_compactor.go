@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func NewContextCompactorComponentFactory(llm spec.LLM, threshold, latest uint, prompt string) graph.ComponentFactory {

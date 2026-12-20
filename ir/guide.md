@@ -2,7 +2,7 @@
 
 ## Role
 
-`sillo/sillo/ir` provides a serializable Graph description, strict JSON decoding, structural and type checks, the builtin catalog, and the compile entry to `workflow/graph.Builder`.
+`github.com/wlimbok/sillo/ir` provides a serializable Graph description, strict JSON decoding, structural and type checks, the builtin catalog, and the compile entry to `workflow/graph.Builder`.
 
 IR describes only how the graph is built. It does not describe Launch-time `Slot`, `Storer`, `ThreadId`, checkpoint, or runtime input.
 

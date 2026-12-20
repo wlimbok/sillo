@@ -3,9 +3,9 @@ package ai
 import (
 	"context"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // SpawnAgentToolDef 返回启动子 agent 的 toolDef。name 和 task 必填。messages 每项是 role 和 parts。allowedTools 里的每个名字都从调用方当前已有的工具里选。

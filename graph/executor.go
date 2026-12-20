@@ -3,9 +3,10 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func startFn(ctx context.Context, m map[string]*objects.Value) (map[string]*objects.Value, error) {

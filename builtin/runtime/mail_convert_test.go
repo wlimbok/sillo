@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestMailObjectConversionRoundTrip(t *testing.T) {

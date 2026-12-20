@@ -2,9 +2,10 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"strings"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func runTestRouter(t *testing.T, router any, input map[string]*objects.Value) ([]Route, error) {

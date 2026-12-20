@@ -1,8 +1,8 @@
 package ir
 
 import (
-	"sillo/sillo/builtin/runtime"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/builtin/runtime"
+	"github.com/wlimbok/sillo/graph"
 )
 
 func registerRuntimeBuiltins(compiler *Compiler) {

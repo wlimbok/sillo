@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/ai/tavily"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/ai/tavily"
+	"github.com/wlimbok/sillo/internal/jsonschema"
 )
 
 // TavilySearch 把 Tavily 搜索暴露成工具。ApiKey 交给 tavily.Client。Def 和 Call 只处理工具参数和文本结果。

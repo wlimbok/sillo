@@ -10,9 +10,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/internal/local"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/internal/local"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 const (

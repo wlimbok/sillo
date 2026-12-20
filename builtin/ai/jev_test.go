@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/jev"
+	"github.com/wlimbok/sillo/ai/jev"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestJevChoiceFromObjectAndRequest(t *testing.T) {

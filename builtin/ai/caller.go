@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
 
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
 )
 
 // ToolCaller 执行一个 tool-call，调用对应的函数工具，并返回结果 parts。

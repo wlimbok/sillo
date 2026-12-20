@@ -1,8 +1,9 @@
 package spec
 
 import (
-	"sillo/sillo/internal/objects"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 type recordedEvent struct {

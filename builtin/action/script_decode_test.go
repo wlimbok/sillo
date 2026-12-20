@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestDecodeScriptOutput(t *testing.T) {

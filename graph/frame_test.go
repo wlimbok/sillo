@@ -3,11 +3,12 @@ package graph
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestFrameSuspendLetsOtherFramesFinishAndPreservesState(t *testing.T) {

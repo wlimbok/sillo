@@ -3,8 +3,9 @@ package storer
 import (
 	"context"
 	"errors"
-	"sillo/sillo/graph"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
 )
 
 func TestMemoryIsolatesGraphs(t *testing.T) {

@@ -2,12 +2,13 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestPostMailResolvesNameAndFallsBackToId(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"sillo/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestPathAbs(t *testing.T) {

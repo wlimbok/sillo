@@ -1,9 +1,10 @@
 package base
 
 import (
-	"sillo/sillo/internal/objects"
 	"reflect"
 	"testing"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestStringNodes(t *testing.T) {

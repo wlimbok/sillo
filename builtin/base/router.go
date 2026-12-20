@@ -3,13 +3,14 @@ package base
 import (
 	"context"
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/builtin/validation"
-	"sillo/sillo/graph"
 	"maps"
 	"slices"
 	"sort"
 	"strconv"
+
+	"github.com/wlimbok/sillo/builtin/validation"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 // BoolRouter 按布尔 value 选择 true 或 false 分支，并返回该分支上的路由。

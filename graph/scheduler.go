@@ -3,13 +3,13 @@ package graph
 import (
 	"cmp"
 	"fmt"
-	"sillo/sillo/internal/objects"
 	"maps"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func (rt *runtime) active() bool {

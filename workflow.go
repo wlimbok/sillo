@@ -3,12 +3,12 @@ package sillo
 import (
 	"fmt"
 
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/builtin/ai"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/builtin/runtime"
-	"sillo/sillo/graph"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/builtin/ai"
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/builtin/runtime"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 const (

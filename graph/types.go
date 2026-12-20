@@ -2,8 +2,9 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 const (

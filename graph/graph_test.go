@@ -2,11 +2,12 @@ package graph
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func runStatus(run *Run) string {

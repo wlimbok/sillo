@@ -2,10 +2,11 @@ package runtime
 
 import (
 	"context"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"strings"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestSetFrameNameUsesInputAndAllowsRenaming(t *testing.T) {

@@ -2,13 +2,14 @@ package ir
 
 import (
 	"fmt"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/internal/utils"
-	"sillo/sillo/builtin/base"
-	"sillo/sillo/graph"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/wlimbok/sillo/builtin/base"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 func registerBaseBuiltins(compiler *Compiler) {

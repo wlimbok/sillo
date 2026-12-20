@@ -2,10 +2,11 @@ package graph
 
 import (
 	"fmt"
-	"sillo/sillo/internal/utils"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/wlimbok/sillo/internal/utils"
 )
 
 const nodeNameIllegalChars = "\"\\'.#$@^%*&(){}[]|;:<>,?`~ "

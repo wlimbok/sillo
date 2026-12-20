@@ -4,12 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
-	"sillo/sillo/storer"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -19,6 +13,13 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/wlimbok/sillo"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/storer"
 )
 
 type reusableAgentLLM struct {

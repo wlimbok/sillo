@@ -1,10 +1,11 @@
 package base
 
 import (
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/graph"
 	"slices"
 	"testing"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/objects"
 )
 
 func TestBoolRouter(t *testing.T) {

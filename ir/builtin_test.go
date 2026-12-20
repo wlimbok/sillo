@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"sillo/sillo/internal/jsonschema"
-	"sillo/sillo/internal/objects"
-	"sillo/sillo/ai/spec"
-	"sillo/sillo/graph"
-	"sillo/sillo/ir"
+	"github.com/wlimbok/sillo/ai/spec"
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/internal/jsonschema"
+	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/ir"
 )
 
 func TestBuiltinCatalogLoadsCurrentDefinitions(t *testing.T) {
