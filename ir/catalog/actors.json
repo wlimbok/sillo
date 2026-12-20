@@ -1776,6 +1776,45 @@
       "outputs": {}
     }
   },
+  "SetFrameMark": {
+    "id": "SetFrameMark",
+    "category": [
+      "runtime",
+      "frame"
+    ],
+    "title": "Set frame mark",
+    "description": "SetFrameMark sets the current frame mark. The connected mark input overrides the configured Mark, including an empty string. An empty string clears the mark.\n\nThe runtime does not interpret the text. A mark is not the frame name and does not use the description. Marks are not unique. The main frame cannot be set. It must run inside the runtime.",
+    "configSchema": {
+      "type": "object",
+      "description": "values used when the same input is not connected",
+      "properties": {
+        "mark": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "设置 frame 标记",
+        "/description": "SetFrameMark 设置当前 frame 的标记。连线上的 mark 输入优先于配置的 Mark，包括空字符串。空字符串会清除标记。\n\n运行时不解释这段文字。标记不是 frame 名称，也不占用说明。标记不要求唯一。主 frame 不能设置。必须在 runtime 中执行。",
+        "/configSchema/description": "没连上该输入时使用的值",
+        "/contract/inputs/mark/description": "当前 frame 的标记；空字符串清除标记",
+        "/configSchema/properties/mark/description": "没连上该输入时使用的值"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "mark": {
+          "type": "string",
+          "description": "current frame mark; empty string clears it",
+          "required": false
+        }
+      },
+      "outputs": {}
+    }
+  },
   "GetPromise": {
     "id": "GetPromise",
     "category": [

@@ -62,3 +62,30 @@ func (node SetFrameDes) Perform(ctx context.Context, input map[string]*objects.V
 	}
 	return nil, nil
 }
+
+// SetFrameMark 设置当前 frame 的标记；mark 可通过 config 或 input 提供，input 优先。空字符串清除标记。
+// SetFrameMark sets the current frame mark. Mark can come from config or input, with input taking precedence. An empty string clears the mark.
+//
+// 标记不要求唯一，也不是名称，不占用说明。主 frame 不能设置。必须在 runtime 中执行。
+// Marks are not unique. A mark is not the name and does not use the description. The main frame cannot be set. It must run inside the runtime.
+type SetFrameMark struct {
+	Mark string `json:"mark,omitempty"`
+}
+
+func (node SetFrameMark) Perform(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+	input = validation.ApplyDefaults(input, map[string]*objects.Value{
+		"mark": objects.NewValue(node.Mark),
+	})
+	mark, err := validation.InputOrZero[string](input, "mark")
+	if err != nil {
+		return nil, err
+	}
+	sp := graph.GetSpirit(ctx)
+	if sp == nil {
+		return nil, fmt.Errorf("node requires workflow runtime context")
+	}
+	if err := sp.SetFrameMark(mark); err != nil {
+		return nil, err
+	}
+	return nil, nil
+}

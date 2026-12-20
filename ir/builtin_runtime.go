@@ -17,6 +17,7 @@ func registerRuntimeBuiltins(compiler *Compiler) {
 	registerActor[runtime.SetCargo](compiler, "SetCargo", allow("key", "value"))
 	registerActor[runtime.SetFrameName](compiler, "SetFrameName", allow("name"))
 	registerActor[runtime.SetFrameDes](compiler, "SetFrameDes", allow("des"))
+	registerActor[runtime.SetFrameMark](compiler, "SetFrameMark", allow("mark"))
 	registerActor[runtime.GetPromise](compiler, "GetPromise", allow("name"))
 	registerActor[runtime.GetPromises](compiler, "GetPromises", allow("names"))
 	registerActor[runtime.MailFromObject](compiler, "MailFromObject", allow("object"))

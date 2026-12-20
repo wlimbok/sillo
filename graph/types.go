@@ -186,9 +186,12 @@ type PromiseState struct {
 }
 
 type FrameInfo struct {
-	Id       string
-	Name     string
-	Des      string
+	Id   string
+	Name string
+	Des  string
+	// 当前 frame 的标记。不是 Name，也不占用 Des。空字符串表示没有标记。
+	// Mark of the current frame. It is not the Name and does not use Des. An empty string means there is no mark.
+	Mark     string
 	ParentId string
 	Dock     string
 	Path     []int

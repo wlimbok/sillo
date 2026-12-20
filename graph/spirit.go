@@ -70,6 +70,12 @@ func (sp spirit) SetFrameDes(des string) error {
 	return sp.rt.setFrameDes(sp.task, des)
 }
 
+// SetFrameMark 设置或修改当前 frame 的标记；空字符串清除标记。主 frame 不能设置。
+// SetFrameMark sets or changes the mark of the current frame. An empty string clears it. The main frame cannot be set.
+func (sp spirit) SetFrameMark(mark string) error {
+	return sp.rt.setFrameMark(sp.task, mark)
+}
+
 // NodeName 返回当前执行节点名；Router 阶段返回绑定 Router 的 author 节点名。
 // NodeName returns the node currently executing. During the Router stage it returns the author node bound to the Router.
 func (sp spirit) NodeName() string {

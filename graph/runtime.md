@@ -852,6 +852,7 @@ sp.FrameInfo() FrameInfo
 sp.Frames() []FrameInfo
 sp.SetFrameName(string) error
 sp.SetFrameDes(string) error
+sp.SetFrameMark(string) error
 sp.GetShareds([]string) []*objects.Value
 sp.SetShared(string, *objects.Value) error
 sp.GetSlot() map[string]any
@@ -870,7 +871,7 @@ GetCaches, GetCargos, and GetShareds read the keys in order in one pass. A missi
 
 Every write method is checked by the runtime, inside the corresponding lock, for Run status, context, and whether the current task is active. Failure returns an error. It is not silently dropped at the Spirit entry.
 
-Serializable Spirit capabilities with cross-node value are exposed to IR by `builtin/runtime`, including run identity, frame snapshots and naming, shared state, frame-local cargo, Promise, frame mail, suspend/resume, custom events, and event history. The `SetFrameName` builtin uses its `name` input, with the configured `Name` as the default; an empty name clears the current frame name. The `SetFrameDes` builtin uses its `des` input, with the configured `Des` as the default; an empty string clears the description. The runtime does not interpret that text. Descriptions are not unique. The main frame cannot be set. Builtins call only the Spirit API above. They do not bypass the active and runtime status checks. Task-local cache cannot be shared by two nodes, and a raw slot may contain a non-serializable Go value, so neither has a general IR node. ResumeValue is combined with Suspend only inside the same node lifetime.
+Serializable Spirit capabilities with cross-node value are exposed to IR by `builtin/runtime`, including run identity, frame snapshots and naming, shared state, frame-local cargo, Promise, frame mail, suspend/resume, custom events, and event history. The `SetFrameName` builtin uses its `name` input, with the configured `Name` as the default; an empty name clears the current frame name. The `SetFrameDes` builtin uses its `des` input, with the configured `Des` as the default; an empty string clears the description. The runtime does not interpret that text. Descriptions are not unique. The main frame cannot be set. The `SetFrameMark` builtin uses its `mark` input, with the configured `Mark` as the default; an empty string clears the mark. A mark is not the frame name and does not use the description. Marks are not unique. The main frame cannot be set. Builtins call only the Spirit API above. They do not bypass the active and runtime status checks. Task-local cache cannot be shared by two nodes, and a raw slot may contain a non-serializable Go value, so neither has a general IR node. ResumeValue is combined with Suspend only inside the same node lifetime.
 
 ---
 
@@ -894,7 +895,7 @@ Task events carry frame information. Graph-level lifecycle events, StartEvent, E
 }
 ```
 
-`_task_id`, `_op_id`, `_frame`, and `_executor` together identify one attempt, its logical operation, and its frame. `_frame` carries `id`, `parentId`, `path`, `dock`, and `trigger`, which do not change after the frame is created. The current name and description are on `Run.Frames` and `Spirit.FrameInfo`, not on the event. The frame trigger records the command that created the background frame. `Run.Frames` exposes the frame tree and terminal status. Internal synchronous wait relations stay in the parent `Awaiting` list. The runtime does not emit an extra wait event.
+`_task_id`, `_op_id`, `_frame`, and `_executor` together identify one attempt, its logical operation, and its frame. `_frame` carries `id`, `parentId`, `path`, `dock`, and `trigger`, which do not change after the frame is created. The current name, description, and mark are on `Run.Frames` and `Spirit.FrameInfo`, not on the event. The frame trigger records the command that created the background frame. `Run.Frames` exposes the frame tree and terminal status. Internal synchronous wait relations stay in the parent `Awaiting` list. The runtime does not emit an extra wait event.
 
 ---
 

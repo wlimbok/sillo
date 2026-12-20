@@ -852,6 +852,7 @@ sp.FrameInfo() FrameInfo
 sp.Frames() []FrameInfo
 sp.SetFrameName(string) error
 sp.SetFrameDes(string) error
+sp.SetFrameMark(string) error
 sp.GetShareds([]string) []*objects.Value
 sp.SetShared(string, *objects.Value) error
 sp.GetSlot() map[string]any
@@ -870,7 +871,7 @@ GetCaches、GetCargos 和 GetShareds 一次按 key 顺序读取。缺失的 key 
 
 所有写方法都由runtime在对应锁内校验Run状态、context和当前task active状态；失败返回错误，不在Spirit入口静默丢弃。
 
-可序列化且跨节点有意义的Spirit能力由`builtin/runtime`暴露给IR，包括运行身份、frame快照与命名、shared、frame-local cargo、Promise、frame mail、suspend/resume、自定义事件和事件历史。`SetFrameName` builtin 使用`name`输入，结构体字段`Name`作为默认值；空名称清除当前 frame 名称。`SetFrameDes` builtin 使用`des`输入，结构体字段`Des`作为默认值；空字符串清除说明。运行时不解释这段文字。说明不要求唯一。主 frame 不能设置。builtin只调用上述Spirit API，不绕过active/runtime状态检查。task-local cache不能由两个节点共享，raw slot也可能包含不可序列化Go值，因此两者不提供通用IR节点；ResumeValue只与Suspend组合在同一节点生命周期内。
+可序列化且跨节点有意义的Spirit能力由`builtin/runtime`暴露给IR，包括运行身份、frame快照与命名、shared、frame-local cargo、Promise、frame mail、suspend/resume、自定义事件和事件历史。`SetFrameName` builtin 使用`name`输入，结构体字段`Name`作为默认值；空名称清除当前 frame 名称。`SetFrameDes` builtin 使用`des`输入，结构体字段`Des`作为默认值；空字符串清除说明。运行时不解释这段文字。说明不要求唯一。主 frame 不能设置。`SetFrameMark` builtin 使用`mark`输入，结构体字段`Mark`作为默认值；空字符串清除标记。标记不是 frame 名称，也不占用说明。标记不要求唯一。主 frame 不能设置。builtin只调用上述Spirit API，不绕过active/runtime状态检查。task-local cache不能由两个节点共享，raw slot也可能包含不可序列化Go值，因此两者不提供通用IR节点；ResumeValue只与Suspend组合在同一节点生命周期内。
 
 ---
 
@@ -894,7 +895,7 @@ task事件携带frame信息；graph级lifecycle事件（StartEvent、EndEvent、
 }
 ```
 
-`_task_id`、`_op_id`、`_frame`和`_executor`共同标识一次attempt、所属逻辑操作及frame。`_frame`只带创建后不再变化的`id`、`parentId`、`path`、`dock`和`trigger`。当前名字和说明在`Run.Frames`和`Spirit.FrameInfo`上，不在事件里。frame trigger记录创建该background frame的command来源。`Run.Frames`暴露frame树和终态，内部同步等待关系保存在parent `Awaiting`中，runtime不额外发送等待事件。
+`_task_id`、`_op_id`、`_frame`和`_executor`共同标识一次attempt、所属逻辑操作及frame。`_frame`只带创建后不再变化的`id`、`parentId`、`path`、`dock`和`trigger`。当前名字、说明和标记在`Run.Frames`和`Spirit.FrameInfo`上，不在事件里。frame trigger记录创建该background frame的command来源。`Run.Frames`暴露frame树和终态，内部同步等待关系保存在parent `Awaiting`中，runtime不额外发送等待事件。
 
 ---
 

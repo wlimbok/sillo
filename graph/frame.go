@@ -28,6 +28,9 @@ type frame struct {
 	// 本 frame 可由 Spirit 显式设置的说明。运行时不解释内容。
 	// Description explicitly set by Spirit for this frame. The runtime does not interpret the text.
 	Des string
+	// 本 frame 可由 Spirit 显式设置的标记。运行时不解释内容。它不是 Name，也不占用 Des。
+	// Mark explicitly set by Spirit for this frame. The runtime does not interpret it. It is not the Name and does not use Des.
+	Mark string
 	// 父 frame id；main 为空。
 	// Parent frame id. Empty for the main frame.
 	ParentId string
@@ -136,6 +139,32 @@ func (rt *runtime) setFrameDes(t *task, des string) error {
 	return nil
 }
 
+func (rt *runtime) setFrameMark(t *task, mark string) error {
+	rt.rwLock.Lock()
+	defer rt.rwLock.Unlock()
+	if rt.State == nil {
+		return fmt.Errorf("runtime not initialized")
+	}
+	if !rt.taskActive(t) {
+		return errTaskInactive
+	}
+	if rt.Status != StatusRunning {
+		return fmt.Errorf("runtime is not running")
+	}
+	fr := rt.frameById(t.FrameId)
+	if fr == nil {
+		return fmt.Errorf("frame not found: %s", t.FrameId)
+	}
+	if fr.Id == MainFrameId {
+		return fmt.Errorf("main frame mark cannot be changed")
+	}
+	if fr.Mark == mark {
+		return nil
+	}
+	fr.Mark = mark
+	return nil
+}
+
 // info 返回脱离内部可变状态的frame快照，Path必须复制后再向外暴露。
 // info returns a frame snapshot detached from mutable internal state. Path must be copied before it is exposed.
 func (fr *frame) info() FrameInfo {
@@ -143,7 +172,7 @@ func (fr *frame) info() FrameInfo {
 		return FrameInfo{}
 	}
 	return FrameInfo{
-		Id: fr.Id, Name: fr.Name, Des: fr.Des, ParentId: fr.ParentId, Dock: fr.Dock,
+		Id: fr.Id, Name: fr.Name, Des: fr.Des, Mark: fr.Mark, ParentId: fr.ParentId, Dock: fr.Dock,
 		Path: slices.Clone(fr.Path), Status: fr.Status, Async: fr.Async, Error: fr.Error,
 	}
 }

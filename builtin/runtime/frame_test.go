@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -128,6 +129,62 @@ func TestTaskFrameMetaOmitsNameAndDes(t *testing.T) {
 	if status != graph.RuntimeStatusCompleted || frameName != nil || frameDes != nil || frameDock != "worker" {
 		t.Fatalf("status=%q name=%v des=%v dock=%v", status, frameName, frameDes, frameDock)
 	}
+}
+
+func TestSetFrameMarkUsesInputAndClears(t *testing.T) {
+	var got string
+	g, err := (&graph.Builder{}).
+		AddFuncActor("boot", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &graph.NodeOptions{Next: []string{"worker"}}).
+		AddFuncActor("worker", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &graph.NodeOptions{Dock: true, Next: []string{"set"}}).
+		AddActor("set", SetFrameMark{Mark: "from-config"}, &graph.NodeOptions{Next: []string{"replace"}}).
+		AddActor("replace", SetFrameMark{Mark: "replaced"}, &graph.NodeOptions{Next: []string{"clear"}}).
+		AddFuncActor("clear", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"mark": objects.NewValue("")}, nil
+		}, &graph.NodeOptions{Next: []string{"wipe"}}).
+		AddActor("wipe", SetFrameMark{Mark: "kept"}, &graph.NodeOptions{Next: []string{"verify"}}).
+		AddFuncActor("verify", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+			info := graph.GetSpirit(ctx).FrameInfo()
+			if info.Name != "" || info.Des != "" {
+				return nil, fmt.Errorf("mark changed name or des: %#v", info)
+			}
+			got = info.Mark
+			return nil, nil
+		}, nil).
+		AddAsync("boot", []string{"worker"}).
+		SetEntry("boot", nil).
+		SetExit("boot", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	_, status, _ := runRuntimeGraph(t, g, graph.Config{})
+	if status != graph.RuntimeStatusCompleted || got != "" {
+		t.Fatalf("unexpected result: status=%q mark=%q", status, got)
+	}
+}
+
+func TestSetFrameMarkRejectsMainFrame(t *testing.T) {
+	g, err := (&graph.Builder{}).
+		AddActor("set", SetFrameMark{Mark: "nope"}, nil).
+		SetEntry("set", nil).
+		SetExit("set", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	_, status, events := runRuntimeGraph(t, g, graph.Config{})
+	if status != graph.RuntimeStatusNodeFailed || !runtimeEventsContain(events, "main frame mark cannot be changed") {
+		t.Fatalf("main frame mark was accepted: status=%q", status)
+	}
+}
+
+func TestSetFrameMarkValidatesRuntime(t *testing.T) {
+	requireNodeError(t, SetFrameMark{}, map[string]*objects.Value{"mark": objects.NewValue(1)}, "requires workflow runtime context")
+	requireNodeError(t, SetFrameMark{}, map[string]*objects.Value{"mark": objects.NewValue("note")}, "requires workflow runtime context")
 }
 
 func TestSetFrameDesValidatesRuntime(t *testing.T) {
