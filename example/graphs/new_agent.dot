@@ -1,0 +1,1462 @@
+digraph NewAgent {
+  graph [bgcolor="white", pad="0.45", splines=true, rankdir=TB, fontname="Helvetica", nodesep="0.45", ranksep="0.72"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", color="#D0D5DD", fillcolor="white", penwidth=1.05];
+  edge [fontname="Helvetica", arrowsize=0.9, penwidth=3, color="#374151"];
+
+  START [pos="513.5,1953.54!", label=<<FONT POINT-SIZE="14" COLOR="white"><B>START</B></FONT>>, shape=circle, width=1.05, height=1.05, fixedsize=true, fillcolor="#111111", color="#111111"];
+  END [pos="96.5,893.78!", label=<<FONT POINT-SIZE="14" COLOR="white"><B>END</B></FONT>>, shape=circle, width=1.05, height=1.05, fixedsize=true, fillcolor="#111111", color="#111111"];
+
+  agentInput [pos="513.5,1845.76!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentInput</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>InputPick</B></FONT>
+  >];
+
+  savedMessages [pos="880,1880!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">savedMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+  emptyMessages [pos="1160,1880!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">emptyMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  savedOrEmpty [pos="1020,1760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">savedOrEmpty</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ValueOr</B></FONT>
+  >];
+  messageMerge [pos="1020,1620!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">messageMerge</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayConcat</B></FONT>
+  >];
+
+  pwdAbs [pos="630,1750!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">pwdAbs</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PathAbs</B></FONT>
+  >];
+  agentRoots [pos="740,1660!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentRoots</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayAppendItem</B></FONT>
+  >];
+  setPwd [pos="630,1610!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">setPwd</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetShared</B></FONT>
+  >];
+  setRoots [pos="740,1570!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">setRoots</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetShared</B></FONT>
+  >];
+readFileRun [pos="1411.5,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">readFileRun</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ReadFile</B></FONT>
+  >];
+writeFileRun [pos="1538.51,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">writeFileRun</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>WriteFile</B></FONT>
+  >];
+editFileRun [pos="1661.49,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">editFileRun</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>EditFile</B></FONT>
+  >];
+localBashRun [pos="1790.51,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">localBashRun</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>LocalBash</B></FONT>
+  >];
+readFileRoots [pos="1411.5,-760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">readFileRoots</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+writeFileRoots [pos="1538.51,-760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">writeFileRoots</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+editFileRoots [pos="1661.49,-760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">editFileRoots</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+localBashDir [pos="1790.51,-760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">localBashDir</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+  pwdRead [pos="2370,300!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">pwdRead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetShared</B></FONT>
+  >];
+  pwdLine [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">pwdLine</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >, width=1.75, height=0.5, pos="2370,420!"];
+  pwdLabel [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">pwdLabel</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >, width=1.35, height=0.5, pos="2560,420!"];
+
+  skillCatalog [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">skillCatalog</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SkillCatalog</B></FONT>
+  >, width=1.9, height=0.5, pos="2230,420!"];
+  promptParts [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">promptParts</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >, width=1.75, height=0.5, pos="2250,540!"];
+promptSep [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">promptSep</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >, width=1.35, height=0.5, pos="2470,560!"];
+  promptJoin [label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">promptJoin</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringJoin</B></FONT>
+  >, width=1.75, height=0.5, pos="2250,660!"];
+
+  mainAgentName [pos="350,1635!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">mainAgentName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  loopTrigger [pos="513.5,1389.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTrigger</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  readLoopPromise [pos="111.5,1333.72!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">readLoopPromise</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetPromise</B></FONT>
+  >];
+  loopPromiseSwitch [pos="113.5,1245.74!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopPromiseSwitch</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SwitchRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  loopPromiseError [pos="113.5,1113.75!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopPromiseError</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>InputPick</B></FONT>
+  >];
+  expandLoopResult [pos="250,1157.75!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">expandLoopResult</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectExpand</B></FONT>
+  >];
+  messageFromLoopFields [pos="250,1069.76!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">messageFromLoopFields</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MessageFromFields</B></FONT>
+  >];
+  loopPromiseOutput [pos="113.5,981.77!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopPromiseOutput</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+
+loop [pos="1794.52,1633.72!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+loopSetFrameName [pos="1660,1510!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopSetFrameName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetFrameName</B></FONT>
+  >];
+loopSetFrameDes [pos="1480,1500!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopSetFrameDes</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetFrameDes</B></FONT>
+  >];
+  loopStoreMessages [pos="779.5,1345.74!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopStoreMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetCargo</B></FONT>
+  >];
+  loopReadMessages [pos="1429.5,1307.75!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopReadMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetCargo</B></FONT>
+  >];
+loopLLM [pos="1680.5,1199.97!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopLLM</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>LLMCaller</B></FONT>
+  >];
+  loopLLMAppend [pos="1447.5,1092.18!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopLLMAppend</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayAppendItem</B></FONT>
+  >];
+  loopLLMPass [pos="1734.5,948.15!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopLLMPass</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MessagePartsRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  loopTurnFields [pos="1927.49,442.15!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTurnFields</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>FieldsFromMessage</B></FONT>
+  >];
+loopFinalFields [pos="1200,1200!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopFinalFields</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>FieldsFromMessage</B></FONT>
+  >];
+  loopMailToolMark [pos="850,-90!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailToolMark</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+
+  loopMailFromToolMeet [pos="850,12!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailFromToolMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  loopMailEnter [pos="350,0!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailEnter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+
+  loopMailFinalMark [pos="1350,70!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailFinalMark</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+
+  loopMailFromFinalMeet [pos="1350,200!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailFromFinalMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  loopMailCargo [pos="800,700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailCargo</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetCargo</B></FONT>
+  >];
+
+  loopMailWaitTake [pos="680,580!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitTake</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>TakeMails</B></FONT>
+  >];
+
+  loopMailWaitObjects [pos="630,450!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitObjects</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectsFromMails</B></FONT>
+  >];
+
+  loopMailWaitNames [pos="600,370!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitNames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+
+  loopMailWaitKeep [pos="580,290!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitKeep</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilter</B></FONT>
+  >];
+
+  loopMailWaitJoin [pos="530,110!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitJoin</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayConcat</B></FONT>
+  >];
+
+  loopMailWaitOr [pos="660,230!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitOr</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ValueOr</B></FONT>
+  >];
+
+  loopMailWaitFallback [pos="830,230!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailWaitFallback</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+
+
+  loopMailDrop [pos="1100,220!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailDrop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayDifference</B></FONT>
+  >];
+
+  loopMailMap [pos="830,540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailMap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+
+  loopMailSenders [pos="790,310!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailSenders</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilter</B></FONT>
+  >];
+
+
+  loopMailList [pos="970,520!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailList</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ListFrames</B></FONT>
+  >];
+
+  loopMailLoop [pos="940,450!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailLoop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilterWhere</B></FONT>
+  >];
+
+  loopMailNamed [pos="920,380!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailNamed</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilter</B></FONT>
+  >];
+
+  loopMailRunNames [pos="990,310!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailRunNames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+
+
+
+
+
+
+
+  loopMailLive [pos="1120,580!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailLive</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayIntersection</B></FONT>
+  >];
+
+  loopMailSave [pos="1120,770!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailSave</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetCargo</B></FONT>
+  >];
+
+
+
+
+
+
+
+
+  loopMailNone [pos="550,690!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailNone</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+
+  loopMailAnd [pos="660,770!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailAnd</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>And</B></FONT>
+  >];
+
+  loopMailRouter [pos="690,880!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  loopMailRemain [pos="940,830!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailRemain</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+
+  loopMailRemainRouter [pos="1140,890!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailRemainRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  loopReplySleep [pos="1300,820!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopReplySleep</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Sleep</B></FONT>
+  >];
+
+  loopReplyAgain [pos="1260,660!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopReplyAgain</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  loopToolValve [pos="1927.49,336.15!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopToolValve</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolValve</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  loopToolMessage [pos="1794.5,12.16!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopToolMessage</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MessageFromFields</B></FONT>
+  >];
+  loopToolAppend [pos="1553.5,12.16!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopToolAppend</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayAppendItem</B></FONT>
+  >];
+  loopTakeMessages [pos="300,390.12!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTakeMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>TakeMails</B></FONT>
+  >];
+  loopMailObjects [pos="300,490.12!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailObjects</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectsFromMails</B></FONT>
+  >];
+  loopMailMessages [pos="350,590.12!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+
+  agentReplyName [pos="160,320!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentReplyName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  agentNotBlankString [pos="200,150!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentNotBlankString</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  agentFromName [pos="950,650!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentFromName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  agentNotBlankName [pos="1200,400!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentNotBlankName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  agentNameOf [pos="1220,310!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentNameOf</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  loopMailMessageMapper [pos="80,590!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMailMessageMapper</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+  loopMergeMessages [pos="480,940.12!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMergeMessages</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayConcat</B></FONT>
+  >];
+  loopGraphResults [pos="1966.5,112.16!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopGraphResults</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolResultsCollector</B></FONT>
+  >];
+
+
+  loopToolRouter [pos="2223.51,12.16!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopToolRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+loopTool [pos="2255.49,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTool</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+loopToolCall [pos="2255.49,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopToolCall</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolCaller</B></FONT>
+  >];
+tools [pos="2255.49,-772.08!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">tools</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Tools</B></FONT>
+  >];
+askUserQuestions [pos="1220.5,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">askUserQuestions</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AskUserQuestions</B></FONT>
+  >, shape=circle, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+readFile [pos="1411.5,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">readFile</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+writeFile [pos="1538.51,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">writeFile</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+editFile [pos="1661.49,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">editFile</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+localBash [pos="1790.51,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">localBash</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+webFetch [pos="1947.47,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">webFetch</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>WebFetch</B></FONT>
+  >, shape=circle, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+tavilySearch [pos="2111.49,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">tavilySearch</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>TavilySearch</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+skill [pos="2460,-487.92!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">skill</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Skill</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+
+sendAgent [pos="1030,-260!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendAgent</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+sendInfo [pos="1030,-350!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendInfo</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetRuntimeInfo</B></FONT>
+  >];
+sendParent [pos="1030,-440!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendParent</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+sendWhere [pos="1030,-635!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectSetField</B></FONT>
+  >];
+sendFrames [pos="1030,-920!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ListFrames</B></FONT>
+  >];
+sendFind [pos="1030,-805!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFind</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFindWhere</B></FONT>
+  >];
+sendFrom [pos="780,-800!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFrom</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+
+  sendNotePick [pos="800,-960!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendNotePick</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  sendFromWord [pos="160,-1160!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFromWord</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  sendFromStop [pos="320,-1160!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFromStop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  sendFromLine [pos="340,-1060!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFromLine</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+  sendFromMeet [pos="240,-960!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFromMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  sendAskWord [pos="510,-1160!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendAskWord</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  sendAskStop [pos="670,-1160!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendAskStop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  sendAskLine [pos="590,-1060!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendAskLine</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+  sendNoteGap [pos="430,-1110!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendNoteGap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+  sendNote [pos="600,-840!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendNote</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+  sendNoteMeet [pos="380,-820!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendNoteMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+  sendFromPart [pos="150,-840!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendFromPart</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PartFromFields</B></FONT>
+  >];
+sendPart [pos="155,-260!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendPart</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PartFromFields</B></FONT>
+  >];
+sendParts [pos="155,-350!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendParts</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+sendMessage [pos="55,-640!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendMessage</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MessageFromFields</B></FONT>
+  >];
+sendBody [pos="55,-740!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendBody</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+sendWord [pos="495,-720!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendWord</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+sendOutPart [pos="495,-630!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendOutPart</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PartFromFields</B></FONT>
+  >];
+sendOutParts [pos="495,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendOutParts</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+sendDone [pos="495,-450!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendDone</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+sendType [pos="295,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendType</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+sendMail [pos="295,-625!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendMail</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+sendList [pos="295,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendList</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+sendMails [pos="295,-450!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendMails</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MailsFromObjects</B></FONT>
+  >];
+sendPost [pos="295,-360!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendPost</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PostMail</B></FONT>
+  >];
+sendReplyPost [pos="685,-550!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyPost</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PostMail</B></FONT>
+  >];
+sendReplyPick [pos="510,-360!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyPick</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+sendReplyBody [pos="740,-410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyBody</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+sendReplyType [pos="870,-410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyType</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+sendReplyPostMeet [pos="685,-670!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyPostMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+sendReplyMails [pos="860,-720!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyMails</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MailsFromObjects</B></FONT>
+  >];
+sendReplyList [pos="890,-620!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyList</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+sendReplyMail [pos="870,-520!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendReplyMail</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+
+  loopAsyncClear [pos="1220,1368!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncClear</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetCargo</B></FONT>
+  >];
+loopAsyncReceipt [pos="2380,220!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncReceipt</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+loopAsyncRead [pos="2947,296!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetCargo</B></FONT>
+  >];
+loopAsyncConcat [pos="3127,296!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncConcat</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayConcat</B></FONT>
+  >];
+loopAsyncLock [pos="2763,296!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncLock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AcquireMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+loopAsyncUnlock [pos="3490,296!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncUnlock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ReleaseMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+loopAsyncWrite [pos="3306,296!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncWrite</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetCargo</B></FONT>
+  >];
+loopAsyncWaitLock [pos="1790,522!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncWaitLock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AcquireMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+loopAsyncCargo [pos="1690,445!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncCargo</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetCargo</B></FONT>
+  >];
+loopAsyncPromises [pos="1690,367!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncPromises</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+loopAsyncWaitUnlock [pos="1690,211!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncWaitUnlock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ReleaseMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+loopAsyncPending [pos="1690,289!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncPending</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Not</B></FONT>
+  >];
+loopAsyncCompleteLock [pos="2782,162!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncCompleteLock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AcquireMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+loopAsyncNames [pos="2782,62!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncNames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetPromise</B></FONT>
+  >];
+loopAsyncStatus [pos="2702,-38!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncStatus</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Equal</B></FONT>
+  >];
+loopAsyncBranch [pos="2702,-178!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncBranch</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+loopAsyncOkLead [pos="2462,22!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkLead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+loopAsyncOkText [pos="2462,-98!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+loopAsyncOkPart [pos="2462,-198!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkPart</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PartFromFields</B></FONT>
+  >];
+loopAsyncOkWrap [pos="2462,-298!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkWrap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+loopAsyncOkBody [pos="2912,-238!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkBody</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+loopAsyncOkJoin [pos="2662,-298!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkJoin</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayConcat</B></FONT>
+  >];
+loopAsyncOkGate [pos="2662,-448!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncOkGate</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+loopAsyncFailLead [pos="3082,192!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailLead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+loopAsyncFailSep [pos="3302,192!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailSep</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+loopAsyncFailText [pos="3142,72!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+loopAsyncFailPart [pos="3142,-28!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailPart</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PartFromFields</B></FONT>
+  >];
+loopAsyncFailWrap [pos="3142,-128!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailWrap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+loopAsyncFailGate [pos="3142,-268!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFailGate</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+loopAsyncParts [pos="2902,-408!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncParts</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+loopAsyncMessage [pos="3160,-408!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMessage</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MessageFromFields</B></FONT>
+  >];
+loopAsyncMailBody [pos="3420,-408!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMailBody</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+loopAsyncMailType [pos="3680,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMailType</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+loopAsyncMailObject [pos="3420,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMailObject</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+loopAsyncMailList [pos="3160,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMailList</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFrom</B></FONT>
+  >];
+loopAsyncMails [pos="2902,-540!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncMails</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>MailsFromObjects</B></FONT>
+  >];
+loopAsyncFrame [pos="2440,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFrame</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetRuntimeInfo</B></FONT>
+  >];
+loopAsyncFrameId [pos="2660,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncFrameId</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+loopAsyncPost [pos="2902,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncPost</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PostMail</B></FONT>
+  >];
+loopAsyncRemoveRead [pos="3160,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRemoveRead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetCargo</B></FONT>
+  >];
+loopAsyncRemoveWhere [pos="3680,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRemoveWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+loopAsyncRemoveFind [pos="3420,-700!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRemoveFind</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFindWhere</B></FONT>
+  >];
+loopAsyncRemove [pos="3420,-860!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRemove</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayDeleteItem</B></FONT>
+  >];
+loopAsyncRemoveWrite [pos="3160,-860!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncRemoveWrite</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetCargo</B></FONT>
+  >];
+loopAsyncCompleteUnlock [pos="2902,-860!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopAsyncCompleteUnlock</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ReleaseMutex</B></FONT>
+  >, fillcolor="#EDE0F5", color="#CDB4E0"];
+  sendAgentDef [pos="1466.5,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sendAgentDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolDefFromObject</B></FONT>
+  >];
+  spawnAgentDef [pos="1686.5,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">spawnAgentDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SpawnAgentToolDef</B></FONT>
+  >];
+  askUserQuestionsDef [pos="1906.5,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">askUserQuestionsDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AskUserQuestionsToolDef</B></FONT>
+  >];
+  readFileDef [pos="2113.54,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">readFileDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ReadFileToolDef</B></FONT>
+  >];
+  writeFileDef [pos="2289.5,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">writeFileDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>WriteFileToolDef</B></FONT>
+  >];
+  editFileDef [pos="2461.51,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">editFileDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>EditFileToolDef</B></FONT>
+  >];
+  localBashDef [pos="2639.5,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">localBashDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>LocalBashToolDef</B></FONT>
+  >];
+  webFetchDef [pos="2824.46,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">webFetchDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>WebFetchToolDef</B></FONT>
+  >];
+  tavilySearchDef [pos="3016.49,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">tavilySearchDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>TavilySearchToolDef</B></FONT>
+  >];
+  skillDef [pos="3208,1989.78!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">skillDef</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SkillToolDef</B></FONT>
+  >];
+  agentToolDefs [pos="2189.5,1733.72!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentToolDefs</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayAppendItem</B></FONT>
+  >];
+  functionTools [pos="1983.52,1715.74!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">functionTools</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ToolDefs</B></FONT>
+  >];
+
+  promptSep -> promptJoin [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  promptParts -> promptJoin [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  pwdLine -> promptParts [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  skillCatalog -> promptParts [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  pwdLabel -> pwdLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  pwdRead -> pwdLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  promptJoin -> loopPromptMix [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopFrameInfo [pos="870,1280!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopFrameInfo</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetRuntimeInfo</B></FONT>
+  >];
+
+  loopFrameName [pos="870,1190!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopFrameName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+
+  loopMainName [pos="1110,1280!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopMainName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+
+  loopIsMain [pos="1010,1140!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopIsMain</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Equal</B></FONT>
+  >];
+
+  shareUpdated [pos="1690,690!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">shareUpdated</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  setSharedUpdated [pos="1580,590!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">setSharedUpdated</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetShared</B></FONT>
+  >];
+
+  shareStored [pos="640,1100!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">shareStored</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+
+  setSharedStored [pos="710,1010!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">setSharedStored</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>SetShared</B></FONT>
+  >];
+
+  START -> agentInput;
+  agentInput -> pwdAbs;
+  agentInput -> loopTrigger;
+  agentInput -> messageMerge [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  savedMessages -> savedOrEmpty [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  emptyMessages -> savedOrEmpty [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  savedOrEmpty -> messageMerge [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  messageMerge -> loopTrigger [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  pwdAbs -> agentRoots [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  pwdAbs -> setPwd;
+  agentRoots -> setRoots;
+  setPwd -> loopTrigger;
+  setRoots -> loopTrigger;
+  readFile -> readFileRun;
+  writeFile -> writeFileRun;
+  editFile -> editFileRun;
+  localBash -> localBashRun;
+  readFileRoots -> readFileRun [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  writeFileRoots -> writeFileRun [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  editFileRoots -> editFileRun [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  localBashDir -> localBashRun [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  mainAgentName -> loopTrigger [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopTrigger -> loop [style=dashed, penwidth=3];
+  loopTrigger -> readLoopPromise [style=dashed, color="#EA580C", penwidth=3];
+  readLoopPromise -> loopPromiseSwitch;
+  loopPromiseSwitch -> expandLoopResult [style=dashed, penwidth=3];
+  loopPromiseSwitch -> loopPromiseError [style=dashed, penwidth=3];
+  loopPromiseError -> loopPromiseOutput;
+  expandLoopResult -> messageFromLoopFields;
+  messageFromLoopFields -> loopPromiseOutput;
+  loopPromiseOutput -> END;
+
+  loop -> loopSetFrameName;
+  loop -> loopStoreMessages [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loop -> loopSetFrameDes [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopSetFrameName -> loopSetFrameDes;
+  loopSetFrameDes -> loopAsyncClear;
+  loopAsyncClear -> loopStoreMessages;
+  loopAsyncClear -> loopTaskInfo;
+  loopStoreMessages -> loopReadMessages;
+  loopReadMessages -> loopListFrames;
+  loopReadMessages -> loopLLM [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopLLM -> loopLLMAppend;
+  loopLLMAppend -> loopLLMPass;
+  loopLLMPass -> loopTurnFields [style=dashed, penwidth=3];
+  loopLLMPass -> shareUpdated [style=dashed, penwidth=3];
+  loopAsyncWaitLock -> loopAsyncCargo;
+  loopAsyncCargo -> loopAsyncPromises;
+  loopAsyncPromises -> loopAsyncPending;
+  loopAsyncPending -> loopAsyncWaitUnlock;
+  loopAsyncWaitUnlock -> loopMailFromFinalMeet;
+  loopMailFromFinalMeet -> loopMailEnter [style=dashed, penwidth=3];
+  loopMailFinalMark -> loopMailFromFinalMeet [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopReplyAgain -> loopMailFromFinalMeet [style=dashed, penwidth=3];
+  loopTurnFields -> loopToolValve;
+
+  loopMailNone -> loopMailAnd [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailEnter -> loopMailAnd [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailAnd -> loopMailRouter;
+  loopMailRouter -> loopMailRemain [style=dashed, penwidth=3];
+  loopMailRouter -> loopMergeMessages [style=dashed, penwidth=3];
+  loopMailRemain -> loopMailRemainRouter;
+  loopMailRemainRouter -> loopFinalFields [style=dashed, penwidth=3];
+  loopMailRemainRouter -> loopReplySleep [style=dashed, penwidth=3];
+  loopReplySleep -> loopReplyAgain;
+
+  loopToolValve -> loopToolRouter [style=dashed, penwidth=3];
+  loopToolValve -> loopToolMessage [style=dashed, penwidth=3];
+  loopToolValve -> loopGraphResults [style=dashed, color="#EA580C", penwidth=3];
+  loopGraphResults -> loopToolValve;
+  loopToolMessage -> loopToolAppend [constraint=false];
+  loopToolAppend -> loopMailFromToolMeet;
+  loopMailToolMark -> loopMailFromToolMeet [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailFromToolMeet -> loopMailEnter [style=dashed, penwidth=3];
+  loopMailEnter -> loopTakeMessages;
+  loopTakeMessages -> loopMailObjects;
+  loopMailObjects -> loopMailMessages;
+  loopMailMessages -> loopMailNone;
+
+  loopMailCargo -> loopMailWaitTake;
+  loopMailWaitTake -> loopMailWaitObjects;
+  loopMailWaitObjects -> loopMailWaitNames;
+  loopMailWaitNames -> loopMailWaitKeep;
+  loopMailWaitKeep -> loopMailWaitJoin;
+  loopMailWaitJoin -> loopMailDrop;
+  loopMailCargo -> loopMailWaitOr;
+  loopMailWaitFallback -> loopMailWaitOr [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailWaitOr -> loopMailWaitJoin [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailMap -> loopMailSenders;
+  loopMailCargo -> loopMailList;
+  loopMailList -> loopMailLoop;
+  loopMailLoop -> loopMailNamed;
+  loopMailNamed -> loopMailRunNames;
+  loopMailRunNames -> loopMailLive [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailLive -> loopMailSave;
+  loopMailSave -> loopMailAnd;
+
+  loopMailMessages -> loopMailCargo;
+  loopMailObjects -> loopMailMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailCargo -> loopMailMap;
+  loopMailSenders -> loopMailDrop [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailDrop -> loopMailLive;
+  loopMailLive -> loopMailRemain [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailMessages -> loopMergeMessages [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailEnter -> loopMergeMessages [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMergeMessages -> shareStored;
+  loopMergeMessages -> setSharedStored [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopLLM -> loopFinalFields [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopLLMAppend -> loopMailFromFinalMeet [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentReplyName -> loopMailWaitNames [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentNotBlankString -> loopMailWaitKeep [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentNotBlankString -> loopMailSenders [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentFromName -> loopMailMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentNotBlankName -> loopMailNamed [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentNameOf -> loopMailRunNames [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopMailMessageMapper -> loopMailMessages [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  { rank=same; loopToolAppend -> loopToolMessage -> loopGraphResults [style=invis]; }
+
+  loopToolRouter -> readFile [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> writeFile [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> editFile [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> localBash [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> webFetch [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> tavilySearch [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> skill [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> loop [style=dashed, color="#2563EB", penwidth=3];
+  loopToolRouter -> askUserQuestions [style=dashed, color="#2563EB", penwidth=3];
+  sendAgent -> sendInfo;
+  sendAgent -> sendPart [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendAgent -> sendReplyPick [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendAgent -> sendReplyBody [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendInfo -> sendParent;
+  sendParent -> sendWhere;
+  sendWhere -> sendFind;
+  sendFrames -> sendFind [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFind -> sendFrom;
+  sendReplyPick -> sendDone [style=dashed, penwidth=3];
+  sendReplyPostMeet -> sendDone [style=dashed, penwidth=3];
+  sendFrom -> sendNotePick;
+  sendFrom -> sendBody [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFrom -> sendFromLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFrom -> sendAskLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFromWord -> sendFromLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFromStop -> sendFromLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendAskWord -> sendAskLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendAskStop -> sendAskLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFromLine -> sendFromMeet [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendFromLine -> sendNote [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendNoteGap -> sendNote [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendAskLine -> sendNote [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendNotePick -> sendNote [style=dashed, penwidth=3];
+  sendNotePick -> sendFromMeet [style=dashed, penwidth=3];
+  sendFromMeet -> sendFromPart [style=dashed, penwidth=3];
+  sendNote -> sendNoteMeet;
+  sendNoteMeet -> sendFromPart [style=dashed, penwidth=3];
+  sendFromPart -> sendBody;
+  sendFromPart -> sendParts [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendPart -> sendParts [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendParts -> sendMessage [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendBody -> sendMail;
+  sendMail -> sendList;
+  sendList -> sendMails;
+  sendMails -> sendPost;
+  sendPost -> sendReplyPick;
+  sendReplyBody -> sendReplyMail;
+  sendReplyMail -> sendReplyList;
+  sendReplyList -> sendReplyMails;
+  sendReplyMails -> sendReplyPost;
+  sendReplyPost -> sendReplyPostMeet;
+  sendOutPart -> sendOutParts [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendReplyPick -> sendReplyBody [style=dashed, penwidth=3];
+  loopToolRouter -> sendAgent [style=dashed, color="#2563EB", penwidth=3];
+  sendMessage -> sendBody [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendType -> sendMail [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendReplyType -> sendReplyMail [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendWord -> sendOutPart [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sendOutParts -> sendDone [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+
+  loopToolRouter -> loopTool [style=dashed, color="#2563EB", penwidth=3];
+  loopTool -> loopToolCall [penwidth=3];
+  loopToolRouter -> loopAsyncReceipt [style=dashed, penwidth=3];
+  loopToolRouter -> loopAsyncLock [style=dashed, penwidth=3];
+  loopToolRouter -> loopAsyncCompleteLock [style=dashed, color="#EA580C", penwidth=3];
+  loopAsyncCompleteLock -> loopAsyncNames;
+  loopAsyncCompleteLock -> loopAsyncOkText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncCompleteLock -> loopAsyncFailText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncNames -> loopAsyncStatus;
+  loopAsyncNames -> loopAsyncOkBody [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncNames -> loopAsyncFailText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncStatus -> loopAsyncBranch;
+  loopAsyncBranch -> loopAsyncOkText [style=dashed, penwidth=3];
+  loopAsyncBranch -> loopAsyncOkBody [style=dashed, penwidth=3];
+  loopAsyncBranch -> loopAsyncFailText [style=dashed, penwidth=3];
+  loopAsyncOkLead -> loopAsyncOkText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncFailLead -> loopAsyncFailText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncFailSep -> loopAsyncFailText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncOkText -> loopAsyncOkPart;
+  loopAsyncFailText -> loopAsyncFailPart;
+  loopAsyncOkPart -> loopAsyncOkWrap;
+  loopAsyncFailPart -> loopAsyncFailWrap;
+  loopAsyncOkWrap -> loopAsyncOkJoin;
+  loopAsyncFailWrap -> loopAsyncFailGate;
+  loopAsyncOkBody -> loopAsyncOkJoin;
+  loopAsyncOkJoin -> loopAsyncOkGate;
+  loopAsyncOkGate -> loopAsyncParts [style=dashed, penwidth=3];
+  loopAsyncFailGate -> loopAsyncParts [style=dashed, penwidth=3];
+  loopAsyncParts -> loopAsyncMessage;
+  loopAsyncMessage -> loopAsyncMailBody;
+  loopAsyncMailBody -> loopAsyncMailObject;
+  loopAsyncMailType -> loopAsyncMailObject [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncMailObject -> loopAsyncMailList;
+  loopAsyncMailList -> loopAsyncMails;
+  loopAsyncMails -> loopAsyncPost;
+  loopAsyncFrame -> loopAsyncFrameId [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncFrameId -> loopAsyncPost [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncPost -> loopAsyncRemoveRead;
+  loopAsyncRemoveRead -> loopAsyncRemoveFind;
+  loopAsyncRemoveFind -> loopAsyncRemove;
+  loopAsyncRemove -> loopAsyncRemoveWrite;
+  loopAsyncRemoveWrite -> loopAsyncCompleteUnlock;
+  loopAsyncCompleteLock -> loopAsyncRemoveWhere [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncRemoveWhere -> loopAsyncRemoveFind [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncRemoveRead -> loopAsyncRemove [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncLock -> loopAsyncRead;
+  loopAsyncRead -> loopAsyncConcat;
+  loopAsyncLock -> loopAsyncConcat [pos="e,3127,314 2763,314 2763,338 2763,360 2945,360 3127,360 3127,338 3127,326", style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopAsyncConcat -> loopAsyncWrite;
+  loopAsyncWrite -> loopAsyncUnlock;
+
+  sendAgentDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  spawnAgentDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  askUserQuestionsDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  readFileDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  writeFileDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  editFileDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  localBashDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  webFetchDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  tavilySearchDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  skillDef -> agentToolDefs [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  { rank=same; sendAgentDef -> spawnAgentDef -> askUserQuestionsDef -> readFileDef -> writeFileDef -> editFileDef -> localBashDef -> webFetchDef -> tavilySearchDef -> skillDef [style=invis]; }
+  agentToolDefs -> pwdRead [style=invis, minlen=2];
+
+  agentToolDefs -> loopLLM [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  functionTools -> loopLLM [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  tools -> loopToolCall [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loop -> loopLLM [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopReadMessages -> loopLLMAppend [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  loopLLM -> loopLLMPass [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+  loopLLMAppend -> loopToolAppend [style=dotted, color="#374151", penwidth=2.6, arrowhead=open];
+
+  loopFrameInfo -> loopFrameName [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopFrameName -> loopIsMain [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopMainName -> loopIsMain [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopIsMain -> shareUpdated [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopIsMain -> shareStored [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  loopLLMAppend -> setSharedUpdated [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, arrowsize=0.65, constraint=false];
+  shareUpdated -> setSharedUpdated [style=dashed, penwidth=3];
+  shareUpdated -> loopAsyncWaitLock [style=dashed, penwidth=3];
+  shareStored -> setSharedStored [style=dashed, penwidth=3];
+  shareStored -> loopStoreMessages [style=dashed, penwidth=3];
+
+loopTaskInfo [pos="2260,1570!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTaskInfo</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>GetRuntimeInfo</B></FONT>
+  >];
+loopTaskName [pos="2160,1480!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTaskName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+loopTaskID [pos="2750,1480!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTaskID</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+loopTaskParent [pos="3230,1480!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopTaskParent</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+loopSelfDes [pos="2380,1480!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopSelfDes</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+youAre [pos="2420,1020", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">youAre</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+youTask [pos="2600,920", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">youTask</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+parentLabel [pos="2420,940", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentLabel</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+sibLabel [pos="2600,840", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibLabel</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+childLabel [pos="2420,860", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childLabel</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+familyTail [pos="2600,760", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">familyTail</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+noneWord [pos="3180,1100", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">noneWord</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+nlLead [pos="3780,800", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">nlLead</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+nlTail [pos="3780,710", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">nlTail</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+parentGap [pos="3200,770", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentGap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Const</B></FONT>
+  >];
+loopListFrames [pos="2060,1330!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopListFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ListFrames</B></FONT>
+  >];
+loopLoopOnly [pos="2460,1330!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopLoopOnly</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilterWhere</B></FONT>
+  >];
+loopNamedFrames [pos="2660,1330!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopNamedFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilter</B></FONT>
+  >];
+agentFamilyLine [pos="3940,1070", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">agentFamilyLine</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Graph</B></FONT>
+  >, peripheries=2, style="rounded,filled", fillcolor="white", color="#4B5563", penwidth=1.3];
+parentWhere [pos="3120,1410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+parentFrames [pos="3000,1220", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilterWhere</B></FONT>
+  >];
+parentEmpty [pos="2600,1270!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentEmpty</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+parentRouter [pos="2600,1170!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+parentNone [pos="2820,1070!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentNone</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+parentItem [pos="2980,1120!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentItem</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayGetItem</B></FONT>
+  >];
+parentName [pos="3080,1020!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentName</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+parentDes [pos="2980,920!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentDes</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectGetField</B></FONT>
+  >];
+parentLine [pos="3030,820!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentLine</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+parentNoneMeet [pos="2820,970!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentNoneMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+parentLineMeet [pos="3030,720!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentLineMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+parentText [pos="2600,570!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">parentText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+sibWhere [pos="3340,1410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+sibFrames [pos="3480,1220", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilterWhere</B></FONT>
+  >];
+sibSelfWhere [pos="2960,1410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibSelfWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+sibFind [pos="3280,1170!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibFind</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFindWhere</B></FONT>
+  >];
+sibDrop [pos="3480,1120!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibDrop</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayDeleteItem</B></FONT>
+  >];
+sibEmpty [pos="3380,970!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibEmpty</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+sibRouter [pos="3380,870!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+sibNone [pos="3300,720!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibNone</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+sibMap [pos="3610,920!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibMap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+sibJoin [pos="3610,840!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibJoin</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringJoin</B></FONT>
+  >];
+sibWrap [pos="3610,760!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibWrap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+sibNoneMeet [pos="3500,680!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibNoneMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+sibWrapMeet [pos="3660,480!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibWrapMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+sibText [pos="3180,500!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">sibText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+childWhere [pos="2640,1410!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childWhere</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ObjectFrom</B></FONT>
+  >];
+childFrames [pos="3960,1220", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childFrames</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayFilterWhere</B></FONT>
+  >];
+childEmpty [pos="3760,1170!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childEmpty</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayEmpty</B></FONT>
+  >];
+childRouter [pos="3760,1070!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childRouter</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>BoolRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+childNone [pos="3900,920!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childNone</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+childMap [pos="4090,920!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childMap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>ArrayMap</B></FONT>
+  >];
+childJoin [pos="4090,820!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childJoin</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringJoin</B></FONT>
+  >];
+childWrap [pos="4090,720!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childWrap</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+childNoneMeet [pos="3900,620!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childNoneMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+childWrapMeet [pos="4090,620!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childWrapMeet</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>PassRouter</B></FONT>
+  >, shape=diamond, fillcolor="#F3F4F6", color="#D1D5DB"];
+childText [pos="4060,520!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">childText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
+  >];
+loopFamilyText [pos="2310,750!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopFamilyText</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+loopPromptMix [pos="2110,1000!", label=<
+    <FONT POINT-SIZE="11" COLOR="#6B7280">loopPromptMix</FONT><BR/>
+    <FONT POINT-SIZE="13" COLOR="#1F2937"><B>StringConcat</B></FONT>
+  >];
+
+  loopTaskInfo -> loopTaskName;
+  loopTaskInfo -> loopSelfDes;
+  loopTaskInfo -> loopTaskID;
+  loopTaskInfo -> loopTaskParent;
+  loopTaskName -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopTaskID -> childWhere;
+  loopTaskID -> sibSelfWhere;
+  loopTaskParent -> parentWhere;
+  loopTaskParent -> sibWhere;
+  loopSelfDes -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  youAre -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  youTask -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  youTask -> parentLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentLabel -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibLabel -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  childLabel -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  familyTail -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  noneWord -> parentNone [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  noneWord -> sibNone [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  noneWord -> childNone [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  nlLead -> sibWrap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  nlLead -> childWrap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  nlTail -> sibWrap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  nlTail -> childWrap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentGap -> parentLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopListFrames -> loopLoopOnly;
+  loopLoopOnly -> loopNamedFrames;
+  loopNamedFrames -> parentFrames;
+  loopNamedFrames -> sibFrames;
+  loopNamedFrames -> childFrames;
+  parentWhere -> parentFrames [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentFrames -> parentEmpty;
+  parentFrames -> parentItem [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentEmpty -> parentRouter;
+  parentRouter -> parentNone [style=dashed, penwidth=3];
+  parentRouter -> parentItem [style=dashed, penwidth=3];
+  parentNone -> parentNoneMeet;
+  parentNoneMeet -> parentText [style=dashed, penwidth=3];
+  parentItem -> parentName;
+  parentItem -> parentDes [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentName -> parentDes;
+  parentName -> parentLine [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  parentDes -> parentLine;
+  parentLine -> parentLineMeet;
+  parentLineMeet -> parentText [style=dashed, penwidth=3];
+  parentText -> loopFamilyText;
+  sibWhere -> sibFrames [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibFrames -> sibFind;
+  sibFrames -> sibDrop [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibSelfWhere -> sibFind [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibFind -> sibDrop;
+  sibDrop -> sibEmpty;
+  sibDrop -> sibMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibEmpty -> sibRouter;
+  sibRouter -> sibNone [style=dashed, penwidth=3];
+  sibRouter -> sibMap [style=dashed, penwidth=3];
+  sibNone -> sibNoneMeet;
+  sibNoneMeet -> sibText [style=dashed, penwidth=3];
+  sibMap -> sibJoin;
+  agentFamilyLine -> sibMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  agentFamilyLine -> childMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  sibJoin -> sibWrap;
+  sibWrap -> sibWrapMeet;
+  sibWrapMeet -> sibText [style=dashed, penwidth=3];
+  sibText -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  childWhere -> childFrames [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  childFrames -> childEmpty;
+  childFrames -> childMap [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  childEmpty -> childRouter;
+  childRouter -> childNone [style=dashed, penwidth=3];
+  childRouter -> childMap [style=dashed, penwidth=3];
+  childNone -> childNoneMeet;
+  childNoneMeet -> childText [style=dashed, penwidth=3];
+  childMap -> childJoin;
+  childJoin -> childWrap;
+  childWrap -> childWrapMeet;
+  childWrapMeet -> childText [style=dashed, penwidth=3];
+  childText -> loopFamilyText [style=dotted, color="#374151", penwidth=2.6, arrowhead=open, constraint=false];
+  loopFamilyText -> loopPromptMix;
+  loopPromptMix -> loopLLM;
+}

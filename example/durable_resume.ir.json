@@ -1,0 +1,644 @@
+{
+  "version": "v1",
+  "id": "challenge-durable-resume",
+  "name": "Durable resume challenge",
+  "entry": "_entry",
+  "exit": "_exit",
+  "contract": {
+    "inputs": {},
+    "outputs": {
+      "result": {
+        "type": "object",
+        "required": true
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "seedValues",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": {
+            "seeded": true,
+            "seedRunLabel": "before-suspend"
+          }
+        }
+      },
+      "options": {
+        "keymaps": {
+          "emitBefore": {
+            "value": "data"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "seedRunLabel",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "before-suspend"
+        }
+      },
+      "options": {
+        "next": [
+          "setSeedRunLabel"
+        ],
+        "keymaps": {
+          "setSeedRunLabel": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "seeded",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "options": {
+        "next": [
+          "setSeeded"
+        ],
+        "keymaps": {
+          "setSeeded": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setSeedRunLabel",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "seeded"
+        ]
+      }
+    },
+    {
+      "name": "seedRunLabelSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "seedRunLabel"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setSeedRunLabel": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setSeeded",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "incrementValues"
+        ]
+      }
+    },
+    {
+      "name": "seededSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "seeded"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setSeeded": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "incrementValues",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": 1
+        }
+      },
+      "options": {
+        "next": [
+          "addPreCount"
+        ],
+        "keymaps": {
+          "addPreCount": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "number",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "addPreCount",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "cargoKey"
+        ]
+      }
+    },
+    {
+      "name": "preCountSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "preCount"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "addPreCount": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "cargoKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "frameCargo"
+        }
+      },
+      "options": {
+        "next": [
+          "cargoValue"
+        ],
+        "keymaps": {
+          "setCargo": {
+            "value": "key"
+          },
+          "getCargoAfter": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "cargoValue",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": {
+            "survives": true,
+            "source": "before-suspend"
+          }
+        }
+      },
+      "options": {
+        "next": [
+          "setCargo"
+        ],
+        "keymaps": {
+          "setCargo": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setCargo",
+      "actor": {
+        "id": "SetCargo"
+      },
+      "options": {
+        "next": [
+          "preEventName"
+        ]
+      }
+    },
+    {
+      "name": "preEventName",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "durable.pre"
+        }
+      },
+      "options": {
+        "next": [
+          "emitBefore"
+        ],
+        "keymaps": {
+          "emitBefore": {
+            "value": "name"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "emitBefore",
+      "actor": {
+        "id": "EmitEvent"
+      },
+      "options": {
+        "next": [
+          "suspendTrigger"
+        ]
+      }
+    },
+    {
+      "name": "suspendTrigger",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "options": {
+        "keymaps": {
+          "suspendTriggerRouter": {
+            "value": "value"
+          }
+        },
+        "next": [
+          "suspendTriggerRouter"
+        ]
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "waitForResume",
+      "actor": {
+        "id": "Suspend"
+      },
+      "contract": {
+        "inputs": {
+          "reason": {
+            "type": "string",
+            "required": true
+          },
+          "challenge": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "outputs": {
+          "approved": {
+            "type": "boolean",
+            "required": true
+          },
+          "token": {
+            "type": "string",
+            "required": true
+          },
+          "eventData": {
+            "type": "object",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "next": [
+          "preCountKey"
+        ],
+        "keymaps": {
+          "emitAfter": {
+            "eventData": "data"
+          },
+          "collect": {
+            "approved": "approved",
+            "token": "resumeToken"
+          }
+        }
+      }
+    },
+    {
+      "name": "preCountKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "preCount"
+        }
+      },
+      "options": {
+        "next": [
+          "getSharedAfter"
+        ],
+        "keymaps": {
+          "getSharedAfter": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "getSharedAfter",
+      "actor": {
+        "id": "GetOneShared"
+      },
+      "options": {
+        "next": [
+          "getCargoAfter"
+        ],
+        "keymaps": {
+          "collect": {
+            "exists": "sharedPreCountExists",
+            "value": "sharedPreCount"
+          }
+        }
+      }
+    },
+    {
+      "name": "getCargoAfter",
+      "actor": {
+        "id": "GetCargo"
+      },
+      "options": {
+        "next": [
+          "postEventName"
+        ],
+        "keymaps": {
+          "collect": {
+            "exists": "cargoExists",
+            "value": "cargoValue"
+          }
+        }
+      }
+    },
+    {
+      "name": "postEventName",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "durable.post"
+        }
+      },
+      "options": {
+        "next": [
+          "emitAfter"
+        ],
+        "keymaps": {
+          "emitAfter": {
+            "value": "name"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "emitAfter",
+      "actor": {
+        "id": "EmitEvent"
+      },
+      "options": {
+        "next": [
+          "historyAfter"
+        ]
+      }
+    },
+    {
+      "name": "historyAfter",
+      "actor": {
+        "id": "ListEventHistory"
+      },
+      "options": {
+        "next": [
+          "collect"
+        ],
+        "keymaps": {
+          "collect": {
+            "events": "events"
+          }
+        }
+      }
+    },
+    {
+      "name": "collect",
+      "actor": {
+        "id": "ObjectFrom"
+      },
+      "options": {
+        "next": [
+          "_exit"
+        ],
+        "keymaps": {
+          "_exit": {
+            "result": "result"
+          }
+        }
+      },
+      "contract": {
+        "inputs": {
+          "cargoValue": {
+            "type": "any",
+            "required": true
+          },
+          "sharedPreCount": {
+            "type": "any",
+            "required": true
+          },
+          "events": {
+            "type": "any",
+            "required": true
+          },
+          "approved": {
+            "type": "any",
+            "required": true
+          },
+          "cargoExists": {
+            "type": "any",
+            "required": true
+          },
+          "sharedPreCountExists": {
+            "type": "any",
+            "required": true
+          },
+          "resumeToken": {
+            "type": "any",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "_entry",
+      "actor": {
+        "id": "Pass"
+      },
+      "contract": {
+        "inputs": {},
+        "outputs": {}
+      },
+      "options": {
+        "next": [
+          "seedValues",
+          "seedRunLabel",
+          "seedRunLabelSharedKey",
+          "seededSharedKey",
+          "preCountSharedKey"
+        ]
+      }
+    },
+    {
+      "name": "_exit",
+      "actor": {
+        "id": "Pass"
+      },
+      "contract": {
+        "inputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "suspendTriggerRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "true": [
+            {
+              "target": "waitForResume",
+              "payload": {
+                "reason": "await-operator",
+                "challenge": "durable-resume"
+              }
+            }
+          ],
+          "false": []
+        }
+      },
+      "options": {
+        "next": [
+          "waitForResume"
+        ]
+      }
+    }
+  ]
+}

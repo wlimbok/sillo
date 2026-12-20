@@ -1,0 +1,261 @@
+{
+  "version": "v1",
+  "id": "challenge-fibonacci",
+  "name": "Fibonacci challenge",
+  "entry": "_entry",
+  "exit": "_exit",
+  "contract": {
+    "inputs": {
+      "n": {"type": "number", "required": true}
+    },
+    "outputs": {
+      "result": {"type": "number", "required": true}
+    }
+  },
+  "nodes": [
+    {
+      "name": "zeroI",
+      "actor": {"id": "Const", "config": {"value": 0}},
+      "contract": {"outputs": {"value": {"type": "number", "required": true}}},
+      "options": {
+        "keymaps": {
+          "nonNegative": {"value": "right"},
+          "return": {"value": "right"},
+          "state": {"value": "i"}
+        }
+      }
+    },
+    {
+      "name": "zeroA",
+      "actor": {"id": "Const", "config": {"value": 0}},
+      "contract": {"outputs": {"value": {"type": "number", "required": true}}},
+      "options": {"keymaps": {"state": {"value": "a"}}}
+    },
+    {
+      "name": "one",
+      "actor": {"id": "Const", "config": {"value": 1}},
+      "contract": {"outputs": {"value": {"type": "number", "required": true}}},
+      "options": {
+        "keymaps": {
+          "increment": {"value": "right"},
+          "state": {"value": "b"}
+        }
+      }
+    },
+    {
+      "name": "limit",
+      "actor": {"id": "Const", "config": {"value": 78}},
+      "contract": {"outputs": {"value": {"type": "number", "required": true}}},
+      "options": {"keymaps": {"withinLimit": {"value": "right"}}}
+    },
+    {
+      "name": "truth",
+      "actor": {"id": "Const", "config": {"value": true}},
+      "contract": {"outputs": {"value": {"type": "boolean", "required": true}}},
+      "options": {"keymaps": {"next": {"value": "continue"}}}
+    },
+    {
+      "name": "floorN",
+      "actor": {"id": "Floor"},
+      "options": {
+        "next": ["isInteger"],
+        "keymaps": {"isInteger": {"result": "right"}}
+      }
+    },
+    {
+      "name": "isInteger",
+      "actor": {"id": "Equal"},
+      "options": {
+        "next": ["validLower"],
+        "keymaps": {"validLower": {"result": "left"}}
+      }
+    },
+    {
+      "name": "nonNegative",
+      "actor": {"id": "NumberGreaterOrEqual"},
+      "options": {
+        "next": ["validLower"],
+        "keymaps": {"validLower": {"result": "right"}}
+      }
+    },
+    {
+      "name": "withinLimit",
+      "actor": {"id": "NumberLessOrEqual"},
+      "options": {
+        "next": ["valid"],
+        "keymaps": {"valid": {"result": "right"}}
+      }
+    },
+    {
+      "name": "validLower",
+      "actor": {"id": "And"},
+      "options": {
+        "next": ["valid"],
+        "keymaps": {"valid": {"result": "left"}}
+      }
+    },
+    {
+      "name": "valid",
+      "actor": {"id": "And"},
+      "options": {
+        "next": ["assertValid"],
+        "keymaps": {"assertValid": {"result": "condition"}}
+      }
+    },
+    {
+      "name": "assertValid",
+      "actor": {"id": "Assert", "config": {"message": "n must be an integer from 0 through 78"}},
+      "options": {"next": ["state"]}
+    },
+    {
+      "name": "state",
+      "actor": {"id": "Pass"},
+      "contract": {
+        "inputs": {
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true}
+        },
+        "outputs": {
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true}
+        }
+      },
+      "options": {
+        "next": ["done"],
+        "keymaps": {
+          "done": {"i": "left", "n": "right"},
+          "increment": {"i": "left"},
+          "next": {"b": "a", "n": "n"},
+          "return": {"a": "left"},
+          "sum": {"a": "left", "b": "right"}
+        }
+      }
+    },
+    {
+      "name": "done",
+      "actor": {"id": "NumberGreaterOrEqual"},
+      "options": {
+        "next": ["doneRouter"],
+        "keymaps": {"doneRouter": {"result": "value"}}
+      }
+    },
+    {
+      "name": "doneRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "false": [{"target": "sum"}, {"target": "increment"}],
+          "true": [{"target": "return"}]
+        }
+      },
+      "options": {"next": ["sum", "increment", "return"]}
+    },
+    {
+      "name": "sum",
+      "actor": {"id": "Add"},
+      "options": {
+        "next": ["next"],
+        "keymaps": {"next": {"result": "b"}}
+      }
+    },
+    {
+      "name": "increment",
+      "actor": {"id": "Add"},
+      "options": {
+        "next": ["next"],
+        "keymaps": {"next": {"result": "i"}}
+      }
+    },
+    {
+      "name": "next",
+      "actor": {"id": "Pass"},
+      "contract": {
+        "inputs": {
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true},
+          "continue": {"type": "boolean", "required": true}
+        },
+        "outputs": {
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true},
+          "continue": {"type": "boolean", "required": true}
+        }
+      },
+      "options": {
+        "next": ["nextRouter"],
+        "keymaps": {"nextRouter": {"continue": "value"}}
+      }
+    },
+    {
+      "name": "nextRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "false": [],
+          "true": [{"target": "state"}]
+        }
+      },
+      "contract": {
+        "inputs": {
+          "value": {"type": "boolean", "required": true},
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true}
+        },
+        "outputs": {
+          "i": {"type": "number", "required": true},
+          "a": {"type": "number", "required": true},
+          "b": {"type": "number", "required": true},
+          "n": {"type": "number", "required": true}
+        }
+      },
+      "options": {
+        "next": ["state"],
+        "keymaps": {"state": {"a": "a", "b": "b", "i": "i", "n": "n"}}
+      }
+    },
+    {
+      "name": "return",
+      "actor": {"id": "Add"},
+      "options": {
+        "next": ["_exit"],
+        "keymaps": {"_exit": {"result": "result"}}
+      }
+    },
+    {
+      "name": "_entry",
+      "actor": {"id": "Pass"},
+      "contract": {
+        "inputs": {"n": {"type": "number", "required": true}},
+        "outputs": {"n": {"type": "number", "required": true}}
+      },
+      "options": {
+        "next": ["zeroI", "zeroA", "one", "limit", "truth", "floorN", "nonNegative", "withinLimit"],
+        "keymaps": {
+          "floorN": {"n": "left"},
+          "isInteger": {"n": "left"},
+          "nonNegative": {"n": "left"},
+          "state": {"n": "n"},
+          "withinLimit": {"n": "left"}
+        }
+      }
+    },
+    {
+      "name": "_exit",
+      "actor": {"id": "Pass"},
+      "contract": {
+        "inputs": {"result": {"type": "number", "required": true}},
+        "outputs": {"result": {"type": "number", "required": true}}
+      }
+    }
+  ]
+}

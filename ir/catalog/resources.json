@@ -1,0 +1,213 @@
+{
+  "LLM": {
+    "id": "LLM",
+    "category": [
+      "ai",
+      "llm"
+    ],
+    "title": "LLM resource",
+    "description": "LLM is a resource node. It outputs llmKey and does not start a conversation. It builds the current frame's OpenAI or Anthropic client from the inputs.\n\nprovider, addr, apiKey, version, autoBase64, and cacheTTL are config defaults. A missing key and an explicit nil both count as omitted and use the field. 0, false, and an empty string on the field all count as written. A present non-nil value uses the input. Type checks and business checks use the merged value. provider must be openai or anthropic, and addr cannot be blank. model, stream, prompt, format, maxTokens, topP, temperature, and tools belong to LLMCaller.\n\nextraHeader and betaFlags are config. A nil field is unset and is not injected. A non-nil empty object or empty array is a written value. A missing key and an explicit nil use a non-nil field. A present non-nil value uses the input. extraHeader is used while building the client, and betaFlags applies only to Anthropic.\n\nllmSlot names an entry in the run slot. That entry is spec.LLMGetter. It is the lowest-priority fallback, used only when the merged provider is blank. Load reads that entry once and keeps the function. Load fails when the entry is missing, the value is another type, or the function is nil. Each call runs the kept function and uses the spec.LLM it returns. A nil model is a node error on that call. A non-blank provider builds the client once, and that function returns the client without reading the slot. llmSlot cannot be empty. Provider config and inputs win over it.\n\n可配合 LLMCaller 使用。\nCan be used with LLMCaller.",
+    "configSchema": {
+      "type": "object",
+      "description": "model connection values used when the same input is not connected",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "description": "default provider: openai or anthropic"
+        },
+        "addr": {
+          "type": "string",
+          "description": "default API endpoint"
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "default API key"
+        },
+        "version": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        },
+        "autoBase64": {
+          "description": "used when this input is not connected",
+          "type": "boolean"
+        },
+        "cacheTTL": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        },
+        "extraHeader": {
+          "description": "used when this input is not connected; a written empty object is a value, and null means unset",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "betaFlags": {
+          "description": "used when this input is not connected; a written empty array is a value, and null means unset",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "llmSlot": {
+          "type": "string",
+          "description": "slot key of the spec.LLMGetter read when provider is not set"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contract": {
+      "inputs": {
+        "provider": {
+          "type": "string",
+          "description": "LLM provider: openai or anthropic"
+        },
+        "addr": {
+          "type": "string",
+          "description": "API endpoint"
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "API key"
+        },
+        "version": {
+          "type": "string",
+          "description": "provider API variant"
+        },
+        "autoBase64": {
+          "type": "boolean",
+          "description": "automatically encode supported content"
+        },
+        "extraHeader": {
+          "type": "object",
+          "description": "additional HTTP headers"
+        },
+        "cacheTTL": {
+          "type": "string",
+          "description": "Anthropic cache TTL"
+        },
+        "betaFlags": {
+          "type": "array",
+          "element": {
+            "type": "string"
+          },
+          "description": "Anthropic beta flags"
+        }
+      },
+      "outputs": {
+        "llmKey": {
+          "type": "string",
+          "description": "frame-local LLM resource key",
+          "required": true
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "LLM 资源",
+        "/description": "LLM 是资源节点。它输出 llmKey，不自己发起对话。按输入构造当前 frame 的 OpenAI 或 Anthropic 客户端。\n\nprovider、addr、apiKey、version、autoBase64、cacheTTL 是 config 默认值。键不存在或显式 nil 都是没传，用字段值。字段上的 0、false 和空字符串都算已经给出。键存在且值不是 nil 时用输入。类型检查和业务检查都针对合并后的值。provider 只能是 openai 或 anthropic，addr 不能为空白。model、stream、prompt、format、maxTokens、topP、temperature、tools 属于 LLMCaller。\n\nextraHeader、betaFlags 是 config。nil 表示没写，不注入。非 nil 的空对象或空数组是写下的值。键不存在或显式 nil 用非 nil 字段。键存在且值不是 nil 时用输入。extraHeader 在构造客户端时使用，betaFlags 只用于 Anthropic。\n\nllmSlot 指向这次运行的 slot 里的一项，类型是 spec.LLMGetter。它的优先级最低，只在合并后的 provider 为空白时使用。Load 读取这项一次并保留这个函数。项不存在、值是别的类型或函数是 nil 时 Load 失败。每次调用执行保留的函数，得到这次的 spec.LLM。返回 nil 是这次调用的节点错误。provider 不是空白时按输入构造客户端，返回的函数交出这个客户端，不读 slot。llmSlot 不能为空。provider 的 config 和输入优先于它。\n\n可配合 LLMCaller 使用。\nCan be used with LLMCaller.",
+        "/configSchema/description": "没连上对应输入时使用的模型连接信息",
+        "/contract/inputs/provider/description": "LLM provider：openai 或 anthropic",
+        "/contract/inputs/addr/description": "API 地址",
+        "/contract/inputs/apiKey/description": "API 密钥",
+        "/contract/inputs/version/description": "provider API 变体",
+        "/contract/inputs/autoBase64/description": "自动编码支持的内容",
+        "/contract/inputs/extraHeader/description": "附加 HTTP header",
+        "/contract/inputs/cacheTTL/description": "Anthropic cache TTL",
+        "/contract/inputs/betaFlags/description": "Anthropic beta flags",
+        "/contract/outputs/llmKey/description": "frame-local LLM 资源 key",
+        "/configSchema/properties/provider/description": "默认 provider：openai 或 anthropic",
+        "/configSchema/properties/addr/description": "默认 API 地址",
+        "/configSchema/properties/apiKey/description": "默认 API key",
+        "/configSchema/properties/version/description": "没连上该输入时使用的值",
+        "/configSchema/properties/autoBase64/description": "没连上该输入时使用的值",
+        "/configSchema/properties/cacheTTL/description": "没连上该输入时使用的值",
+        "/configSchema/properties/extraHeader/description": "没连上该输入时使用的值；写下的空对象是值，null 表示没写",
+        "/configSchema/properties/betaFlags/description": "没连上该输入时使用的值；写下的空数组是值，null 表示没写",
+        "/configSchema/properties/llmSlot/description": "没写 provider 时读取的 spec.LLMGetter 的 slot key"
+      }
+    }
+  },
+  "Tools": {
+    "id": "Tools",
+    "category": [
+      "ai",
+      "tool"
+    ],
+    "title": "Tools resource",
+    "description": "Tools is a resource node. It returns a spec.ToolGetter and outputs toolKey. It does not build the tools from input.\n\ntoolsSlot names an entry in the run slot. That entry is spec.ToolsGetter. Load reads the current slot once and keeps that function. It does not copy the map. A missing entry, a value of another type, or a nil function makes Load fail. Each lookup calls the function Load kept. A nil map, an absent name, or a nil tool yields nil and is not a node error. ToolCaller reports that name as not found.\n\ntoolsSlot is written on the node and cannot be empty.\n\n可配合 ToolCaller 使用。\nCan be used with ToolCaller.",
+    "configSchema": {
+      "type": "object",
+      "description": "slot entry that holds the tool batch",
+      "properties": {
+        "toolsSlot": {
+          "type": "string",
+          "description": "slot key of the spec.ToolsGetter batch"
+        }
+      },
+      "required": [
+        "toolsSlot"
+      ],
+      "additionalProperties": false
+    },
+    "contract": {
+      "outputs": {
+        "toolKey": {
+          "type": "string",
+          "description": "frame-local spec.ToolGetter resource key",
+          "required": true
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "Tools 资源",
+        "/description": "Tools 是资源节点。它交出一个 spec.ToolGetter，输出 toolKey。它不从输入构造工具。\n\ntoolsSlot 指向这次运行的 slot 里的一项，类型是 spec.ToolsGetter。Load 读取一次当前 slot 并留下这个函数，不复制工具表。项不存在、值是别的类型或函数是 nil 时，Load 失败。每次按名字查找都调用 Load 留下的函数。函数返回 nil、名字不存在或该位置的工具是 nil，给出 nil，这不是节点错误。ToolCaller 把这个名字写成 not found。\n\ntoolsSlot 写在节点上，不能为空。\n\n可配合 ToolCaller 使用。\nCan be used with ToolCaller.",
+        "/configSchema/description": "放着这批工具的 slot 项",
+        "/configSchema/properties/toolsSlot/description": "spec.ToolsGetter 这批工具的 slot key",
+        "/contract/outputs/toolKey/description": "当前 frame 的 spec.ToolGetter 资源 key"
+      }
+    }
+  },
+  "ToolDefs": {
+    "id": "ToolDefs",
+    "category": [
+      "ai",
+      "tool"
+    ],
+    "title": "ToolDefs resource",
+    "description": "ToolDefs is a resource node. It returns a spec.ToolDefsGetter and outputs toolDefsKey. It does not copy the tool table, and it does not build definitions when the resource loads.\n\ntoolsSlot names an entry in the run slot. That entry is spec.ToolsGetter. Load reads the current slot once and keeps that function. It does not copy the tool table, and it does not build definitions. A missing entry, a value of another type, or a nil function makes Load fail. Each call builds definitions from the map that function returns. A nil map, or a nil tool, returns an empty definition list and is not a node error. An empty definition name, or one that differs from the map key, uses the map key.\n\ntoolsSlot is written on the node and cannot be empty.\n\n可配合需要当前工具定义的调用方使用。\nCan be used by a caller that needs the current tool definitions.",
+    "configSchema": {
+      "type": "object",
+      "description": "slot entry that holds the tool batch",
+      "properties": {
+        "toolsSlot": {
+          "type": "string",
+          "description": "slot key of the spec.ToolsGetter read when definitions are built"
+        }
+      },
+      "required": [
+        "toolsSlot"
+      ],
+      "additionalProperties": false
+    },
+    "contract": {
+      "outputs": {
+        "toolDefsKey": {
+          "type": "string",
+          "description": "frame-local spec.ToolDefsGetter resource key",
+          "required": true
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "ToolDefs 资源",
+        "/description": "ToolDefs 是资源节点。它交出一个 spec.ToolDefsGetter，输出 toolDefsKey。Load 时不复制工具表，也不生成定义。\n\ntoolsSlot 指向这次运行的 slot 里的一项，类型是 spec.ToolsGetter。Load 读取一次当前 slot 并留下这个函数，不复制工具表，也不生成定义。项不存在、值是别的类型或函数是 nil 时，Load 失败。每次调用都按这个函数返回的工具表生成定义。函数返回 nil、空 map 或其中的工具是 nil 时，返回空定义列表，这不是节点错误。定义名为空或和键不一致时用 map 的键。\n\ntoolsSlot 写在节点上，不能为空。\n\n可配合需要当前工具定义的调用方使用。\nCan be used by a caller that needs the current tool definitions.",
+        "/configSchema/description": "放着这批工具的 slot 项",
+        "/configSchema/properties/toolsSlot/description": "生成定义时读取的 spec.ToolsGetter 的 slot key",
+        "/contract/outputs/toolDefsKey/description": "当前 frame 的 spec.ToolDefsGetter 资源 key"
+      }
+    }
+  }
+}

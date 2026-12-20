@@ -1,0 +1,29 @@
+digraph ChallengeFibonacci {
+  graph [rankdir=LR, bgcolor="#F7F8FC", pad="0.38", nodesep="1.00", ranksep="1.18", splines=polyline, outputorder=edgesfirst, fontname="Arial", labelloc=t, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="15"><TR><TD COLSPAN="3"><FONT POINT-SIZE="23" COLOR="#172033">Fibonacci — 迭代状态机</FONT></TD></TR><TR><TD BGCOLOR="#FFFFFF">━━ 固定控制</TD><TD BGCOLOR="#FFFFFF">┅┅ Router 条件控制</TD><TD BGCOLOR="#FFFFFF"><FONT COLOR="#697586">···· 数据 / 状态</FONT></TD></TR></TABLE>>];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, color="#7C8798", fillcolor="#FFFFFF", fontcolor="#172033", penwidth=1.35, margin="0.20,0.13"];
+  edge [fontname="Arial", fontsize=10, color="#202A3A", fontcolor="#445168", arrowsize=0.92, penwidth=3.2];
+  start [shape=circle, label="START", fillcolor="#172033", fontcolor="white", color="#172033"];
+  end [shape=doublecircle, label="END", fillcolor="#172033", fontcolor="white", color="#172033"];
+  validate [label="输入校验\nfloorN → isInteger\nnonNegative + withinLimit\nvalidLower → valid → assertValid"];
+  state [label="state\n读取当前 Fibonacci 状态"];
+  done [label="done\ni >= n ?"];
+  doneRouter [shape=diamond, label="Done\nRouter", width=1.35, height=0.9, margin="0.05"];
+  step [label="迭代一步\nsum = a + b\nincrement = i + 1\nnext = {i+1, b, sum}"];
+  continueRouter [shape=diamond, label="Continue\nRouter", width=1.45, height=0.9, margin="0.05"];
+  result [label="return\na + 0"];
+  stateData [shape=note, label="循环状态\nn / i / a / b\n初值：i=0, a=0, b=1", fillcolor="#FFFCEB", color="#B9A44B"];
+  limits [shape=note, label="约束\nn 必须为整数且 >= 0\nn <= 78", fillcolor="#F2F6FA", color="#8793A5"];
+  start -> validate [label="固定"];
+  validate -> state [label="固定"];
+  state -> done [label="固定"];
+  done -> doneRouter [label="固定"];
+  doneRouter -> result [style=dashed, label="true"];
+  doneRouter -> step [style=dashed, label="false"];
+  step -> continueRouter [label="固定"];
+  continueRouter -> state [style=dashed, label="continue"];
+  result -> end [label="result"];
+  limits -> validate [style=dotted, color="#697586", penwidth=1.8];
+  stateData -> state [style=dotted, color="#697586", penwidth=1.8, dir=both];
+  stateData -> step [style=dotted, color="#697586", penwidth=1.8, dir=both];
+  stateData -> result [style=dotted, color="#697586", penwidth=1.8];
+}

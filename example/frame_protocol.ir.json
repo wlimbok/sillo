@@ -1,0 +1,1378 @@
+{
+  "version": "v1",
+  "id": "challenge-frame-protocol",
+  "name": "Frame protocol challenge",
+  "entry": "_entry",
+  "exit": "_exit",
+  "contract": {
+    "inputs": {},
+    "outputs": {
+      "result": {
+        "type": "object",
+        "required": true
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "initValues",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "started"
+        }
+      },
+      "options": {
+        "next": [
+          "setInitialShared"
+        ],
+        "keymaps": {
+          "setInitialShared": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setInitialShared",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "launch"
+        ]
+      }
+    },
+    {
+      "name": "launch",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "options": {
+        "next": [
+          "launchRouter"
+        ],
+        "keymaps": {
+          "launchRouter": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "listFrames",
+      "actor": {
+        "id": "ListFrames"
+      },
+      "options": {
+        "next": [
+          "getWorkerFrame"
+        ],
+        "keymaps": {
+          "getWorkerFrame": {
+            "frames": "array"
+          },
+          "summary": {
+            "frames": "frames"
+          }
+        }
+      }
+    },
+    {
+      "name": "frameIndex",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": 1
+        }
+      },
+      "options": {
+        "keymaps": {
+          "getWorkerFrame": {
+            "value": "index"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "number",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "getWorkerFrame",
+      "actor": {
+        "id": "ArrayGetItem"
+      },
+      "options": {
+        "next": [
+          "getWorkerFrameId"
+        ],
+        "keymaps": {
+          "getWorkerFrameId": {
+            "result": "object"
+          }
+        }
+      },
+      "contract": {
+        "typeArgs": {
+          "T": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "idKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "id"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "getWorkerFrameId": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "getWorkerFrameId",
+      "actor": {
+        "id": "ObjectGetField"
+      },
+      "options": {
+        "next": [
+          "postLocal"
+        ],
+        "keymaps": {
+          "postLocal": {
+            "result": "frameId"
+          },
+          "summary": {
+            "result": "frameId"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "result": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "localMail",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": [
+            {
+              "type": "local",
+              "body": {
+                "value": "pong"
+              }
+            }
+          ]
+        }
+      },
+      "options": {
+        "keymaps": {
+          "localMails": {
+            "value": "objects"
+          }
+        },
+        "next": [
+          "localMails"
+        ]
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "array",
+            "element": {
+              "type": "object"
+            },
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "localMails",
+      "actor": {
+        "id": "MailsFromObjects"
+      },
+      "options": {
+        "next": [
+          "postLocal"
+        ],
+        "keymaps": {
+          "postLocal": {
+            "mails": "mails"
+          }
+        }
+      }
+    },
+    {
+      "name": "postLocal",
+      "actor": {
+        "id": "PostMail"
+      }
+    },
+    {
+      "name": "getWorkerPromise",
+      "actor": {
+        "id": "GetPromise"
+      },
+      "options": {
+        "next": [
+          "mainCargo"
+        ],
+        "keymaps": {
+          "summary": {
+            "status": "workerStatus",
+            "result": "workerResult",
+            "error": "workerError"
+          }
+        }
+      }
+    },
+    {
+      "name": "mainCargoKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "local"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "mainCargo": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "mainCargo",
+      "actor": {
+        "id": "GetCargo"
+      },
+      "options": {
+        "next": [
+          "sharedKey"
+        ],
+        "keymaps": {
+          "summary": {
+            "exists": "mainCargoExists",
+            "value": "mainCargoValue"
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "phase"
+        }
+      },
+      "options": {
+        "next": [
+          "shared"
+        ],
+        "keymaps": {
+          "shared": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedLocalValueKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "localValue"
+        }
+      },
+      "options": {
+        "next": [
+          "sharedLocalValue"
+        ],
+        "keymaps": {
+          "sharedLocalValue": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedCargoExistsKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "cargoExists"
+        }
+      },
+      "options": {
+        "next": [
+          "sharedCargoExists"
+        ],
+        "keymaps": {
+          "sharedCargoExists": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedCargoValueKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "cargoValue"
+        }
+      },
+      "options": {
+        "next": [
+          "sharedCargoValue"
+        ],
+        "keymaps": {
+          "sharedCargoValue": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedLocalValue",
+      "actor": {
+        "id": "GetOneShared"
+      },
+      "options": {
+        "next": [
+          "sharedCargoExistsKey"
+        ],
+        "keymaps": {
+          "summary": {
+            "exists": "sharedLocalValueExists",
+            "value": "sharedLocalValue"
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedCargoExists",
+      "actor": {
+        "id": "GetOneShared"
+      },
+      "options": {
+        "next": [
+          "sharedCargoValueKey"
+        ],
+        "keymaps": {
+          "summary": {
+            "exists": "sharedCargoExistsFound",
+            "value": "sharedCargoExists"
+          }
+        }
+      }
+    },
+    {
+      "name": "sharedCargoValue",
+      "actor": {
+        "id": "GetOneShared"
+      },
+      "options": {
+        "next": [
+          "history"
+        ],
+        "keymaps": {
+          "summary": {
+            "exists": "sharedCargoValueFound",
+            "value": "sharedCargoValue"
+          }
+        }
+      }
+    },
+    {
+      "name": "shared",
+      "actor": {
+        "id": "GetOneShared"
+      },
+      "options": {
+        "next": [
+          "sharedLocalValueKey"
+        ],
+        "keymaps": {
+          "summary": {
+            "exists": "sharedPhaseExists",
+            "value": "sharedPhase"
+          }
+        }
+      }
+    },
+    {
+      "name": "history",
+      "actor": {
+        "id": "ListEventHistory"
+      },
+      "options": {
+        "next": [
+          "summary"
+        ],
+        "keymaps": {
+          "summary": {
+            "events": "events"
+          }
+        }
+      }
+    },
+    {
+      "name": "summary",
+      "actor": {
+        "id": "ObjectFrom"
+      },
+      "options": {
+        "next": [
+          "_exit"
+        ],
+        "keymaps": {
+          "_exit": {
+            "result": "result"
+          }
+        }
+      },
+      "contract": {
+        "inputs": {
+          "sharedCargoExists": {
+            "type": "any",
+            "required": true
+          },
+          "sharedLocalValueExists": {
+            "type": "any",
+            "required": true
+          },
+          "events": {
+            "type": "any",
+            "required": true
+          },
+          "mainCargoExists": {
+            "type": "any",
+            "required": true
+          },
+          "sharedPhase": {
+            "type": "any",
+            "required": true
+          },
+          "mainCargoValue": {
+            "type": "any",
+            "required": true
+          },
+          "sharedCargoExistsFound": {
+            "type": "any",
+            "required": true
+          },
+          "sharedCargoValueFound": {
+            "type": "any",
+            "required": true
+          },
+          "workerError": {
+            "type": "any",
+            "required": true
+          },
+          "sharedPhaseExists": {
+            "type": "any",
+            "required": true
+          },
+          "workerStatus": {
+            "type": "any",
+            "required": true
+          },
+          "sharedLocalValue": {
+            "type": "any",
+            "required": true
+          },
+          "frames": {
+            "type": "any",
+            "required": true
+          },
+          "sharedCargoValue": {
+            "type": "any",
+            "required": true
+          },
+          "workerResult": {
+            "type": "any",
+            "required": true
+          },
+          "frameId": {
+            "type": "any",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "worker",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "options": {
+        "next": [
+          "workerReadyName",
+          "zero",
+          "bodyKey",
+          "valueKey",
+          "cargoKey",
+          "localEventName",
+          "localInbox",
+          "workerRouter"
+        ],
+        "keymaps": {
+          "workerRouter": {
+            "value": "value"
+          }
+        },
+        "dock": true
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "hold",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "released"
+        }
+      },
+      "options": {
+        "next": [
+          "workerDone"
+        ],
+        "keymaps": {
+          "workerDone": {
+            "value": "released"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "workerReadyName",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "worker_waiting"
+        }
+      },
+      "options": {
+        "next": [
+          "workerReady"
+        ],
+        "keymaps": {
+          "workerReady": {
+            "value": "name"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "workerReady",
+      "actor": {
+        "id": "EmitEvent"
+      }
+    },
+    {
+      "name": "localInbox",
+      "actor": {
+        "id": "TakeMails",
+        "config": {
+          "types": [
+            "local"
+          ],
+          "wait": true
+        }
+      },
+      "options": {
+        "next": [
+          "getMail"
+        ],
+        "keymaps": {
+          "getMail": {
+            "mails": "array"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "mails": {
+            "type": "array",
+            "element": {
+              "type": "graph.Mail"
+            },
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "zero",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": 0
+        }
+      },
+      "options": {
+        "keymaps": {
+          "getMail": {
+            "value": "index"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "number",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "bodyKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "body"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "getBody": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "valueKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "value"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "getValue": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "cargoKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "local"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setLocalCargo": {
+            "value": "key"
+          },
+          "readLocalCargo": {
+            "value": "key"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "getMail",
+      "actor": {
+        "id": "ArrayGetItem"
+      },
+      "options": {
+        "next": [
+          "mailObject"
+        ],
+        "keymaps": {
+          "mailObject": {
+            "result": "mail"
+          }
+        }
+      },
+      "contract": {
+        "typeArgs": {
+          "T": {
+            "type": "graph.Mail"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "graph.Mail",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "mailObject",
+      "actor": {
+        "id": "ObjectFromMail"
+      },
+      "options": {
+        "next": [
+          "getBody"
+        ],
+        "keymaps": {
+          "getBody": {
+            "object": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "getBody",
+      "actor": {
+        "id": "ObjectGetField"
+      },
+      "options": {
+        "next": [
+          "getValue"
+        ],
+        "keymaps": {
+          "getValue": {
+            "result": "object"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "getValue",
+      "actor": {
+        "id": "ObjectGetField"
+      },
+      "options": {
+        "next": [
+          "setLocalCargo",
+          "setLocalValueShared"
+        ],
+        "keymaps": {
+          "setLocalCargo": {
+            "result": "value"
+          },
+          "localValues": {
+            "result": "localValue"
+          },
+          "setLocalValueShared": {
+            "result": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "result": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setLocalCargo",
+      "actor": {
+        "id": "SetCargo"
+      },
+      "options": {
+        "next": [
+          "readLocalCargo"
+        ]
+      }
+    },
+    {
+      "name": "readLocalCargo",
+      "actor": {
+        "id": "GetCargo"
+      },
+      "options": {
+        "next": [
+          "localValues",
+          "cargoExistsTrue"
+        ],
+        "keymaps": {
+          "localValues": {
+            "exists": "cargoExists",
+            "value": "cargoValue"
+          },
+          "workerDone": {
+            "exists": "cargoExists",
+            "value": "cargoValue"
+          },
+          "setCargoExistsShared": {
+            "exists": "value"
+          },
+          "setCargoValueShared": {
+            "value": "value"
+          }
+        }
+      }
+    },
+    {
+      "name": "localValues",
+      "actor": {
+        "id": "ObjectFrom"
+      },
+      "options": {
+        "keymaps": {
+          "emitLocal": {
+            "result": "data"
+          }
+        }
+      },
+      "contract": {
+        "inputs": {
+          "cargoExists": {
+            "type": "any",
+            "required": true
+          },
+          "cargoValue": {
+            "type": "any",
+            "required": true
+          },
+          "localValue": {
+            "type": "any",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "setLocalValueShared",
+      "actor": {
+        "id": "SetShared"
+      }
+    },
+    {
+      "name": "cargoExistsTrue",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "next": [
+          "setCargoExistsShared"
+        ],
+        "keymaps": {
+          "setCargoExistsShared": {
+            "value": "value"
+          }
+        }
+      }
+    },
+    {
+      "name": "setCargoExistsShared",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "setCargoValueShared"
+        ]
+      }
+    },
+    {
+      "name": "setCargoValueShared",
+      "actor": {
+        "id": "SetShared"
+      },
+      "options": {
+        "next": [
+          "emitLocal"
+        ]
+      }
+    },
+    {
+      "name": "localEventName",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "local_mail_handled"
+        }
+      },
+      "options": {
+        "keymaps": {
+          "emitLocal": {
+            "value": "name"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "emitLocal",
+      "actor": {
+        "id": "EmitEvent"
+      },
+      "options": {
+        "next": [
+          "ackTrue"
+        ]
+      }
+    },
+    {
+      "name": "ackTrue",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": true
+        }
+      },
+      "options": {
+        "next": [
+          "ackTrueRouter"
+        ],
+        "keymaps": {
+          "ackTrueRouter": {
+            "value": "value"
+          }
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "ackDone",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "ack"
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "workerDone",
+      "actor": {
+        "id": "ObjectFrom"
+      },
+      "contract": {
+        "inputs": {
+          "cargoExists": {
+            "type": "any",
+            "required": true
+          },
+          "cargoValue": {
+            "type": "any",
+            "required": true
+          },
+          "released": {
+            "type": "any",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "_entry",
+      "actor": {
+        "id": "Pass"
+      },
+      "contract": {
+        "inputs": {},
+        "outputs": {}
+      },
+      "options": {
+        "next": [
+          "initValues",
+          "frameIndex",
+          "idKey",
+          "localMail",
+          "mainCargoKey",
+          "phaseSharedKey"
+        ]
+      }
+    },
+    {
+      "name": "_exit",
+      "actor": {
+        "id": "Pass"
+      },
+      "contract": {
+        "inputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "object",
+            "required": true
+          }
+        }
+      }
+    },
+    {
+      "name": "launchRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "true": [
+            {
+              "target": "worker",
+              "as": "worker"
+            },
+            {
+              "target": "listFrames"
+            },
+            {
+              "target": "getWorkerPromise",
+              "payload": {
+                "name": "worker"
+              },
+              "await": [
+                "worker"
+              ]
+            }
+          ],
+          "false": []
+        }
+      },
+      "options": {
+        "next": [
+          "worker",
+          "listFrames",
+          "getWorkerPromise"
+        ]
+      }
+    },
+    {
+      "name": "phaseSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "phase"
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setInitialShared": {
+            "value": "key"
+          }
+        }
+      }
+    },
+    {
+      "name": "localValueSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "localValue"
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setLocalValueShared": {
+            "value": "key"
+          }
+        }
+      }
+    },
+    {
+      "name": "cargoExistsSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "cargoExists"
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setCargoExistsShared": {
+            "value": "key"
+          }
+        }
+      }
+    },
+    {
+      "name": "cargoValueSharedKey",
+      "actor": {
+        "id": "Const",
+        "config": {
+          "value": "cargoValue"
+        }
+      },
+      "contract": {
+        "outputs": {
+          "value": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "options": {
+        "keymaps": {
+          "setCargoValueShared": {
+            "value": "key"
+          }
+        }
+      }
+    },
+    {
+      "name": "workerRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "true": [
+            {
+              "target": "hold",
+              "as": "release"
+            }
+          ],
+          "false": []
+        }
+      },
+      "options": {
+        "next": [
+          "hold"
+        ]
+      }
+    },
+    {
+      "name": "ackTrueRouter",
+      "router": {
+        "id": "BoolRouter",
+        "branches": {
+          "true": [
+            {
+              "target": "ackDone",
+              "as": "release"
+            }
+          ],
+          "false": []
+        }
+      },
+      "options": {
+        "next": [
+          "ackDone"
+        ]
+      }
+    }
+  ],
+  "asyncBook": {
+    "launchRouter": [
+      "worker"
+    ]
+  }
+}
