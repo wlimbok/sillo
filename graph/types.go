@@ -56,6 +56,7 @@ const (
 	TaskStartEvent string = "__TASKSTART__"
 	TaskEndEvent   string = "__TASKEND__"
 	ShareEvent     string = ShareName
+	RackEvent      string = RackName
 	TakeMailsEvent string = "__TAKEMAILS__"
 	CustomEvent    string = "__CUSTOM__"
 	EofEvent       string = "__EOF__"

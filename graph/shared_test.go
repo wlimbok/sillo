@@ -226,6 +226,62 @@ func TestBatchStateReadsReturnKeysInOrder(t *testing.T) {
 	}
 }
 
+func TestShareAndCargoEventsUseTaskMeta(t *testing.T) {
+	g, err := (&Builder{}).
+		AddFuncActor("work", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+			sp := GetSpirit(ctx)
+			if err := sp.SetShared("k", objects.NewValue("v")); err != nil {
+				return nil, err
+			}
+			if err := sp.SetCargo("k", objects.NewValue("v")); err != nil {
+				return nil, err
+			}
+			_ = sp.GetShared([]string{"k"})
+			_ = sp.GetCargos([]string{"k"})
+			return nil, nil
+		}, nil).
+		SetEntry("work", nil).
+		SetExit("work", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	run := g.Launch(Config{})
+	ranged := map[string]int{}
+	if err := run.Range(func(event Event) {
+		if event.Name == ShareEvent || event.Name == RackEvent {
+			ranged[event.Name]++
+		}
+	}); err != nil {
+		t.Fatalf("range events: %v", err)
+	}
+	found := map[string]*Event{}
+	for _, event := range run.History() {
+		if event.Name != ShareEvent && event.Name != RackEvent {
+			continue
+		}
+		if found[event.Name] != nil {
+			t.Fatalf("read emitted another %s: %#v", event.Name, run.History())
+		}
+		found[event.Name] = &event
+	}
+	for _, name := range []string{ShareEvent, RackEvent} {
+		event := found[name]
+		if ranged[name] != 1 || event == nil {
+			t.Fatalf("%s event: ranged=%d found=%v", name, ranged[name], event != nil)
+		}
+		if _, hasFrame := event.Data["frame"]; hasFrame {
+			t.Fatalf("%s data still carries frame: %#v", name, event.Data)
+		}
+		updates := objects.ValueTo[[]objects.KVS[string, *objects.Value]](event.Data["updates"])
+		values := objects.ValueTo[map[string]*objects.Value](event.Data["values"])
+		frame := objects.ValueTo[map[string]any](event.Meta["_frame"])
+		if frame["id"] != MainFrameId || objects.ValueTo[string](event.Meta["_task_id"]) == "" || objects.ValueTo[string](event.Meta["_executor"]) != "work" || len(updates) != 1 || updates[0].Key != "k" || objects.ValueTo[string](updates[0].Val) != "v" || objects.ValueTo[string](values["k"]) != "v" {
+			t.Fatalf("%s event: data=%#v meta=%#v", name, event.Data, event.Meta)
+		}
+	}
+}
+
 func TestBatchStateReadWithoutTask(t *testing.T) {
 	var sp spirit
 	for _, got := range [][]*objects.Value{

@@ -40,10 +40,10 @@ func (rt *runtime) setShared(t *task, k string, v *objects.Value) error {
 		return fmt.Errorf("runtime is not running")
 	}
 	rt.Shared[k] = v
-	rt.internalEvent(Event{Name: ShareEvent, Data: map[string]*objects.Value{
+	rt.internalEvent(rt.buildTaskEvent(rt.frameById(t.FrameId), t, Event{Name: ShareEvent, Data: map[string]*objects.Value{
 		"values":  objects.NewValue(maps.Clone(rt.Shared)),
 		"updates": objects.NewValue([]objects.KVS[string, *objects.Value]{{Key: k, Val: v}}),
-	}})
+	}}))
 	return nil
 }
 
@@ -75,10 +75,10 @@ func (rt *runtime) deleteShared(t *task, keys []string) error {
 	if len(removed) == 0 {
 		return nil
 	}
-	rt.internalEvent(Event{Name: ShareEvent, Data: map[string]*objects.Value{
+	rt.internalEvent(rt.buildTaskEvent(rt.frameById(t.FrameId), t, Event{Name: ShareEvent, Data: map[string]*objects.Value{
 		"values":  objects.NewValue(maps.Clone(rt.Shared)),
 		"updates": objects.NewValue(removed),
-	}})
+	}}))
 	return nil
 }
 
@@ -115,6 +115,10 @@ func (rt *runtime) setCargo(t *task, k string, v *objects.Value) error {
 		rt.State.Rack[t.FrameId] = make(map[string]*objects.Value)
 	}
 	rt.State.Rack[t.FrameId][k] = v
+	rt.internalEvent(rt.buildTaskEvent(rt.frameById(t.FrameId), t, Event{Name: RackEvent, Data: map[string]*objects.Value{
+		"values":  objects.NewValue(maps.Clone(rt.State.Rack[t.FrameId])),
+		"updates": objects.NewValue([]objects.KVS[string, *objects.Value]{{Key: k, Val: v}}),
+	}}))
 	return nil
 }
 

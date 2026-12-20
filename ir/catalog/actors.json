@@ -1656,7 +1656,7 @@
       "cargo"
     ],
     "title": "Set cargo",
-    "description": "SetCargo writes value to key in the current frame's cargo.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank key fails.\n\nAn omitted value writes null. Other frames cannot read this data.",
+    "description": "SetCargo writes value to key in the current frame's cargo.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank key fails.\n\nAn omitted value writes null. Other frames cannot read this data. A write emits one event whose data is the values after the write and the updates from this write. The frame is event meta `_frame`, not a data field.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -1674,7 +1674,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "设置 cargo",
-        "/description": "SetCargo 把 value 写入当前 frame cargo 的 key。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空白 key 会失败。\n\n没传 value 时写入 null。其他 frame 读不到这份数据。",
+        "/description": "SetCargo 把 value 写入当前 frame cargo 的 key。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空白 key 会失败。\n\n没传 value 时写入 null。其他 frame 读不到这份数据。写入会发出一条事件，数据是写完后的 values 和这次的 updates。frame 在事件 meta 的 `_frame` 里，不在 data 里。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/key/description": "cargo key",
         "/contract/inputs/value/description": "JSON 值，可为 null",

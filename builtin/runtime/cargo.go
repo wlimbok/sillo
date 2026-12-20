@@ -16,8 +16,8 @@ import (
 // key 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。 空白 key 会失败。
 // key are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value. A blank key fails.
 //
-// cargo 只在当前 frame 内可见，不会流到其他 frame。不存在的 key 返回 exists false。
-// Cargo is visible only inside the current frame and does not flow to other frames. A missing key returns exists false.
+// cargo 只在当前 frame 内可见，不会流到其他 frame。不存在的 key 返回 exists false。读取不发事件。
+// Cargo is visible only inside the current frame and does not flow to other frames. A missing key returns exists false. A read emits no event.
 type GetCargo struct {
 	Key string `json:"key,omitempty"`
 }
@@ -54,8 +54,8 @@ func (node GetCargo) Perform(ctx context.Context, input map[string]*objects.Valu
 // key 和 value 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。 空白 key 会失败。
 // key and value are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value. A blank key fails.
 //
-// 没传 value 时写入 null。其他 frame 读不到这份数据。
-// An omitted value writes null. Other frames cannot read this data.
+// 没传 value 时写入 null。其他 frame 读不到这份数据。写入会发出一条事件，数据是写完后的 values 和这次的 updates。frame 在事件 meta 的 `_frame` 里，不在 data 里。
+// An omitted value writes null. Other frames cannot read this data. A write emits one event whose data is the values after the write and the updates from this write. The frame is event meta `_frame`, not a data field.
 type SetCargo struct {
 	Key   string `json:"key,omitempty"`
 	Value any    `json:"value,omitempty"`

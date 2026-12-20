@@ -806,7 +806,7 @@ main或未命中async边界的节点最终执行失败保持`nodeFailed`状态�
 
 同步background最终失败且父链没有async边界时导致graph nodeFailed并发送graph级NodeErrEvent。async边界局部失败通过失败attempt自己的TaskEndEvent、失败Promise和FrameInfo观测，不发graph级NodeErrEvent或ErrEvent；background completed仍不发EndEvent。每个RetryPolicy安排的外层attempt都使用独立task ID，失败attempt先发送TaskEndEvent，再由RetryEvent指向下一attempt的task ID；Graph节点的父task更换ID时不会重建其保留的失败SubRt。
 
-checkpoint ID 是持久化 `vessel.CheckpointId`，graph/thread/run/trigger/checkpoint等runtime身份也使用vessel强类型字段，不写入`State.Meta`。event meta由这些字段动态生成；只有 `StoreEvent` 和可恢复/诊断 terminal event（NodeErr/Err/Suspend/Idle/Cancel）携带 `_checkpoint_id`，Start、End、Launch、EOF、Retry、TaskStart/TaskEnd、Share、TakeMails 和 CustomEvent均不携带。task事件统一携带`_task_id`、`_op_id`、`_frame`和`_executor`，retry attempt只存在于RetryEvent Data。StoreEvent除success、checkpointId或errMsg外，还携带stateBytes、sharedBytes、encodeDuration和writeDuration，用于区分编码与具体Storer写入成本。checkpoint保存成功后terminal事件引用本轮最新现场；编码或写入失败时清空当前checkpoint ID，失败StoreEvent及后续terminal event都不再引用此前加载或保存的旧现场。bestEffort继续保持原有执行结果，strict则以checkpoint写入错误结束Run。
+checkpoint ID 是持久化 `vessel.CheckpointId`，graph/thread/run/trigger/checkpoint等runtime身份也使用vessel强类型字段，不写入`State.Meta`。event meta由这些字段动态生成；只有 `StoreEvent` 和可恢复/诊断 terminal event（NodeErr/Err/Suspend/Idle/Cancel）携带 `_checkpoint_id`，Start、End、Launch、EOF、Retry、TaskStart/TaskEnd、Share、Rack、TakeMails 和 CustomEvent均不携带。task事件统一携带`_task_id`、`_op_id`、`_frame`和`_executor`，Share 和 Rack 事件也携带同一套 meta。retry attempt只存在于RetryEvent Data。StoreEvent除success、checkpointId或errMsg外，还携带stateBytes、sharedBytes、encodeDuration和writeDuration，用于区分编码与具体Storer写入成本。checkpoint保存成功后terminal事件引用本轮最新现场；编码或写入失败时清空当前checkpoint ID，失败StoreEvent及后续terminal event都不再引用此前加载或保存的旧现场。bestEffort继续保持原有执行结果，strict则以checkpoint写入错误结束Run。
 
 ---
 
@@ -865,7 +865,7 @@ sp.Sleep(time.Duration)
 sp.Invoke(context.Context, string, map[string]*objects.Value) (map[string]*objects.Value, error)
 ```
 
-GetCaches、GetCargos 和 GetShareds 一次按 key 顺序读取。缺失的 key 在对应位置是 nil。
+GetCaches、GetCargos 和 GetShareds 一次按 key 顺序读取。缺失的 key 在对应位置是 nil。`SetCargo` 写入当前 frame 的一个 key，并发出 `__RACK__`。事件数据是写完后的 `values` 和这次的 `updates`，和 shared 写入同一套格式。frame 在事件 meta 的 `_frame` 里，不在 data 里。读取 cargo 不发事件。
 
 `sp.Invoke` 先按当前 Component 本地作用域解析节点名：Component 内部节点的 `local` 为 `ComponentName@rootLocalName`，调用名等于 root local name 时解析到 Component root，否则优先解析到 `ComponentName@name`；本地节点不存在时回退到原始图节点名。目标不能是 `__START__` 或 `__END__`。non-dock 目标按一次性函数调用语义执行：临时组成 `__START__ -> target -> __END__`，禁用目标原 keymap 和 router，只返回该 actor output；non-dock router 和 resource 不能作为 `Invoke` 目标，router 没有直接返回语义，resource 返回的运行时 key 离开 frame-local resource slot 后不可用。dock 目标按 island 调用语义执行：临时 main 通过 `Route.As` 触发 dock child frame，再用 `Await` 等待该 Promise，返回 child frame 自然完成写入 `Promise.Result` 的 island 输出；dock 内部原有边、router、resource、child frame 和返回设计均保留。调用不会在父 runtime 中保留执行现场，也不把 suspend/resume 暴露成可调用 continuation。base 高阶数组节点调用 mapper、predicate、归约节点或 Component 时，目标节点名来自对应节点的静态配置。
 
@@ -877,7 +877,7 @@ GetCaches、GetCargos 和 GetShareds 一次按 key 顺序读取。缺失的 key 
 
 ## Task / frame事件元数据
 
-task事件携带frame信息；graph级lifecycle事件（StartEvent、EndEvent、NodeErrEvent、ErrEvent、SuspendEvent、EOF）保持graph级语义，不伪装成某个task/frame事件：
+task事件携带frame信息。shared 写入和 cargo 写入使用同一套 meta，数据只有 `values` 和 `updates`，不带 frame。graph级lifecycle事件（StartEvent、EndEvent、NodeErrEvent、ErrEvent、SuspendEvent、EOF）保持graph级语义，不伪装成某个task/frame事件：
 
 ```json
 {
