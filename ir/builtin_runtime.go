@@ -7,7 +7,7 @@ import (
 
 func registerRuntimeBuiltins(compiler *Compiler) {
 	registerActor[runtime.GetRuntimeInfo](compiler, "GetRuntimeInfo", allow())
-	registerActor[runtime.ListFrames](compiler, "ListFrames", allow())
+	registerActor[runtime.ListFrames](compiler, "ListFrames", allow("runId"))
 	registerActor[runtime.GetOneShared](compiler, "GetOneShared", allow("key"))
 	registerActor[runtime.GetShared](compiler, "GetShared", allow("keys"))
 	registerActor[runtime.SetShared](compiler, "SetShared", allow("key", "value"))
@@ -24,7 +24,7 @@ func registerRuntimeBuiltins(compiler *Compiler) {
 	registerActor[runtime.ObjectFromMail](compiler, "ObjectFromMail", allow("mail"))
 	registerActor[runtime.MailsFromObjects](compiler, "MailsFromObjects", allow("objects"))
 	registerActor[runtime.ObjectsFromMails](compiler, "ObjectsFromMails", allow("mails"))
-	registerActor[runtime.PostMail](compiler, "PostMail", allow("frameId", "mails"))
+	registerActor[runtime.PostMail](compiler, "PostMail", allow("runId", "frameId", "mails"))
 	registerActor[runtime.TakeMails](compiler, "TakeMails", allow("types", "wait"))
 	registerActor[runtime.Sleep](compiler, "Sleep", allow("duration"))
 	registerActor[runtime.SleepUntil](compiler, "SleepUntil", allow("at"))

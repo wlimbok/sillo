@@ -299,7 +299,7 @@ func TestTimedOutNodeCannotWriteRuntimeState(t *testing.T) {
 			cacheErr = sp.SetCache("late", objects.NewValue(true))
 			slotErr = sp.SetSlot("late", true)
 			sp.EmitEvent("late", nil)
-			postErr = sp.PostMail(MainFrameId, Mail{Type: "late"})
+			postErr = sp.PostMail("", MainFrameId, Mail{Type: "late"})
 			close(lateWritesDone)
 			return nil, nil
 		}, nil).

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -1397,7 +1396,6 @@ func TestCheckpointIdPersistsOutsideMetaAndOnlyScopesTerminalEvents(t *testing.T
 			},
 		},
 		eventPipe: objects.NewPipe[Event](),
-		rwLock:    &sync.RWMutex{},
 	}
 
 	stateData, _, err := rt.dump()
@@ -1465,13 +1463,12 @@ func TestPromiseStateAndAwaitSurviveSnapshot(t *testing.T) {
 			FramePos: map[string]int{MainFrameId: 0}, Outputs: map[string]map[string]map[string]*objects.Value{},
 			Rack: map[string]map[string]*objects.Value{}, Buffers: map[string]map[string]map[string]*objects.Value{},
 		}},
-		rwLock: &sync.RWMutex{},
 	}
 	stateData, sharedData, err := rt.dump()
 	if err != nil {
 		t.Fatalf("dump runtime: %v", err)
 	}
-	restored := &runtime{graph: graph, rwLock: &sync.RWMutex{}}
+	restored := &runtime{graph: graph}
 	if err := restored.load(stateData, sharedData); err != nil {
 		t.Fatalf("load runtime: %v", err)
 	}

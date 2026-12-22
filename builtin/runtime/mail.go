@@ -10,24 +10,30 @@ import (
 	"github.com/wlimbok/sillo/internal/objects"
 )
 
-// PostMail 向 frameId 指定的、正在运行的 frame 投递 mails。
-// PostMail delivers mails to the frame identified by frameId when that frame is running.
+// PostMail 把 mails 投进 runId 指定的 runtime 里、frameId 指定的正在运行的 frame。runId 为空时表示当前 runtime。
+// PostMail delivers mails to the running frame identified by frameId in the runtime identified by runId. An empty runId means the current runtime.
 //
-// frameId 和 mails 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。 空白 frameId 会失败。
-// frameId and mails are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value. A blank frameId fails.
+// runId、frameId 和 mails 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。空白 frameId 会失败。
+// runId, frameId, and mails are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value. A blank frameId fails.
 //
-// mails 必须是 graph.Mail 数组，每一项都要有非空 type。目标 frame 不存在或不是 running 时失败。
-// mails must be an array of graph.Mail, and every item needs a non-empty type. It fails when the target frame does not exist or is not running.
+// mails 必须是 graph.Mail 数组，每一项都要有非空 type。目标 runtime 已释放，或目标 frame 不存在、不是 running 时失败。
+// mails must be an array of graph.Mail, and every item needs a non-empty type. It fails when the target runtime has been released, or the target frame does not exist or is not running.
 type PostMail struct {
+	RunId   string `json:"runId,omitempty"`
 	FrameId string `json:"frameId,omitempty"`
 	Mails   any    `json:"mails,omitempty"`
 }
 
 func (node PostMail) Perform(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
 	input = validation.ApplyDefaults(input, map[string]*objects.Value{
+		"runId":   objects.NewValue(node.RunId),
 		"frameId": objects.NewValue(node.FrameId),
 		"mails":   objects.NewValue(node.Mails),
 	})
+	runId, err := validation.InputOrZero[string](input, "runId")
+	if err != nil {
+		return nil, err
+	}
 	frameId, err := validation.RequireNonBlankStringInput(input, "frameId")
 	if err != nil {
 		return nil, err
@@ -48,7 +54,7 @@ func (node PostMail) Perform(ctx context.Context, input map[string]*objects.Valu
 	if sp == nil {
 		return nil, fmt.Errorf("node requires workflow runtime context")
 	}
-	if err := sp.PostMail(frameId, mails...); err != nil {
+	if err := sp.PostMail(runId, frameId, mails...); err != nil {
 		return nil, err
 	}
 	return nil, nil

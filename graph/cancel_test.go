@@ -166,7 +166,10 @@ func TestRunCancelStopsActiveAndQueuedTasks(t *testing.T) {
 			t.Fatalf("canceled Run emitted %s", event.Name)
 		}
 	}
-	frames := run.Frames()
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	if len(frames) != 1 || frames[0].Status != StatusCanceled || frames[0].Error != context.Canceled.Error() {
 		t.Fatalf("unexpected canceled frames: %#v", frames)
 	}
@@ -320,7 +323,11 @@ func TestRunCancelStopsAsyncFrames(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("async task did not receive cancellation")
 	}
-	for _, frame := range run.Frames() {
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
+	for _, frame := range frames {
 		if frame.Status != StatusCanceled {
 			t.Fatalf("frame was not canceled: %#v", frame)
 		}

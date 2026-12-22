@@ -124,22 +124,22 @@ func (r *Run) Range(fn func(Event)) error {
 	})
 }
 
-// Post 按唯一匹配的非空 frame Name 投递；名称由 Spirit.SetFrameName 设置，所有 frame（包括已完成 frame）都参与匹配。无 Name 匹配时按 frame ID 查找。
-// Post targets a frame by its unique non-empty Name, set with Spirit.SetFrameName. All frames, including completed frames, are considered. It falls back to frame ID only when no Name matches.
-func (r *Run) Post(target string, mails ...Mail) error {
+// Post 把信投进 runId 指定的 runtime。空字符串表示当前 Run。target 先按该 runtime 里唯一的非空 Name 匹配，没有再按 frame ID。目标 frame 必须仍在运行。
+// Post delivers mail into the runtime identified by runId. An empty string means the current Run. target matches a unique non-empty Name in that runtime, then a frame ID. The target frame must still be running.
+func (r *Run) Post(runId, target string, mails ...Mail) error {
 	if r == nil || r.rt == nil {
 		return fmt.Errorf("runtime not initialized")
 	}
-	return r.rt.postMail(nil, target, mails...)
+	return r.rt.postMail(nil, runId, target, mails...)
 }
 
-// Frames 返回当前Run的全部frame快照，顺序与frame创建顺序一致。
-// Frames returns snapshots of every frame in the current Run, in creation order.
-func (r *Run) Frames() []FrameInfo {
+// Frames 返回 runId 指定的 runtime 里的 frame，顺序与创建顺序一致。空字符串表示当前 Run。
+// Frames returns frames of the runtime identified by runId, in creation order. An empty string means the current Run.
+func (r *Run) Frames(runId string) ([]FrameInfo, error) {
 	if r == nil || r.rt == nil {
-		return nil
+		return nil, fmt.Errorf("runtime not initialized")
 	}
-	return r.rt.frameInfos()
+	return r.rt.frameInfos(runId)
 }
 
 // Cancel 协作终止整个Run；已开始节点收到context取消，尚未开始的工作不再调度。

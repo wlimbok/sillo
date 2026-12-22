@@ -37,7 +37,11 @@ func TestPostMailTargetsRunningChildFrame(t *testing.T) {
 		AddFuncActor("prepare", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
 			<-releasePrepare
 			sp := graph.GetSpirit(ctx)
-			for _, frame := range sp.Frames() {
+			frames, err := sp.Frames("")
+			if err != nil {
+				return nil, err
+			}
+			for _, frame := range frames {
 				if frame.Name == "worker" {
 					return map[string]*objects.Value{
 						"frameId": objects.NewValue(frame.Id),

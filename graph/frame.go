@@ -196,20 +196,36 @@ func (rt *runtime) mainFrame() *frame {
 	return rt.frameById(MainFrameId)
 }
 
-func (rt *runtime) frameInfos() []FrameInfo {
+// frameInfos 返回 runId 指定的 runtime 里的 frame，顺序与创建顺序一致。空字符串或当前 RunId 表示收到调用的这一层。
+// frameInfos returns frames of the runtime identified by runId, in creation order. An empty string or the current RunId means the runtime that received the call.
+func (rt *runtime) frameInfos(runId string) ([]FrameInfo, error) {
+	if rt == nil {
+		return nil, fmt.Errorf("runtime not initialized")
+	}
 	rt.rwLock.RLock()
 	defer rt.rwLock.RUnlock()
 	if rt.State == nil {
-		return nil
+		return nil, fmt.Errorf("runtime not initialized")
 	}
-	infos := make([]FrameInfo, 0, len(rt.State.Frames))
-	for _, fr := range rt.State.Frames {
+	target, err := rt.runtimeByID(runId)
+	if err != nil {
+		return nil, err
+	}
+	if target != rt {
+		target.rwLock.RLock()
+		defer target.rwLock.RUnlock()
+	}
+	if target.State == nil {
+		return nil, fmt.Errorf("runtime not initialized")
+	}
+	infos := make([]FrameInfo, 0, len(target.State.Frames))
+	for _, fr := range target.State.Frames {
 		if fr == nil {
 			continue
 		}
 		infos = append(infos, fr.info())
 	}
-	return infos
+	return infos, nil
 }
 
 func (rt *runtime) frames() []*frame {
@@ -217,6 +233,34 @@ func (rt *runtime) frames() []*frame {
 		return nil
 	}
 	return rt.State.Frames
+}
+
+// runtimeByID 从当前 runtime 往下找 RunId。调用方持有当前 runtime 的锁。空字符串或当前 RunId 就是这一层。
+// runtimeByID searches downward from the current runtime for a RunId. The caller holds the current runtime lock. An empty string or the current RunId is this runtime.
+func (rt *runtime) runtimeByID(id string) (*runtime, error) {
+	if id == "" || id == rt.RunId {
+		return rt, nil
+	}
+	for _, fr := range rt.frames() {
+		if fr == nil {
+			continue
+		}
+		for _, tasks := range [][]*task{fr.Tasks, fr.Queue, fr.Lobby} {
+			for _, task := range tasks {
+				if task == nil || task.SubRt == nil || task.SubRt.RunId == "" {
+					continue
+				}
+				sub := task.SubRt
+				sub.rwLock.RLock()
+				found, err := sub.runtimeByID(id)
+				sub.rwLock.RUnlock()
+				if err == nil {
+					return found, nil
+				}
+			}
+		}
+	}
+	return nil, fmt.Errorf("runtime unavailable: %s", id)
 }
 
 func (rt *runtime) initFrameContext(fr *frame) {

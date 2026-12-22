@@ -51,6 +51,7 @@ func TestPersistentAsyncReuseWorkflowHandlesMailAndShutdown(t *testing.T) {
 	}
 	run := g.Launch(graph.Config{})
 	if err := run.Post(
+		"",
 		graph.MainFrameId,
 		graph.Mail{Type: "work", Body: map[string]*objects.Value{
 			"left": objects.NewValue(5.0), "right": objects.NewValue(6.0),

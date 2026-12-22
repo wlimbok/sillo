@@ -22,13 +22,12 @@ func TestPostMailResolvesNameAndFallsBackToId(t *testing.T) {
 				FramePos: map[string]int{first.Id: 0, second.Id: 1},
 			},
 		},
-		rwLock: &sync.RWMutex{},
 	}
 
-	if err := rt.postMail(nil, "worker", Mail{Type: "name"}); err != nil {
+	if err := rt.postMail(nil, "", "worker", Mail{Type: "name"}); err != nil {
 		t.Fatalf("post by name: %v", err)
 	}
-	if err := rt.postMail(nil, second.Id, Mail{Type: "id"}); err != nil {
+	if err := rt.postMail(nil, "", second.Id, Mail{Type: "id"}); err != nil {
 		t.Fatalf("post by frame id: %v", err)
 	}
 	if got := rt.State.Mails[first.Id]; len(got) != 1 || got[0].Type != "name" {
@@ -39,7 +38,7 @@ func TestPostMailResolvesNameAndFallsBackToId(t *testing.T) {
 	}
 
 	rt.State.Frames = append(rt.State.Frames, &frame{Id: "f0/2", Name: "worker"})
-	if err := rt.postMail(nil, "worker", Mail{Type: "ambiguous"}); err == nil {
+	if err := rt.postMail(nil, "", "worker", Mail{Type: "ambiguous"}); err == nil {
 		t.Fatal("duplicate frame name was not rejected")
 	}
 }
@@ -59,7 +58,6 @@ func TestFrameNameCanBeChangedAndMustBeUnique(t *testing.T) {
 				FramePos: map[string]int{main.Id: 0, child.Id: 1, other.Id: 2},
 			},
 		},
-		rwLock: &sync.RWMutex{},
 	}
 	currentTask := &task{FrameId: child.Id}
 	if err := rt.setFrameName(currentTask, "first"); err != nil {
@@ -162,7 +160,11 @@ func TestFrameLocalMailListener(t *testing.T) {
 	}
 	var workerInfo FrameInfo
 	var workerFound bool
-	for _, ref := range run.Frames() {
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
+	for _, ref := range frames {
 		if ref.Name == "worker" {
 			workerInfo = ref
 			workerFound = true
@@ -172,7 +174,7 @@ func TestFrameLocalMailListener(t *testing.T) {
 	if !workerFound || workerInfo.Dock != "worker" || workerInfo.ParentId != MainFrameId {
 		t.Fatalf("unexpected worker frame: %#v", workerInfo)
 	}
-	if err := run.Post("worker", Mail{Type: "local", Body: map[string]*objects.Value{"value": objects.NewValue("hello")}}); err != nil {
+	if err := run.Post("", "worker", Mail{Type: "local", Body: map[string]*objects.Value{"value": objects.NewValue("hello")}}); err != nil {
 		t.Fatalf("post frame mail: %v", err)
 	}
 	releaseOnce.Do(func() { close(releaseHold) })
@@ -189,7 +191,7 @@ func TestFrameLocalMailListener(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("graph did not complete")
 	}
-	if err := run.rt.postMail(nil, workerInfo.Id, Mail{Type: "local"}); err == nil {
+	if err := run.rt.postMail(nil, "", workerInfo.Id, Mail{Type: "local"}); err == nil {
 		t.Fatal("completed frame accepted mail")
 	}
 	if !sawNamedFrame.Load() {
@@ -213,7 +215,7 @@ func TestTakeMailsReceivesSelectedMails(t *testing.T) {
 		t.Fatalf("build graph: %v", err)
 	}
 	run := g.Launch(Config{})
-	if err := run.Post(MainFrameId, Mail{Type: "message", Body: map[string]*objects.Value{"value": objects.NewValue("hello")}}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Type: "message", Body: map[string]*objects.Value{"value": objects.NewValue("hello")}}); err != nil {
 		t.Fatalf("post mail: %v", err)
 	}
 	if status := runStatus(run); status != RuntimeStatusCompleted {
@@ -251,7 +253,7 @@ func TestTakeMailsTakesAllSelectedTypesAndLeavesOthers(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("node did not start")
 	}
-	if err := run.Post(MainFrameId, Mail{Id: "trigger-1", Type: "trigger"}, Mail{Id: "message-1", Type: "message"}, Mail{Id: "notice-1", Type: "notice"}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Id: "trigger-1", Type: "trigger"}, Mail{Id: "message-1", Type: "message"}, Mail{Id: "notice-1", Type: "notice"}); err != nil {
 		t.Fatalf("post mail: %v", err)
 	}
 	once.Do(func() { close(release) })
@@ -327,7 +329,7 @@ func TestOrdinaryGraphKeepsMailUntilTaken(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("gate task did not start")
 	}
-	if err := run.Post(MainFrameId, Mail{Type: "ignored"}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Type: "ignored"}); err != nil {
 		t.Fatalf("running frame rejected mail: %v", err)
 	}
 	if len(run.rt.State.Mails[MainFrameId]) != 1 || run.rt.State.Mails[MainFrameId][0].Type != "ignored" {
@@ -373,7 +375,7 @@ func TestTakeMailsWaitsForTheNextBatch(t *testing.T) {
 		t.Fatalf("build graph: %v", err)
 	}
 	run := g.Launch(Config{})
-	if err := run.Post(MainFrameId, Mail{Type: "first"}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Type: "first"}); err != nil {
 		t.Fatalf("post first mail: %v", err)
 	}
 	select {
@@ -381,7 +383,7 @@ func TestTakeMailsWaitsForTheNextBatch(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("handler did not start")
 	}
-	if err := run.Post(MainFrameId, Mail{Type: "second"}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Type: "second"}); err != nil {
 		t.Fatalf("post second mail: %v", err)
 	}
 	handlerOnce.Do(func() { close(releaseHandler) })
@@ -392,5 +394,108 @@ func TestTakeMailsWaitsForTheNextBatch(t *testing.T) {
 	defer mu.Unlock()
 	if len(batches) != 2 || !slices.Equal(batches[0], []string{"first"}) || !slices.Equal(batches[1], []string{"second"}) {
 		t.Fatalf("mail batches were mixed: %#v", batches)
+	}
+}
+
+func TestPostAndFramesSelectRetainedRuntime(t *testing.T) {
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	var got atomic.Value
+	sub, err := (&Builder{}).
+		AddFuncActor("wait", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+			once.Do(func() { close(entered) })
+			<-release
+			mails := GetSpirit(ctx).TakeMails([]string{"note"}, false)
+			if len(mails) == 1 {
+				got.Store(mails[0].Type)
+			}
+			return nil, nil
+		}, nil).
+		SetEntry("wait", nil).
+		SetExit("wait", nil).
+		Build("runtime-sub")
+	if err != nil {
+		t.Fatalf("build subgraph: %v", err)
+	}
+	holdEntered := make(chan struct{})
+	releaseHold := make(chan struct{})
+	var holdOnce sync.Once
+	g, err := (&Builder{}).
+		AddFuncRouter("source", func(context.Context, map[string]*objects.Value) ([]Route, error) {
+			return []Route{{Target: "hold"}, {Target: "sub"}}, nil
+		}, &NodeOptions{Next: []string{"hold", "sub"}}).
+		AddFuncActor("hold", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			holdOnce.Do(func() { close(holdEntered) })
+			<-releaseHold
+			return nil, nil
+		}, nil).
+		AddGraphActor("sub", func() (*Graph, error) { return sub, nil }, &NodeOptions{Next: []string{"_exit"}}).
+		AddFuncActor("_exit", nil, nil).
+		SetEntry("source", nil).
+		SetExit("_exit", nil).
+		Build("runtime-parent")
+	if err != nil {
+		t.Fatalf("build parent: %v", err)
+	}
+	run := g.Launch(Config{})
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("subgraph did not start")
+	}
+	select {
+	case <-holdEntered:
+	case <-time.After(time.Second):
+		t.Fatal("parent hold did not start")
+	}
+	var id string
+	for range 50 {
+		for _, event := range run.History() {
+			if event.Name == StartEvent && objects.ValueTo[string](event.Meta["_node_path"]) == "sub" {
+				id = objects.ValueTo[string](event.Meta["_run_id"])
+			}
+		}
+		if id != "" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if id == "" {
+		t.Fatal("subgraph run id was not emitted")
+	}
+	current, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("current frames: %v", err)
+	}
+	if len(current) != 1 || current[0].Id != MainFrameId {
+		t.Fatalf("current frames include another runtime: %#v", current)
+	}
+	nested, err := run.Frames(id)
+	if err != nil {
+		t.Fatalf("subgraph frames: %v", err)
+	}
+	if len(nested) != 1 || nested[0].Id != MainFrameId {
+		t.Fatalf("subgraph frames: %#v", nested)
+	}
+	if err := run.Post("", MainFrameId, Mail{Type: "parent"}); err != nil {
+		t.Fatalf("post current runtime: %v", err)
+	}
+	if err := run.Post(id, MainFrameId, Mail{Type: "note"}); err != nil {
+		t.Fatalf("post subgraph runtime: %v", err)
+	}
+	if err := run.Post("missing", MainFrameId, Mail{Type: "nope"}); err == nil {
+		t.Fatal("missing runtime accepted mail")
+	}
+	close(release)
+	close(releaseHold)
+	if status := runStatus(run); status != RuntimeStatusCompleted {
+		t.Fatalf("unexpected status: %q", status)
+	}
+	if got.Load() != "note" {
+		t.Fatalf("subgraph mail: %#v", got.Load())
+	}
+	if _, err := run.Frames(id); err == nil {
+		t.Fatal("released runtime still listed frames")
 	}
 }

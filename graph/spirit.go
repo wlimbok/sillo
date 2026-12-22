@@ -85,10 +85,10 @@ func (sp spirit) NodeName() string {
 	return sp.task.Request.Target
 }
 
-// Frames 返回当前Run的全部frame快照，顺序与frame创建顺序一致。
-// Frames returns snapshots of every frame in the current Run, in creation order.
-func (sp spirit) Frames() []FrameInfo {
-	return sp.rt.frameInfos()
+// Frames 返回 runId 指定的 runtime 里的 frame，顺序与创建顺序一致。空字符串表示收到调用的这一层。
+// Frames returns frames of the runtime identified by runId, in creation order. An empty string means the runtime that received the call.
+func (sp spirit) Frames(runId string) ([]FrameInfo, error) {
+	return sp.rt.frameInfos(runId)
 }
 
 func (sp spirit) GetSlot() map[string]any {
@@ -169,10 +169,10 @@ func (sp spirit) GetPromises(names []string) ([]PromiseState, []bool) {
 	return sp.rt.getPromises(sp.task.FrameId, names)
 }
 
-// PostMail 按当前显式设置的唯一非空 frame Name 投递；所有 frame（包括已完成 frame）都参与匹配。无 Name 匹配时按 frame ID 查找，目标 frame 必须仍在运行。
-// PostMail targets a frame by its explicitly assigned unique non-empty Name; all frames, including completed frames, are considered. It falls back to frame ID only when no Name matches, and the target frame must still be running.
-func (sp spirit) PostMail(target string, mails ...Mail) error {
-	return sp.rt.postMail(sp.task, target, mails...)
+// PostMail 把信投进 runId 指定的 runtime。空字符串表示收到调用的这一层。target 先按该 runtime 里唯一的非空 Name 匹配，没有再按 frame ID。目标 frame 必须仍在运行。
+// PostMail delivers mail into the runtime identified by runId. An empty string means the runtime that received the call. target matches a unique non-empty Name in that runtime, then a frame ID. The target frame must still be running.
+func (sp spirit) PostMail(runId, target string, mails ...Mail) error {
+	return sp.rt.postMail(sp.task, runId, target, mails...)
 }
 
 // TakeMails 从当前 frame 的 mailbox 取走 types 里全部信。wait 为 false 且没有这些信时返回空。wait 为 true 且没有这些信时，把当前 task 标成 idle 并立刻返回。

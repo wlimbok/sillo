@@ -7,7 +7,7 @@ import (
 	"github.com/wlimbok/sillo/internal/objects"
 )
 
-func (rt *runtime) postMail(t *task, target string, mails ...Mail) error {
+func (rt *runtime) postMail(t *task, runId, target string, mails ...Mail) error {
 	rt.rwLock.Lock()
 	defer rt.rwLock.Unlock()
 	if rt.State == nil {
@@ -19,6 +19,18 @@ func (rt *runtime) postMail(t *task, target string, mails ...Mail) error {
 	if rt.Status != StatusRunning || rt.ctx != nil && rt.ctx.Err() != nil {
 		return fmt.Errorf("runtime is not running")
 	}
+	targetRT, err := rt.runtimeByID(runId)
+	if err != nil {
+		return err
+	}
+	if targetRT != rt {
+		targetRT.rwLock.Lock()
+		defer targetRT.rwLock.Unlock()
+	}
+	return targetRT.appendMail(target, mails)
+}
+
+func (rt *runtime) appendMail(target string, mails []Mail) error {
 	var fr *frame
 	for _, candidate := range rt.State.Frames {
 		if candidate == nil || target == "" || candidate.Name != target {

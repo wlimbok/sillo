@@ -796,7 +796,10 @@ func TestAsyncFinalFailureDiscardsRemainingRetries(t *testing.T) {
 	if terminalCalls.Load() != 2 || pendingCalls.Load() != 1 {
 		t.Fatalf("async final failure continued sibling retry: terminal=%d pending=%d", terminalCalls.Load(), pendingCalls.Load())
 	}
-	frames := run.Frames()
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	index := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Dock == "dock" })
 	if index < 0 || frames[index].Status != StatusFailed {
 		t.Fatalf("async frame did not fail: %#v", frames)

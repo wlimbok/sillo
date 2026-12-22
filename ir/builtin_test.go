@@ -129,8 +129,12 @@ func TestBuiltinCompilerBuildsSetFrameName(t *testing.T) {
 			status = objects.ValueTo[string](event.Data["status"])
 		}
 	})
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	var child string
-	for _, frame := range run.Frames() {
+	for _, frame := range frames {
 		if frame.Id == graph.MainFrameId {
 			if frame.Name != graph.MainFrameName {
 				t.Fatalf("main frame name = %q", frame.Name)
@@ -140,7 +144,7 @@ func TestBuiltinCompilerBuildsSetFrameName(t *testing.T) {
 		child = frame.Name
 	}
 	if status != graph.RuntimeStatusCompleted || child != "named" {
-		t.Fatalf("status=%q child=%q frames=%#v", status, child, run.Frames())
+		t.Fatalf("status=%q child=%q frames=%#v", status, child, frames)
 	}
 }
 

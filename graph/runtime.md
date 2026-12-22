@@ -93,7 +93,7 @@ A `Mail` is one item in a frame mailbox. Its fields are `id`, `type`, and `body`
 
 Delivery:
 
-- `Run.Post(target, mails...)` and `Spirit.PostMail(target, mails...)` first match `target` against the explicitly assigned non-empty `Name` of every frame in the Run. Spirit uses `SetFrameName(name)` to set or update the current frame name. Names are unique across every frame in the Run, including completed frames. Updating a name releases that frame's previous name; an empty string means no name. When no name matches, `target` is treated as a frame ID. The target frame must be running. A dock has no target name or frame ID until its frame is created.
+- `Run.Post(runId, target, mails...)` and `Spirit.PostMail(runId, target, mails...)` deliver into one runtime. An empty `runId` is the runtime that received the call. A non-empty value is the `RunId` of one retained subgraph, searched downward from that runtime. The same `RunId` also means the current runtime. `target` first matches the explicitly assigned non-empty `Name` of every frame in that runtime, including completed frames. Names are unique inside one runtime. Another runtime may use the same name. Updating a name releases that frame's previous name; an empty string means no name. When no name matches, `target` is a frame ID in that same runtime. The target frame must be running. The caller runtime must be running. A released subgraph has no runtime to receive mail. A dock has no target name or frame ID until its frame is created.
 - Mail that nobody takes stays in the mailbox. It does not trigger a node and does not block `__END__`.
 
 Consumption:
@@ -849,7 +849,7 @@ Spirit API:
 ```go
 sp.OpId() string
 sp.FrameInfo() FrameInfo
-sp.Frames() []FrameInfo
+sp.Frames(string) ([]FrameInfo, error)
 sp.SetFrameName(string) error
 sp.SetFrameDes(string) error
 sp.SetFrameMark(string) error

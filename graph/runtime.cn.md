@@ -93,7 +93,7 @@ background frame 不参与主 output，不进入父图 `__END__`。background fr
 
 投递：
 
-- `Run.Post(target, mails...)` 和 `Spirit.PostMail(target, mails...)` 先将 `target` 与 Run 中所有 frame 当前显式设置的非空 `Name` 精确匹配。Spirit 使用 `SetFrameName(name)` 设置或更新当前 frame 名称；同一 Run 中所有 frame（包括已完成 frame）的名称保持唯一。更新名称会释放该 frame 的原名称，空字符串表示无名称。只有名称未匹配时，才将 `target` 作为 frame ID 查找。目标 frame 必须处于 running。dock 尚未创建 frame 时没有可供投递的名称或 frame ID。
+- `Run.Post(runId, target, mails...)` 和 `Spirit.PostMail(runId, target, mails...)` 把信投进一个 runtime。`runId` 为空表示收到调用的这一层。非空值是从这一层往下找的、仍保留的子图 `RunId`。等于当前 `RunId` 时也是这一层。`target` 先和该 runtime 里每个 frame 当前显式设置的非空 `Name` 精确匹配，包括已完成的 frame。名称在一个 runtime 内唯一。别的 runtime 可以用同一个名称。更新名称会释放该 frame 的原名称，空字符串表示无名称。名称没有命中时，`target` 是这个 runtime 里的 frame ID。目标 frame 必须处于 running。调用方这个 runtime 必须处于 running。已经释放的子图没有可投的 runtime。dock 尚未创建 frame 时没有可供投递的名称或 frame ID。
 - 没人取的信留在 mailbox。它不触发节点，也不挡住 `__END__`。
 
 消费：
@@ -849,7 +849,7 @@ Spirit API：
 ```go
 sp.OpId() string
 sp.FrameInfo() FrameInfo
-sp.Frames() []FrameInfo
+sp.Frames(string) ([]FrameInfo, error)
 sp.SetFrameName(string) error
 sp.SetFrameDes(string) error
 sp.SetFrameMark(string) error

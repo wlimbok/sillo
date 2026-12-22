@@ -541,7 +541,7 @@ func TestAsyncChildDoesNotBlockMainMailTake(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("async child did not start")
 	}
-	if err := run.Post(MainFrameId, Mail{Type: "message"}); err != nil {
+	if err := run.Post("", MainFrameId, Mail{Type: "message"}); err != nil {
 		t.Fatalf("post mail: %v", err)
 	}
 	select {
@@ -1062,7 +1062,10 @@ func TestSynchronousDescendantFailureStopsAtAsyncBoundary(t *testing.T) {
 	if status := runStatus(run); status != RuntimeStatusCompleted {
 		t.Fatalf("synchronous descendant failure escaped async boundary: %q", status)
 	}
-	frames := run.Frames()
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	worker := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Dock == "worker" })
 	nested := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Dock == "nested" })
 	if worker < 0 || frames[worker].Status != StatusFailed || !strings.Contains(frames[worker].Error, "nested failed") {
@@ -1104,7 +1107,10 @@ func TestNestedAsyncFailureDoesNotFailOuterAsyncFrame(t *testing.T) {
 	if status := runStatus(run); status != RuntimeStatusCompleted {
 		t.Fatalf("nested async failure stopped graph: %q", status)
 	}
-	frames := run.Frames()
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	outer := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Dock == "outer" })
 	inner := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Dock == "inner" })
 	if outer < 0 || frames[outer].Status != StatusCompleted || frames[outer].Error != "" {

@@ -50,7 +50,7 @@ type runtime struct {
 	// 初始化读取或解码失败延迟到drive，通过统一runtime事件链路报告。
 	// An initialization read or decode failure is deferred to drive and reported through the unified runtime event path.
 	initErr error
-	rwLock  *sync.RWMutex
+	rwLock  sync.RWMutex
 }
 
 func (rt *runtime) wake() {
@@ -477,7 +477,6 @@ func (rt *runtime) prepare(input map[string]*objects.Value, mails []Mail) error 
 }
 
 func (rt *runtime) init(parent *runtime, graph *Graph, eventPipe *objects.Pipe[Event], pauseFlag *atomic.Bool, slot *objects.Map[string, any], storer Storer, threadId, checkpointId string, meta map[string]*objects.Value, resumeInput map[string]map[string]*objects.Value, resumeMails map[string][]Mail) {
-	rt.rwLock = &sync.RWMutex{}
 	rt.parent = parent
 	if rt.ctx == nil {
 		if parent != nil {

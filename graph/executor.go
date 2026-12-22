@@ -149,31 +149,35 @@ func (b *Builder) buildExecutor(atr any, rtr any) func(context.Context, *spirit)
 					if subRt == nil {
 						subRt = &runtime{}
 					}
-					sp.task.SubRt = subRt
-					nodePath := sp.rt.nodePath
-					if nodePath == "" {
-						nodePath = sp.task.Request.Target
-					} else {
-						nodePath += "." + sp.task.Request.Target
-					}
-					subRt.nodePath = nodePath
-					subRt.parentRunId = sp.rt.RunId
-					subRt.parentFrameId = sp.task.FrameId
-					subRt.parentOpId = sp.task.OpId
-					subRt.ctx = frameCtx
-					subRt.init(
-						sp.rt,
-						actor,
-						objects.NewPipe[Event](),
-						sp.rt.pauseFlag,
-						sp.rt.slot,
-						cfg.Storer,
-						cfg.ThreadId,
-						cfg.CheckpointId,
-						cfg.Meta,
-						cfg.ResumeInput,
-						nil,
-					)
+					func() {
+						sp.rt.rwLock.Lock()
+						defer sp.rt.rwLock.Unlock()
+						sp.task.SubRt = subRt
+						nodePath := sp.rt.nodePath
+						if nodePath == "" {
+							nodePath = sp.task.Request.Target
+						} else {
+							nodePath += "." + sp.task.Request.Target
+						}
+						subRt.nodePath = nodePath
+						subRt.parentRunId = sp.rt.RunId
+						subRt.parentFrameId = sp.task.FrameId
+						subRt.parentOpId = sp.task.OpId
+						subRt.ctx = frameCtx
+						subRt.init(
+							sp.rt,
+							actor,
+							objects.NewPipe[Event](),
+							sp.rt.pauseFlag,
+							sp.rt.slot,
+							cfg.Storer,
+							cfg.ThreadId,
+							cfg.CheckpointId,
+							cfg.Meta,
+							cfg.ResumeInput,
+							nil,
+						)
+					}()
 					done := make(chan struct{})
 					go func() {
 						defer close(done)
@@ -198,7 +202,9 @@ func (b *Builder) buildExecutor(atr any, rtr any) func(context.Context, *spirit)
 					if terminal != nil {
 						panic(terminal)
 					}
+					sp.rt.rwLock.Lock()
 					sp.task.SubRt = nil
+					sp.rt.rwLock.Unlock()
 				default:
 					result.err = fmt.Errorf("unsupported node actor: %T", atr)
 				}

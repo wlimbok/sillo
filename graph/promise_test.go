@@ -588,7 +588,10 @@ func TestAsyncFrameFailureSettlesPromiseAndContinues(t *testing.T) {
 	if _, exists := run.rt.State.Promises[MainFrameId]; exists {
 		t.Fatalf("completed main frame retained Promise state: %#v", run.rt.State.Promises[MainFrameId])
 	}
-	frames := run.Frames()
+	frames, err := run.Frames("")
+	if err != nil {
+		t.Fatalf("frames: %v", err)
+	}
 	worker := slices.IndexFunc(frames, func(fr FrameInfo) bool { return fr.Name == "worker" })
 	if worker < 0 || frames[worker].Status != StatusFailed || !strings.Contains(frames[worker].Error, "worker failed") {
 		t.Fatalf("async frame failure was not retained: %#v", frames)
@@ -602,7 +605,6 @@ func TestPromiseRebindReplacesResultAndRejectsStaleCompletion(t *testing.T) {
 			FramePos: map[string]int{MainFrameId: 0},
 			Promises: map[string]map[string]PromiseState{},
 		}},
-		rwLock: &sync.RWMutex{},
 	}
 	rt.registerPromise(MainFrameId, "result", "old")
 	rt.settlePromise(MainFrameId, "result", "old", map[string]*objects.Value{"value": objects.NewValue("old")})

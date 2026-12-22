@@ -108,7 +108,8 @@ func TestFrameSuspendLetsOtherFramesFinishAndPreservesState(t *testing.T) {
 		}
 	}
 	if workerFrame == nil || workerFrame.Status != StatusSuspended {
-		t.Fatalf("worker frame was not suspended: %#v", first.Frames())
+		frames, framesErr := first.Frames("")
+		t.Fatalf("worker frame was not suspended: %#v err=%v", frames, framesErr)
 	}
 	if !slices.Contains(workerFrame.Resolved, "worker") ||
 		objects.ValueTo[string](first.rt.State.Outputs[workerFrame.Id]["worker"]["worker"]) != "kept" {

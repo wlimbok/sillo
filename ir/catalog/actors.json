@@ -1315,8 +1315,13 @@
     "description": "ListFrames returns snapshots of every frame in the current run, in creation order.\n\nIt must run inside the runtime.\n\nA snapshot is the state at the moment of the read. It does not update itself as later changes happen.",
     "configSchema": {
       "type": "object",
-      "description": "nothing to set on the node",
-      "properties": {},
+      "description": "values used when the same input is not connected",
+      "properties": {
+        "runId": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        }
+      },
       "additionalProperties": false
     },
     "i18n": {
@@ -1324,11 +1329,18 @@
         "/title": "列出 frame",
         "/description": "ListFrames 按创建顺序返回当前运行里全部 frame 的快照。\n\n必须在运行时里执行。\n\n快照是读取那一刻的状态，不会随后续变化自动更新。",
         "/configSchema/description": "节点上没有要填写的值",
+        "/contract/inputs/runId/description": "子图 runtime 的 RunId；空字符串表示当前 runtime",
         "/contract/outputs/frames/description": "按创建顺序排列的 frame"
       }
     },
     "contract": {
-      "inputs": {},
+      "inputs": {
+        "runId": {
+          "type": "string",
+          "description": "subgraph runtime RunId; empty means the current runtime",
+          "required": false
+        }
+      },
       "outputs": {
         "frames": {
           "type": "array",
@@ -2137,11 +2149,15 @@
       "mail"
     ],
     "title": "Post mail",
-    "description": "PostMail delivers mails to the frame identified by frameId when that frame is running.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank frameId fails.\n\nmails must be an array of graph. Mail, and every item needs a non-empty type. It fails when the target frame does not exist or is not running.",
+    "description": "PostMail delivers mails to the running frame identified by frameId in the runtime identified by runId. An empty runId means the current runtime.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank frameId fails.\n\nmails must be an array of graph. Mail, and every item needs a non-empty type. It fails when the target runtime has been released, or the target frame does not exist or is not running.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
       "properties": {
+        "runId": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        },
         "frameId": {
           "description": "used when this input is not connected",
           "type": "string"
@@ -2156,8 +2172,9 @@
     "i18n": {
       "zh-CN": {
         "/title": "投递 mail",
-        "/description": "PostMail 向 frameId 指定的、正在运行的 frame 投递 mails。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空白 frameId 会失败。\n\nmails 必须是 graph.Mail 数组，每一项都要有非空 type。目标 frame 不存在或不是 running 时失败。",
+        "/description": "PostMail 把 mails 投进 runId 指定的 runtime 里、frameId 指定的正在运行的 frame。runId 为空时表示当前 runtime。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空白 frameId 会失败。\n\nmails 必须是 graph.Mail 数组，每一项都要有非空 type。目标 runtime 已释放，或目标 frame 不存在、不是 running 时失败。",
         "/configSchema/description": "没连上该输入时使用的值",
+        "/contract/inputs/runId/description": "子图 runtime 的 RunId；空字符串表示当前 runtime",
         "/contract/inputs/frameId/description": "目标 frame 身份",
         "/contract/inputs/mails/description": "待投递 mails",
         "/configSchema/properties/frameId/description": "没连上该输入时使用的值",
@@ -2166,6 +2183,11 @@
     },
     "contract": {
       "inputs": {
+        "runId": {
+          "type": "string",
+          "description": "subgraph runtime RunId; empty means the current runtime",
+          "required": false
+        },
         "frameId": {
           "type": "string",
           "description": "target frame identity",

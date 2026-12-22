@@ -2,7 +2,6 @@ package graph
 
 import (
 	"context"
-	"sync"
 	"testing"
 
 	"github.com/wlimbok/sillo/internal/objects"
@@ -80,8 +79,7 @@ func TestLocalSettersRecheckTaskLifecycle(t *testing.T) {
 			}
 			task := &task{Id: "task", FrameId: MainFrameId}
 			rt := &runtime{
-				ctx:    ctx,
-				rwLock: &sync.RWMutex{},
+				ctx: ctx,
 				vessel: vessel{Status: StatusRunning, State: &state{
 					Rack:    make(map[string]map[string]*objects.Value),
 					Buffers: make(map[string]map[string]map[string]*objects.Value),
@@ -115,7 +113,6 @@ func TestSharedWritesRejectTerminalStatuses(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			rt := &runtime{
-				rwLock:    &sync.RWMutex{},
 				eventPipe: objects.NewPipe[Event](),
 				vessel: vessel{Status: test.status, Shared: map[string]*objects.Value{"kept": objects.NewValue(true)}, State: &state{
 					Meta: map[string]*objects.Value{},
@@ -143,7 +140,6 @@ func TestDeleteSharedRemovesNullAndKeepsOtherKeys(t *testing.T) {
 	defer cancel()
 	rt := &runtime{
 		ctx:       ctx,
-		rwLock:    &sync.RWMutex{},
 		eventPipe: objects.NewPipe[Event](),
 		vessel: vessel{Status: StatusRunning, Shared: map[string]*objects.Value{
 			"task":  objects.NewValue(nil),

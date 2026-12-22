@@ -50,7 +50,7 @@ func TestSleepParksSameTaskUntilReadyAt(t *testing.T) {
 			}
 			time.Sleep(5 * time.Millisecond)
 			sp := GetSpirit(ctx)
-			if err := sp.PostMail(MainFrameName, Mail{Type: "wake", Body: map[string]*objects.Value{"ok": objects.NewValue(true)}}); err != nil {
+			if err := sp.PostMail("", MainFrameName, Mail{Type: "wake", Body: map[string]*objects.Value{"ok": objects.NewValue(true)}}); err != nil {
 				return nil, err
 			}
 			pingAt.Store(time.Now().UnixNano())

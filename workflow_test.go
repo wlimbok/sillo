@@ -291,7 +291,7 @@ func TestNewAgentAppendsMailboxMessagesBeforeFinalOutput(t *testing.T) {
 			}
 		}
 		sp := graph.GetSpirit(ctx)
-		if err := sp.PostMail(sp.FrameInfo().Id, graph.Mail{
+		if err := sp.PostMail("", sp.FrameInfo().Id, graph.Mail{
 			Type: "message",
 			Body: map[string]*objects.Value{
 				"message": objects.NewValue(spec.Message{
@@ -326,14 +326,18 @@ func (tool *mailboxMessageTool) Def() spec.ToolDef {
 func (tool *mailboxMessageTool) Call(ctx context.Context, _ string) []spec.Part {
 	tool.calls.Add(1)
 	sp := graph.GetSpirit(ctx)
+	frames, err := sp.Frames("")
+	if err != nil {
+		panic(err)
+	}
 	parent := ""
-	for _, frame := range sp.Frames() {
+	for _, frame := range frames {
 		if frame.Id == sp.FrameInfo().Id {
 			parent = frame.ParentId
 			break
 		}
 	}
-	if err := sp.PostMail(parent, graph.Mail{
+	if err := sp.PostMail("", parent, graph.Mail{
 		Type: "message",
 		Body: map[string]*objects.Value{
 			"message": objects.NewValue(spec.Message{
