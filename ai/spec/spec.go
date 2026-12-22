@@ -181,9 +181,9 @@ func (e streamEmitter) EmitEvent(name string, data map[string]*objects.Value) {
 // Message 是一轮发言。内容只在 Parts 里，每个 Part 一种类型。
 // Message is one turn. Content lives only in Parts, and each Part has one type.
 type Message struct {
-	Id    string
-	Role  string
-	Parts []Part
+	Id    string `json:"id,omitempty"`
+	Role  string `json:"role,omitempty"`
+	Parts []Part `json:"parts,omitempty"`
 }
 
 // IsCompleted reports whether every part in the message is completed.
@@ -227,15 +227,15 @@ func (m Message) ToolResultGroups() ([][]Part, error) {
 // role 为 tool 的消息里，Part 用 ToolCall 指向它回答的调用。同一次调用的多个 part 带同一个 ToolCall，不同调用的 part 用各自的 id。type 为 toolCall 的 Part 本身就是一次调用。
 // In a role=tool message, a Part's ToolCall identifies the call it answers. Parts of one call share that ToolCall, and parts of different calls keep their own ids. A Part of type toolCall is a call itself.
 type Part struct {
-	Type           string
-	Content        string
-	Class          string
-	Signature      string
-	ToolCall       ToolCall
-	Status         int
-	Cache          bool
-	CurContPatch   string
-	CurReasonPatch string
+	Type           string   `json:"type,omitempty"`
+	Content        string   `json:"content,omitempty"`
+	Class          string   `json:"class,omitempty"`
+	Signature      string   `json:"signature,omitempty"`
+	ToolCall       ToolCall `json:"toolCall,omitempty"`
+	Status         int      `json:"status,omitempty"`
+	Cache          bool     `json:"cache,omitempty"`
+	CurContPatch   string   `json:"curContPatch,omitempty"`
+	CurReasonPatch string   `json:"curReasonPatch,omitempty"`
 }
 
 func (p Part) IsText() bool {
@@ -271,20 +271,20 @@ func (p *Part) IsUrlContent() (ok bool) {
 }
 
 type ToolCall struct {
-	Id          string
-	Type        string
-	Name        string
-	Arguments   string
-	CurArgPatch string
+	Id          string `json:"id,omitempty"`
+	Type        string `json:"type,omitempty"`
+	Name        string `json:"name,omitempty"`
+	Arguments   string `json:"arguments,omitempty"`
+	CurArgPatch string `json:"curArgPatch,omitempty"`
 }
 
 type Usage struct {
 	// InputTokens 不包含 cache creation 和 cache read。
 	// InputTokens excludes cache creation and cache read.
-	InputTokens              int
-	CacheCreationInputTokens int
-	CacheReadInputTokens     int
-	OutputTokens             int
+	InputTokens              int `json:"input_tokens,omitempty"`
+	CacheCreationInputTokens int `json:"cache_creation_input_tokens,omitempty"`
+	CacheReadInputTokens     int `json:"cache_read_input_tokens,omitempty"`
+	OutputTokens             int `json:"output_tokens,omitempty"`
 }
 
 type ToolDef struct {
