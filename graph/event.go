@@ -28,13 +28,24 @@ func (rt *runtime) internalEvent(e Event) {
 	if rt.ThreadId != "" {
 		meta["_thread_id"] = objects.NewValue(rt.ThreadId)
 	}
-	if rt.RunId != "" {
+	// 子图事件已经带了自己的 _run_id 和直接父 runtime。本层只给还没有的事件写上。
+	// A subgraph event already carries its own _run_id and its direct parent runtime. This layer writes them only when the event does not have them.
+	if _, exists := meta["_run_id"]; !exists && rt.RunId != "" {
 		meta["_run_id"] = objects.NewValue(rt.RunId)
 	}
-	// 子图事件已经带了从第二层接下来的 _trigger。本层只给还没有的事件写上。
-	// A subgraph event already carries the _trigger built from the second layer. This layer writes it only when the event does not have one.
-	if _, exists := meta["_trigger"]; !exists && rt.Trigger != "" {
-		meta["_trigger"] = objects.NewValue(rt.Trigger)
+	if _, exists := meta["_parent_run_id"]; !exists && rt.parentRunId != "" {
+		meta["_parent_run_id"] = objects.NewValue(rt.parentRunId)
+	}
+	if _, exists := meta["_parent_frame_id"]; !exists && rt.parentFrameId != "" {
+		meta["_parent_frame_id"] = objects.NewValue(rt.parentFrameId)
+	}
+	if _, exists := meta["_parent_op_id"]; !exists && rt.parentOpId != "" {
+		meta["_parent_op_id"] = objects.NewValue(rt.parentOpId)
+	}
+	// 子图事件已经带了从第二层接下来的 _node_path。本层只给还没有的事件写上。
+	// A subgraph event already carries the _node_path built from the second layer. This layer writes it only when the event does not have one.
+	if _, exists := meta["_node_path"]; !exists && rt.nodePath != "" {
+		meta["_node_path"] = objects.NewValue(rt.nodePath)
 	}
 	switch e.Name {
 	case StoreEvent, ErrEvent, NodeErrEvent, SuspendEvent, IdleEvent, CancelEvent:
@@ -81,10 +92,10 @@ func (rt *runtime) buildTaskEvent(fr *frame, t *task, e Event) Event {
 			})
 		}
 		if t.Request != nil {
-			if rt.Trigger == "" {
+			if rt.nodePath == "" {
 				meta["_executor"] = objects.NewValue(t.Request.Target)
 			} else {
-				meta["_executor"] = objects.NewValue(rt.Trigger + "." + t.Request.Target)
+				meta["_executor"] = objects.NewValue(rt.nodePath + "." + t.Request.Target)
 			}
 		}
 	}

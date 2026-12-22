@@ -149,13 +149,17 @@ func (b *Builder) buildExecutor(atr any, rtr any) func(context.Context, *spirit)
 					if subRt == nil {
 						subRt = &runtime{}
 					}
-					trigger := sp.rt.Trigger
-					if trigger == "" {
-						trigger = sp.task.Request.Target
-					} else {
-						trigger += "." + sp.task.Request.Target
-					}
 					sp.task.SubRt = subRt
+					nodePath := sp.rt.nodePath
+					if nodePath == "" {
+						nodePath = sp.task.Request.Target
+					} else {
+						nodePath += "." + sp.task.Request.Target
+					}
+					subRt.nodePath = nodePath
+					subRt.parentRunId = sp.rt.RunId
+					subRt.parentFrameId = sp.task.FrameId
+					subRt.parentOpId = sp.task.OpId
 					subRt.ctx = frameCtx
 					subRt.init(
 						sp.rt,
@@ -166,7 +170,6 @@ func (b *Builder) buildExecutor(atr any, rtr any) func(context.Context, *spirit)
 						cfg.Storer,
 						cfg.ThreadId,
 						cfg.CheckpointId,
-						trigger,
 						cfg.Meta,
 						cfg.ResumeInput,
 						nil,

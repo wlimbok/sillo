@@ -832,7 +832,7 @@ checkpoint ID 是持久化 `vessel.CheckpointId`，graph/thread/run/trigger/chec
 
 子图 background frames 必须在子图完成前结束；子图不会在自己的 background frames 尚未完成时返回成功。
 
-子图通过vessel的`Trigger`字段携带父图触发路径，用于事件串联和调试；事件输出时再映射为`_trigger` meta。Spirit 只暴露当前图/当前 frame 的信息，不暴露父图 frame API。
+子图进入 init 前用父路径和当前节点名算出从根到这个节点的路径，例如 `agent.review`。根 runtime 为空。它不进 checkpoint。事件输出时映射为 `_node_path`。已经带有自己的 `_node_path` 的子图事件，父层不替换。`_run_id` 是发出这条事件的 runtime。已经带有自己的 `_run_id` 的子图事件，父层不替换。子图 init 时记下直接父 runtime 的 `RunId`、frame id 和 `OpId`，发出事件时写入 `_parent_run_id`、`_parent_frame_id` 和 `_parent_op_id`。根 runtime 没有这些父字段。往外送时不替换。`__START__` 打开这份 runtime，`__END__` 关闭它。挂起、idle 和失败不发 `__END__`，恢复同一份 runtime 也不再发 `__START__`。Spirit 只暴露当前图/当前 frame 的信息，不暴露父图 frame API。
 
 ---
 

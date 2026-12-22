@@ -50,7 +50,6 @@ type vessel struct {
 	GraphHash    string
 	ThreadId     string
 	RunId        string
-	Trigger      string
 	CheckpointId string
 	// runtime checkpoint 状态：0 pending，1 running，2 completed，3 suspended，4 failed，5 idle，6 canceled。
 	// Runtime checkpoint status: 0 pending, 1 running, 2 completed, 3 suspended, 4 failed, 5 idle, 6 canceled.

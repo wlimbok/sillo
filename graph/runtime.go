@@ -18,6 +18,14 @@ type runtime struct {
 	// Persistent runtime instance. dump and load handle only this part.
 	vessel
 	parent *runtime
+	// 子图 init 时记下的直接父 runtime、父 frame 和父 OpId。根 runtime 为空。发出事件时写入 meta，之后不变。
+	// Direct parent runtime, parent frame, and parent OpId recorded when a subgraph is initialized. Empty on the root runtime. Event emission writes them to meta, and they do not change afterward.
+	parentRunId   string
+	parentFrameId string
+	parentOpId    string
+	// 从根到这个子图节点的路径，例如 agent.review。进入 init 前由父路径和当前节点名算出。根 runtime 为空。不进 checkpoint。
+	// Node path from the root to this subgraph node, such as agent.review. It is computed from the parent path and the current node name before init. Empty on the root runtime. It is not stored in the checkpoint.
+	nodePath string
 	// 当前runtime的根取消域；root继承Run context，SubRt继承所属frame context。
 	// Root cancellation domain of this runtime. The root inherits the Run context, and a nested runtime inherits its frame context.
 	ctx context.Context
@@ -468,7 +476,7 @@ func (rt *runtime) prepare(input map[string]*objects.Value, mails []Mail) error 
 	return nil
 }
 
-func (rt *runtime) init(parent *runtime, graph *Graph, eventPipe *objects.Pipe[Event], pauseFlag *atomic.Bool, slot *objects.Map[string, any], storer Storer, threadId, checkpointId, trigger string, meta map[string]*objects.Value, resumeInput map[string]map[string]*objects.Value, resumeMails map[string][]Mail) {
+func (rt *runtime) init(parent *runtime, graph *Graph, eventPipe *objects.Pipe[Event], pauseFlag *atomic.Bool, slot *objects.Map[string, any], storer Storer, threadId, checkpointId string, meta map[string]*objects.Value, resumeInput map[string]map[string]*objects.Value, resumeMails map[string][]Mail) {
 	rt.rwLock = &sync.RWMutex{}
 	rt.parent = parent
 	if rt.ctx == nil {
@@ -516,7 +524,6 @@ func (rt *runtime) init(parent *runtime, graph *Graph, eventPipe *objects.Pipe[E
 	}
 	rt.GraphId = graph.id
 	rt.ThreadId = threadId
-	rt.Trigger = trigger
 	maps.Copy(rt.State.Meta, meta)
 	rt.initFrameContexts()
 	rt.attachResume(resumeInput, resumeMails)

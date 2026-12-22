@@ -341,7 +341,7 @@ func TestCheckpointEnvelopeRebindsClonedState(t *testing.T) {
 	}
 
 	restored := &runtime{}
-	restored.init(nil, g, objects.NewPipe[Event](), &atomic.Bool{}, nil, storer, fork.ThreadId, fork.CheckpointId, "", nil, nil, nil)
+	restored.init(nil, g, objects.NewPipe[Event](), &atomic.Bool{}, nil, storer, fork.ThreadId, fork.CheckpointId, nil, nil, nil)
 	defer restored.cancel()
 	if restored.initErr != nil {
 		t.Fatalf("load fork checkpoint: %v", restored.initErr)
@@ -349,7 +349,7 @@ func TestCheckpointEnvelopeRebindsClonedState(t *testing.T) {
 	if restored.GraphId != fork.GraphId || restored.ThreadId != fork.ThreadId || restored.RunId != fork.RunId || restored.CheckpointId != fork.CheckpointId {
 		t.Fatalf("fork identity was not rebound: graph=%q thread=%q run=%q checkpoint=%q", restored.GraphId, restored.ThreadId, restored.RunId, restored.CheckpointId)
 	}
-	for _, key := range []string{"_graph_id", "_thread_id", "_run_id", "_trigger", "_checkpoint_id"} {
+	for _, key := range []string{"_graph_id", "_thread_id", "_run_id", "_node_path", "_checkpoint_id"} {
 		if _, exists := restored.State.Meta[key]; exists {
 			t.Fatalf("runtime identity leaked into state meta: %s", key)
 		}

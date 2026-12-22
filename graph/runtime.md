@@ -832,7 +832,7 @@ The parent graph treats the subgraph as one node:
 
 Subgraph background frames must finish before the subgraph completes. A subgraph does not return success while its own background frames are unfinished.
 
-A subgraph carries the parent trigger path in the vessel `Trigger` field, used to connect events and to debug. Event output maps it to `_trigger` meta. Spirit exposes only the current graph and current frame. It does not expose a parent-graph frame API.
+A subgraph computes the node path from the root before init, such as `agent.review`, from the parent path and the current node name. The root runtime leaves it empty. It is not stored in the checkpoint. Event output maps it to `_node_path`. A forwarded subgraph event already has its own `_node_path`, and the parent does not replace it. `_run_id` is the runtime that emitted the event. A forwarded subgraph event already has its own `_run_id`, and the parent does not replace it. When a subgraph is initialized it records its direct parent's `RunId`, frame id, and `OpId`. Emission writes them to `_parent_run_id`, `_parent_frame_id`, and `_parent_op_id`. The root runtime does not have them. Forwarding does not replace them. `__START__` opens that runtime and `__END__` closes it. Suspend, idle, and failure do not emit `__END__`, and resuming the same runtime does not emit `__START__` again. Spirit exposes only the current graph and current frame. It does not expose a parent-graph frame API.
 
 ---
 

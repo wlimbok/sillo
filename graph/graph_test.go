@@ -248,14 +248,14 @@ func TestForwardedEventKeepsNestedTrigger(t *testing.T) {
 	}
 	var nested, second, outerEnd bool
 	if err := outer.Launch(Config{}).Range(func(event Event) {
-		trigger := objects.ValueTo[string](event.Meta["_trigger"])
-		if trigger == "mid.inner" {
+		nodePath := objects.ValueTo[string](event.Meta["_node_path"])
+		if nodePath == "mid.inner" {
 			nested = true
 		}
-		if trigger == "mid" {
+		if nodePath == "mid" {
 			second = true
 		}
-		if event.Name == EndEvent && event.Meta["_trigger"] == nil {
+		if event.Name == EndEvent && event.Meta["_node_path"] == nil {
 			outerEnd = true
 		}
 	}); err != nil {
@@ -263,5 +263,77 @@ func TestForwardedEventKeepsNestedTrigger(t *testing.T) {
 	}
 	if !nested || !second || !outerEnd {
 		t.Fatalf("nested trigger was collapsed: nested=%t second=%t outerEnd=%t", nested, second, outerEnd)
+	}
+}
+
+func TestSubgraphEventKeepsOwnRunAndParent(t *testing.T) {
+	inner, err := (&Builder{}).
+		AddFuncActor("work", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, nil).
+		SetEntry("work", nil).
+		SetExit("work", nil).
+		Build("parent-inner")
+	if err != nil {
+		t.Fatalf("build inner: %v", err)
+	}
+	mid, err := (&Builder{}).
+		AddGraphActor("inner", func() (*Graph, error) { return inner, nil }, nil).
+		SetEntry("inner", nil).
+		SetExit("inner", nil).
+		Build("parent-mid")
+	if err != nil {
+		t.Fatalf("build mid: %v", err)
+	}
+	outer, err := (&Builder{}).
+		AddGraphActor("mid", func() (*Graph, error) { return mid, nil }, nil).
+		SetEntry("mid", nil).
+		SetExit("mid", nil).
+		Build("parent-outer")
+	if err != nil {
+		t.Fatalf("build outer: %v", err)
+	}
+	var events []Event
+	if err := outer.Launch(Config{}).Range(func(event Event) {
+		events = append(events, event)
+	}); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	find := func(name, trigger, executor string) Event {
+		for _, event := range events {
+			if event.Name != name || objects.ValueTo[string](event.Meta["_node_path"]) != trigger {
+				continue
+			}
+			if executor != "" && objects.ValueTo[string](event.Meta["_executor"]) != executor {
+				continue
+			}
+			return event
+		}
+		t.Fatalf("missing %s trigger %q executor %q", name, trigger, executor)
+		return Event{}
+	}
+	outerStart := find(StartEvent, "", "")
+	midStart := find(StartEvent, "mid", "")
+	innerStart := find(StartEvent, "mid.inner", "")
+	midTask := find(TaskStartEvent, "", "mid")
+	innerTask := find(TaskStartEvent, "mid", "mid.inner")
+	workTask := find(TaskStartEvent, "mid.inner", "mid.inner.work")
+	outerRun := objects.ValueTo[string](outerStart.Meta["_run_id"])
+	midRun := objects.ValueTo[string](midStart.Meta["_run_id"])
+	innerRun := objects.ValueTo[string](innerStart.Meta["_run_id"])
+	if outerRun == "" || midRun == "" || innerRun == "" || outerRun == midRun || midRun == innerRun {
+		t.Fatalf("run ids: outer=%s mid=%s inner=%s", outerRun, midRun, innerRun)
+	}
+	if outerStart.Meta["_parent_run_id"] != nil || outerStart.Meta["_parent_frame_id"] != nil || outerStart.Meta["_parent_op_id"] != nil {
+		t.Fatalf("root start has a parent: %#v", outerStart.Meta)
+	}
+	if objects.ValueTo[string](midStart.Meta["_parent_run_id"]) != outerRun || objects.ValueTo[string](midStart.Meta["_parent_frame_id"]) != MainFrameId || objects.ValueTo[string](midStart.Meta["_parent_op_id"]) != objects.ValueTo[string](midTask.Meta["_op_id"]) {
+		t.Fatalf("mid parent: start=%#v task=%#v", midStart.Meta, midTask.Meta)
+	}
+	if objects.ValueTo[string](innerStart.Meta["_parent_run_id"]) != midRun || objects.ValueTo[string](innerStart.Meta["_parent_frame_id"]) != MainFrameId || objects.ValueTo[string](innerStart.Meta["_parent_op_id"]) != objects.ValueTo[string](innerTask.Meta["_op_id"]) {
+		t.Fatalf("inner parent: start=%#v task=%#v", innerStart.Meta, innerTask.Meta)
+	}
+	if objects.ValueTo[string](workTask.Meta["_run_id"]) != innerRun || objects.ValueTo[string](workTask.Meta["_parent_run_id"]) != midRun || objects.ValueTo[string](workTask.Meta["_parent_op_id"]) != objects.ValueTo[string](innerTask.Meta["_op_id"]) {
+		t.Fatalf("inner task lost its runtime: %#v", workTask.Meta)
 	}
 }

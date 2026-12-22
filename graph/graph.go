@@ -89,7 +89,6 @@ func (g *Graph) LaunchContext(ctx context.Context, cfg Config) (run *Run) {
 		cfg.Storer,
 		cfg.ThreadId,
 		cfg.CheckpointId,
-		"",
 		cfg.Meta,
 		cfg.ResumeInput,
 		cfg.ResumeMails,
