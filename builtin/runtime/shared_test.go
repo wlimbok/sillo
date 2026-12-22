@@ -6,7 +6,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/base"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestSharedNodesGetAndSet(t *testing.T) {

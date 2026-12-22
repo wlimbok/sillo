@@ -9,7 +9,7 @@ import (
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/ai/tools"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 
 	"log"
 	"os"

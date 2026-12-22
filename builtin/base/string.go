@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // StringConcat 按输入字段名的字典序拼接字符串。

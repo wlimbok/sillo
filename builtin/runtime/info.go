@@ -6,7 +6,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // GetRuntimeInfo 返回当前逻辑操作、frame 快照和节点身份，输出 opId、frameInfo 和 nodeName。

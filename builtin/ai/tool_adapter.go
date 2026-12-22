@@ -7,7 +7,7 @@ import (
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // ToolResultsCollector 读取图工具 Promise 的输出，收成一条 role 为 tool 的消息。

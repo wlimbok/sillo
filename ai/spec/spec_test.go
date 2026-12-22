@@ -3,7 +3,7 @@ package spec
 import (
 	"testing"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type recordedEvent struct {

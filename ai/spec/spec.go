@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 const (

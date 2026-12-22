@@ -9,7 +9,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Sleep 把当前 task 推迟到 duration 秒之后继续。duration 是最早可继续的间隔，实际等待不会更短。

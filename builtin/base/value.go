@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Pass 原样返回全部输入，字段名和值都不改。

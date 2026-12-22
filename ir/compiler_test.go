@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 	"github.com/wlimbok/sillo/ir"
 )
 

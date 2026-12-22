@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Assert 在 condition 为 false 时让节点失败。condition 为 true 时成功且没有输出。

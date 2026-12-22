@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func startFn(ctx context.Context, m map[string]*objects.Value) (map[string]*objects.Value, error) {

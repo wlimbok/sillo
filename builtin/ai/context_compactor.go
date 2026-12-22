@@ -7,7 +7,7 @@ import (
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/base"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func NewContextCompactorComponentFactory(llm spec.LLM, threshold, latest uint, prompt string) graph.ComponentFactory {

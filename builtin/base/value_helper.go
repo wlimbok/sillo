@@ -6,7 +6,7 @@ import (
 	"reflect"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func requireNonNegativeIntegerInput(input map[string]*objects.Value, key string) (int, error) {

@@ -6,7 +6,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // EmitEvent 发出一个名为 name 的运行时事件，可选地带上 data。

@@ -6,7 +6,7 @@ import (
 
 	"github.com/wlimbok/sillo/example"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestKeymapWorkflowRoutesComputedResult(t *testing.T) {

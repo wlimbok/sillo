@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/wlimbok/sillo/ai/jev"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestJevChoiceFromObjectAndRequest(t *testing.T) {

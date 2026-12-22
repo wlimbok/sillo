@@ -6,7 +6,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type resourceLoading struct {

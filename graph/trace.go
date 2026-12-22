@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // from,to,flag

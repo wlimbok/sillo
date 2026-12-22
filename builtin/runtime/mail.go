@@ -7,7 +7,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // PostMail 把 mails 投进 runId 指定的 runtime 里、frameId 指定的正在运行的 frame。runId 为空时表示当前 runtime。

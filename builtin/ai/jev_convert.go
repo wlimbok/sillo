@@ -7,7 +7,7 @@ import (
 
 	"github.com/wlimbok/sillo/ai/jev"
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // JevQuestionFromFields 按 type、instructions、criteria 做出一道 jev.Question。

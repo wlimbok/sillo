@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // command 是进入 frame 调度层的命令；普通命令来自 graph edge。

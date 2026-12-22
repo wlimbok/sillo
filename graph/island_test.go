@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestValidateIslandLoopsRejectsRequiredFlowCycle(t *testing.T) {

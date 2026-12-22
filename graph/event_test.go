@@ -3,7 +3,7 @@ package graph
 import (
 	"testing"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestRunEventsReturnIndependentMaps(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type testResource func(context.Context, map[string]*objects.Value) (any, string, error)

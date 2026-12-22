@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestSelfDockUsesAsyncBookToChooseChildOrReentry(t *testing.T) {

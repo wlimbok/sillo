@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Calculate 按 config operator 做数值运算。支持 neg、abs、floor、ceil、round，以及 add、sub、mul、div、mod、pow、min、max。

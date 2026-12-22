@@ -10,7 +10,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // BoolRouter 按布尔 value 选择 true 或 false 分支，并返回该分支上的路由。

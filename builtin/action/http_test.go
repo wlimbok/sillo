@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/wlimbok/sillo/builtin/action"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestHTTPRequest(t *testing.T) {

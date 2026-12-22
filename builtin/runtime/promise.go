@@ -7,7 +7,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // GetPromise 返回当前 frame 中名为 name 的 Promise 的 id、status、result 和 error。

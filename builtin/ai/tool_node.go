@@ -8,7 +8,7 @@ import (
 	"github.com/wlimbok/sillo/ai/tools"
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func namedToolDef(ctx context.Context, node, name string, definition spec.ToolDef) (map[string]*objects.Value, error) {

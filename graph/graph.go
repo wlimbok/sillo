@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Graph 是 Build 后只读的图定义；同一 Run 的多个 frame 和多个并发 Launch 都可能并发调用同一节点或路由实例。

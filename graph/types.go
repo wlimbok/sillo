@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 const (

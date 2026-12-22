@@ -8,7 +8,7 @@ import (
 
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func routeInput(t *testing.T, router graph.Router, input map[string]*objects.Value) []graph.Route {

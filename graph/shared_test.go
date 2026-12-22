@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestNodeOutputDoesNotWriteShared(t *testing.T) {

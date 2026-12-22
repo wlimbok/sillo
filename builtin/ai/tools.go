@@ -6,7 +6,7 @@ import (
 
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Tools 是资源节点。它交出一个 spec.ToolGetter，输出 toolKey。它不从输入构造工具，也不复制工具表。

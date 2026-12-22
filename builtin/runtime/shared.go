@@ -7,7 +7,7 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // GetOneShared 从当前 run 的共享状态读取一个 key，返回 exists 和 value。

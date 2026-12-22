@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type ctxKey string

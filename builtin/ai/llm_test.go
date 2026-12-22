@@ -9,7 +9,7 @@ import (
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/graph"
 	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func mustLLM(t *testing.T, resource any) spec.LLM {

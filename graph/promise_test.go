@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestRouteAsBindsOrdinaryTaskOutputAndAwait(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func runTestRouter(t *testing.T, router any, input map[string]*objects.Value) ([]Route, error) {

@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/wlimbok/sillo/internal/local"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // Script 用本机 python3 或 node 执行一段 python 或 javascript。

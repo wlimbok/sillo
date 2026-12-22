@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // RequireInput checks that an input key exists and has a non-nil Value.

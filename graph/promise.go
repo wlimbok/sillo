@@ -3,7 +3,7 @@ package graph
 import (
 	"maps"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // registerPromise 用新的PromiseId覆盖同名绑定，旧执行结果因此不能写回新Promise。

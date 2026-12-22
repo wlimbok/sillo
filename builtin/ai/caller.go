@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/validation"

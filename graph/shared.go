@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func (rt *runtime) frameOutput(frameId, nodeName string) map[string]*objects.Value {

@@ -8,7 +8,7 @@ import (
 	"github.com/wlimbok/sillo/builtin/base"
 	"github.com/wlimbok/sillo/graph"
 	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。

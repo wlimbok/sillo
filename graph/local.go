@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type localNodes struct {

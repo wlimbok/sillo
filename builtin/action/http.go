@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // HTTPRequest 按 method 和 url 发送请求，可以带 headers 和 body，返回状态码、响应体和响应头。

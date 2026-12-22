@@ -8,7 +8,7 @@ import (
 	"github.com/wlimbok/sillo/builtin/runtime"
 	"github.com/wlimbok/sillo/graph"
 	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // AskUserQuestionsToolDef 返回向用户提问的 toolDef。参数是对象，questions 是问题数组，每项含 question，可以带 suggestions。

@@ -8,7 +8,7 @@ import (
 	"sort"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // ObjectFrom 把全部输入字段组成一个对象，字段名就是输入名，写入 result。

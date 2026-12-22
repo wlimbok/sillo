@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/wlimbok/sillo/builtin/validation"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // PathAbs 返回 path 的绝对路径。

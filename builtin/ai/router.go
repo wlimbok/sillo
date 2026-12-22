@@ -11,7 +11,7 @@ import (
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/objects"
+	"github.com/wlimbok/sillo/objects"
 )
 
 // MessagePartsRouter 按 part 类型把一条消息拆开。同一类型的 parts 组成一条消息，交给该类型的分支。
