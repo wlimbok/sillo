@@ -18,7 +18,7 @@ import (
 )
 
 type Anthropic struct {
-	Addr        string //"http://35.91.85.247:9000/stream"
+	Addr        string
 	ApiKey      string
 	Version     string
 	CacheTTL    string
