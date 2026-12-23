@@ -30,6 +30,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
@@ -76,6 +77,7 @@ func main() {
 	}
 
 	err = g.Launch(graph.Config{Input: input}).Range(func(event graph.Event) {
+		printEvent(event)
 		if event.Name != graph.EndEvent {
 			return
 		}
@@ -92,11 +94,17 @@ func main() {
 		log.Fatal(err)
 	}
 }
+
+func printEvent(event graph.Event) {
+	data, _ := json.Marshal(event.Data)
+	meta, _ := json.Marshal(event.Meta)
+	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
+}
 ```
 
 ![快速开始的图](example/graphs/quick_start.svg)
 
-示例 prompt 在 `main` 里设置。`prompt` 节点把这段文本组成用户消息，`ask` 调用模型。把 `userInput` 换成应用收到的文本即可。
+示例 prompt 在 `main` 里设置。`prompt` 节点把这段文本组成用户消息，`ask` 调用模型。把 `userInput` 换成应用收到的文本即可。每个事件都会打印。`__END__` 还会再打印模型文本。
 
 ## 内置 Agent
 
@@ -138,6 +146,136 @@ input := map[string]*objects.Value{
 - `AsyncTools` 里的工具和 `spawnAgent` 在各自的 frame 里异步执行。主 Agent 继续运行，结果或子 Agent 的消息通过 mail 送回。
 - Prompt 会列出仍在运行的父 Agent、兄弟 Agent 和子 Agent。`sendAgent` 向另一个 Agent 投递消息，也可以要求对方回复。
 - 配合 `Storer`、稳定的 `GraphId` 和 `ThreadId`，后一次 Launch 可以续上对话。同一 thread 的 Launch 要由调用方串行执行。
+
+## 重试和恢复
+
+快速开始只演示了一次成功的模型调用。一次运行还得扛住任务失败和中途停下。这个程序不调用模型。`work` 第一次失败，图按策略重试。接着 `pause` 把这次运行挂起，`Storer` 留下检查点。第二次 Launch 从该检查点继续。
+
+把它存成 `resume.go`，在快速开始那个模块里运行 `go run resume.go`。
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"sync/atomic"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/objects"
+	"github.com/wlimbok/sillo/storer"
+)
+
+func main() {
+	var calls atomic.Int32
+	g, err := (&graph.Builder{}).
+		SetPolicy(graph.Policy{Retry: &graph.RetryPolicy{MaxAttempts: 1}}).
+		AddFuncActor("work", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			if calls.Add(1) == 1 {
+				return nil, errors.New("temporary failure")
+			}
+			return map[string]*objects.Value{"value": objects.NewValue("recovered")}, nil
+		}, &graph.NodeOptions{Next: []string{"pause"}}).
+		AddFuncActor("pause", func(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			sp := graph.GetSpirit(ctx)
+			if resume := sp.ResumeValue(); resume != nil {
+				return resume, nil
+			}
+			sp.Suspend(input)
+			return nil, nil
+		}, nil).
+		SetEntry("work", nil).
+		SetExit("pause", nil).
+		Build("resume-demo")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	store := storer.NewMemory()
+	const thread = "resume-demo"
+	var checkpointID, taskID, status string
+	var retries int
+	if err := g.Launch(graph.Config{Storer: store, ThreadId: thread}).Range(func(event graph.Event) {
+		printEvent(event)
+		switch event.Name {
+		case graph.RetryEvent:
+			retries++
+		case graph.StoreEvent:
+			if id := objects.ValueTo[string](event.Data["checkpointId"]); id != "" {
+				checkpointID = id
+			}
+		case graph.SuspendEvent:
+			for id := range event.Data {
+				taskID = id
+			}
+		case graph.EofEvent:
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	}); err != nil {
+		log.Fatal(err)
+	}
+	if status != graph.RuntimeStatusSuspended || checkpointID == "" || taskID == "" {
+		log.Fatalf("first launch: status=%s checkpoint=%s task=%s", status, checkpointID, taskID)
+	}
+	fmt.Printf("retried %d time, checkpoint %s\n", retries, checkpointID)
+
+	if err := g.Launch(graph.Config{
+		Storer:       store,
+		ThreadId:     thread,
+		CheckpointId: checkpointID,
+		ResumeInput: map[string]map[string]*objects.Value{
+			taskID: {"value": objects.NewValue("resumed")},
+		},
+	}).Range(func(event graph.Event) {
+		printEvent(event)
+		switch event.Name {
+		case graph.EndEvent:
+			output := objects.ValueTo[map[string]*objects.Value](event.Data["output"])
+			fmt.Println(objects.ValueTo[string](output["value"]))
+		case graph.EofEvent:
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	}); err != nil {
+		log.Fatal(err)
+	}
+	if status != graph.RuntimeStatusCompleted {
+		log.Fatalf("resume status: %s", status)
+	}
+}
+
+func printEvent(event graph.Event) {
+	data, _ := json.Marshal(event.Data)
+	meta, _ := json.Marshal(event.Meta)
+	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
+}
+```
+
+两次 Launch 都会打印每一个事件。第一次随后打印一次重试和一个检查点 id。第二次打印 `resumed`。
+
+## 事件
+
+一次运行就是一条事件流。上面的示例会把每个事件随发生打印出来：名字是发生了什么，`data` 是内容，`meta` 是位置。任务事件带 `_task_id`、`_op_id`、`_frame` 和 `_executor`，一行就能对上哪一次尝试、哪一个逻辑操作、哪一个 frame。这就是调试记录，没有另外的追踪器。
+
+- `__LAUNCH__` 开始这次运行。
+- `__START__` 打开它可见的生命周期。恢复同一个 runtime 不会再发一次。
+- `__TASKSTART__` 开始一次任务尝试。`__TASKEND__` 结束这次尝试。
+- `__RETRY__` 表示这次失败按策略又排了一次。
+- `__NODEERROR__` 是节点失败。`data` 里有 `executor` 和 `message`。
+- `__ERROR__` 是运行失败。
+- `__SUSPEND__` 表示运行停在半路。
+- `__IDLE__` 表示要等信，现在没有能跑的任务。
+- `__CANCEL__` 表示运行被取消。
+- `__STORE__` 表示检查点已经写入。`checkpointId` 在 `data` 里。
+- `__SHARE__` 是共享状态的一次写入。`__RACK__` 是当前 frame 的 cargo 的一次写入。两者都带 `values` 和 `updates`。
+- `__TAKEMAILS__` 表示一个任务取走了信。`types` 和 `ids` 列出取走的内容。
+- 以 `__CUSTOM__` 开头的名字是调用方发出的。
+- `__END__` 表示正常走完。挂起、空闲、失败和取消都不发它。
+- `__EOF__` 结束这条事件流。`data` 里有最终 `status`。
+
+字段细节见 [graph/runtime.cn.md](graph/runtime.cn.md)。
 
 ## 深入阅读
 

@@ -30,6 +30,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
@@ -76,6 +77,7 @@ func main() {
 	}
 
 	err = g.Launch(graph.Config{Input: input}).Range(func(event graph.Event) {
+		printEvent(event)
 		if event.Name != graph.EndEvent {
 			return
 		}
@@ -92,11 +94,17 @@ func main() {
 		log.Fatal(err)
 	}
 }
+
+func printEvent(event graph.Event) {
+	data, _ := json.Marshal(event.Data)
+	meta, _ := json.Marshal(event.Meta)
+	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
+}
 ```
 
 ![Quick start graph](example/graphs/quick_start.svg)
 
-The sample prompt is set in `main`. The `prompt` node turns that text into the user message, and `ask` calls the model. Replace `userInput` with the text your application receives.
+The sample prompt is set in `main`. The `prompt` node turns that text into the user message, and `ask` calls the model. Replace `userInput` with the text your application receives. Every event is printed. `__END__` also prints the model text.
 
 ## Built-in agent
 
@@ -138,6 +146,136 @@ This sample does the following:
 - Tools named in `AsyncTools`, and `spawnAgent`, run on their own frames. The main agent continues, and mail brings the result or the child agent's message back.
 - The prompt names the parent, sibling, and child agents that are still running. `sendAgent` posts a message to another agent and can ask for a reply.
 - With a `Storer`, a stable `GraphId`, and a `ThreadId`, a later launch resumes the conversation. Launches that share a thread must be serialized by the caller.
+
+## Retry and resume
+
+The quick start shows one successful model call. A run also has to survive a failed task and a stop in the middle. This program does not call a model. `work` fails once, and the graph retries it. `pause` then suspends the run, and the `Storer` keeps that checkpoint. The second launch continues from the checkpoint.
+
+Save it as `resume.go` and run `go run resume.go` in the module from the quick start.
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"sync/atomic"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/objects"
+	"github.com/wlimbok/sillo/storer"
+)
+
+func main() {
+	var calls atomic.Int32
+	g, err := (&graph.Builder{}).
+		SetPolicy(graph.Policy{Retry: &graph.RetryPolicy{MaxAttempts: 1}}).
+		AddFuncActor("work", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			if calls.Add(1) == 1 {
+				return nil, errors.New("temporary failure")
+			}
+			return map[string]*objects.Value{"value": objects.NewValue("recovered")}, nil
+		}, &graph.NodeOptions{Next: []string{"pause"}}).
+		AddFuncActor("pause", func(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			sp := graph.GetSpirit(ctx)
+			if resume := sp.ResumeValue(); resume != nil {
+				return resume, nil
+			}
+			sp.Suspend(input)
+			return nil, nil
+		}, nil).
+		SetEntry("work", nil).
+		SetExit("pause", nil).
+		Build("resume-demo")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	store := storer.NewMemory()
+	const thread = "resume-demo"
+	var checkpointID, taskID, status string
+	var retries int
+	if err := g.Launch(graph.Config{Storer: store, ThreadId: thread}).Range(func(event graph.Event) {
+		printEvent(event)
+		switch event.Name {
+		case graph.RetryEvent:
+			retries++
+		case graph.StoreEvent:
+			if id := objects.ValueTo[string](event.Data["checkpointId"]); id != "" {
+				checkpointID = id
+			}
+		case graph.SuspendEvent:
+			for id := range event.Data {
+				taskID = id
+			}
+		case graph.EofEvent:
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	}); err != nil {
+		log.Fatal(err)
+	}
+	if status != graph.RuntimeStatusSuspended || checkpointID == "" || taskID == "" {
+		log.Fatalf("first launch: status=%s checkpoint=%s task=%s", status, checkpointID, taskID)
+	}
+	fmt.Printf("retried %d time, checkpoint %s\n", retries, checkpointID)
+
+	if err := g.Launch(graph.Config{
+		Storer:       store,
+		ThreadId:     thread,
+		CheckpointId: checkpointID,
+		ResumeInput: map[string]map[string]*objects.Value{
+			taskID: {"value": objects.NewValue("resumed")},
+		},
+	}).Range(func(event graph.Event) {
+		printEvent(event)
+		switch event.Name {
+		case graph.EndEvent:
+			output := objects.ValueTo[map[string]*objects.Value](event.Data["output"])
+			fmt.Println(objects.ValueTo[string](output["value"]))
+		case graph.EofEvent:
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	}); err != nil {
+		log.Fatal(err)
+	}
+	if status != graph.RuntimeStatusCompleted {
+		log.Fatalf("resume status: %s", status)
+	}
+}
+
+func printEvent(event graph.Event) {
+	data, _ := json.Marshal(event.Data)
+	meta, _ := json.Marshal(event.Meta)
+	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
+}
+```
+
+Both launches print every event. The first launch then prints one retry and a checkpoint id. The second launch prints `resumed`.
+
+## Events
+
+A run is a stream of events. The samples print each one as it happens: the name is what happened, `data` is the payload, and `meta` says where. Task events carry `_task_id`, `_op_id`, `_frame`, and `_executor`, so one line identifies the attempt, the logical operation, and the frame. That is the debug log. There is no separate tracer.
+
+- `__LAUNCH__` begins the run.
+- `__START__` opens its visible lifecycle. Resuming the same runtime does not emit it again.
+- `__TASKSTART__` starts one task attempt. `__TASKEND__` finishes that attempt.
+- `__RETRY__` schedules the failed attempt again, according to the retry policy.
+- `__NODEERROR__` is a node failure. `data` contains `executor` and `message`.
+- `__ERROR__` is a failed run.
+- `__SUSPEND__` means the run stopped in the middle.
+- `__IDLE__` means nothing can run until mail arrives.
+- `__CANCEL__` means the run was canceled.
+- `__STORE__` means a checkpoint was written. `checkpointId` is in `data`.
+- `__SHARE__` is a write to shared state. `__RACK__` is a write to the current frame's cargo. Both carry `values` and `updates`.
+- `__TAKEMAILS__` means a task took mail. `types` and `ids` list what was taken.
+- A name starting with `__CUSTOM__` was emitted by the caller.
+- `__END__` means the run finished normally. Suspend, idle, failure, and cancel do not emit it.
+- `__EOF__` ends the stream. Its `data` carries the final `status`.
+
+Field details are in [graph/runtime.md](graph/runtime.md).
 
 ## Further reading
 
