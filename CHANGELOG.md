@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 - 2026-12-23
+
+- 推送和拉取请求会跑 `go test ./...`。
+- README 增加了不调用模型的重试和恢复示例，并说明事件流。示例会打印每一次事件。
+
+## 0.1.1 - 2026-12-23
+
+- Pushes and pull requests run `go test ./...`.
+- The README adds a retry and resume example that does not call a model, and explains the event stream. The samples print every event.
+
 ## 0.1.0 - 2026-12-23
 
 首次公开发布。
