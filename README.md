@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-Sillo is a stateful graph runtime for Go applications. It combines ordinary Go logic and AI calls in composable workflows, with concurrent scheduling, retries, suspension, checkpointing, and recovery. The model is supplied by the caller.
+Sillo is an embeddable, stateful graph runtime for Go AI agents and workflows. It runs in your process and brings concurrency, retries, suspension, checkpoints, and recovery into one execution model. Ordinary Go functions, tools, and caller-supplied model calls can all be graph nodes.
 
 ## Core capabilities
 
@@ -14,14 +14,12 @@ Sillo is a stateful graph runtime for Go applications. It combines ordinary Go l
 
 ## Quick start
 
-Requires Go 1.25 or later. Save this as `main.go` in a new app directory. Run these commands there; skip `go mod init` if the directory is already in a Go module:
+Requires Go 1.25 or later. Start with one Go node, then add a model call in the next example. Save this as `main.go` in a new app directory. Skip `go mod init` if the directory is already in a Go module:
 
 ```sh
 go mod init example.com/sillo-demo
 
 go get github.com/wlimbok/sillo
-export OPENAI_API_KEY="<your-api-key>"
-export OPENAI_MODEL="<your-model>"
 go run main.go
 ```
 
@@ -30,7 +28,61 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"fmt"
+	"log"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/objects"
+)
+
+func main() {
+	g, err := (&graph.Builder{}).
+		AddFuncActor("greet", func(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			name := objects.ValueTo[string](input["name"])
+			return map[string]*objects.Value{"message": objects.NewValue("hello, " + name)}, nil
+		}, nil).
+		SetEntry("greet", nil).
+		SetExit("greet", nil).
+		Build()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = g.Launch(graph.Config{Input: map[string]*objects.Value{"name": objects.NewValue("Sillo")}}).Range(func(event graph.Event) {
+		if event.Name != graph.EndEvent {
+			return
+		}
+		output := objects.ValueTo[map[string]*objects.Value](event.Data["output"])
+		fmt.Println(objects.ValueTo[string](output["message"]))
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+Expected output:
+
+```text
+hello, Sillo
+```
+
+This is a single Go node. The next example connects a model call; the graph builder also supports tools, retries, concurrency, suspension, and checkpoint recovery.
+
+## Add a model call
+
+To call a model, add Sillo's `LLMCaller` as another node. This example uses the OpenAI adapter; set `OPENAI_API_KEY` and `OPENAI_MODEL`, then save it as `main.go` and run `go run main.go`:
+
+```sh
+export OPENAI_API_KEY="<your-api-key>"
+export OPENAI_MODEL="<your-model>"
+```
+
+```go
+package main
+
+import (
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -43,24 +95,18 @@ import (
 )
 
 func main() {
-	userInput := "Explain in one sentence what a graph runtime does."
 	model := spec.LLMGetter(func() spec.LLM {
 		return llms.OpenAI{
 			Addr:   "https://api.openai.com/v1/chat/completions",
 			ApiKey: os.Getenv("OPENAI_API_KEY"),
 		}.WithModel(os.Getenv("OPENAI_MODEL"))
 	})
-
 	g, err := (&graph.Builder{}).
 		AddFuncActor("prompt", func(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
-			text := objects.ValueTo[string](input["text"])
 			return map[string]*objects.Value{
 				"messages": objects.NewValue([]spec.Message{{
 					Role: spec.RoleUser,
-					Parts: []spec.Part{{
-						Type:    spec.TextMessage,
-						Content: text,
-					}},
+					Parts: []spec.Part{{Type: spec.TextMessage, Content: objects.ValueTo[string](input["text"])}},
 				}}),
 			}, nil
 		}, &graph.NodeOptions{Next: []string{"ask"}}).
@@ -71,13 +117,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	input := map[string]*objects.Value{
-		"text": objects.NewValue(userInput),
-	}
-
-	err = g.Launch(graph.Config{Input: input}).Range(func(event graph.Event) {
-		printEvent(event)
+	err = g.Launch(graph.Config{Input: map[string]*objects.Value{
+		"text": objects.NewValue("Explain in one sentence what a graph runtime does."),
+	}}).Range(func(event graph.Event) {
 		if event.Name != graph.EndEvent {
 			return
 		}
@@ -85,26 +127,17 @@ func main() {
 		message := objects.ValueTo[spec.Message](output["message"])
 		for _, part := range message.Parts {
 			if part.IsText() {
-				fmt.Print(part.Content)
+				fmt.Println(part.Content)
 			}
 		}
-		fmt.Println()
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
 }
-
-func printEvent(event graph.Event) {
-	data, _ := json.Marshal(event.Data)
-	meta, _ := json.Marshal(event.Meta)
-	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
-}
 ```
 
-![Quick start graph](example/graphs/quick_start.svg)
-
-The sample prompt is set in `main`. The `prompt` node turns that text into the user message, and `ask` calls the model. Replace `userInput` with the text your application receives. Every event is printed. `__END__` also prints the model text.
+The `prompt` node turns the input text into a user message, then `ask` calls the model. The model is supplied by the caller; the same graph can use another implementation of `ai/spec`.
 
 ## Built-in agent
 
@@ -149,7 +182,7 @@ This sample does the following:
 
 ## Retry and resume
 
-The quick start shows one successful model call. A run also has to survive a failed task and a stop in the middle. This program does not call a model. `work` fails once, and the graph retries it. `pause` then suspends the run, and the `Storer` keeps that checkpoint. The second launch continues from the checkpoint.
+The model example shows one successful call. A run also has to survive a failed task and a stop in the middle. This program does not call a model. `work` fails once, and the graph retries it. `pause` then suspends the run, and the `Storer` keeps that checkpoint. The second launch continues from the checkpoint.
 
 Save it as `resume.go` and run `go run resume.go` in the module from the quick start.
 

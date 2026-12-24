@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Sillo 是面向 Go 应用的有状态图运行时。它将普通 Go 逻辑和 AI 调用组合成工作流，并提供并发调度、重试、暂停、检查点与恢复能力。模型由调用方提供。
+Sillo 是面向 Go AI Agent 和工作流的有状态图运行时，可嵌入应用进程。它用同一套执行模型管理并发、重试、挂起、检查点与恢复。普通 Go 函数、工具和调用方提供的模型调用都可以作为图节点。
 
 ## 核心能力
 
@@ -14,14 +14,12 @@ Sillo 是面向 Go 应用的有状态图运行时。它将普通 Go 逻辑和 AI
 
 ## 快速开始
 
-需要 Go 1.25 或更高版本。把下面代码保存为新应用目录中的 `main.go`。在新目录中执行这些命令；如果目录已经属于一个 Go module，跳过 `go mod init`：
+需要 Go 1.25 或更高版本。先从一个 Go 节点开始，再看下一个例子如何接入模型调用。把代码保存为新应用目录中的 `main.go`。如果目录已经属于一个 Go module，跳过 `go mod init`：
 
 ```sh
 go mod init example.com/sillo-demo
 
 go get github.com/wlimbok/sillo
-export OPENAI_API_KEY="<your-api-key>"
-export OPENAI_MODEL="<your-model>"
 go run main.go
 ```
 
@@ -30,7 +28,62 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"fmt"
+	"log"
+
+	"github.com/wlimbok/sillo/graph"
+	"github.com/wlimbok/sillo/objects"
+)
+
+func main() {
+	g, err := (&graph.Builder{}).
+		AddFuncActor("greet", func(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			name := objects.ValueTo[string](input["name"])
+			return map[string]*objects.Value{"message": objects.NewValue("你好，" + name)}, nil
+		}, nil).
+		SetEntry("greet", nil).
+		SetExit("greet", nil).
+		Build()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = g.Launch(graph.Config{Input: map[string]*objects.Value{"name": objects.NewValue("Sillo")}}).Range(func(event graph.Event) {
+		if event.Name != graph.EndEvent {
+			return
+		}
+		output := objects.ValueTo[map[string]*objects.Value](event.Data["output"])
+		fmt.Println(objects.ValueTo[string](output["message"]))
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+```
+
+运行结果：
+
+```text
+你好，Sillo
+```
+
+这是一张只有一个 Go 节点的图。下一个例子会接入模型调用；图构建器也支持工具、重试、并发、挂起与检查点恢复。
+
+## 接入模型
+
+需要调用模型时，可以把 Sillo 的 `LLMCaller` 加成另一个节点。下面使用 OpenAI 适配器；设置 `OPENAI_API_KEY` 和 `OPENAI_MODEL`，保存为 `main.go` 后运行 `go run main.go`：
+
+```sh
+export OPENAI_API_KEY="<your-api-key>"
+export OPENAI_MODEL="<your-model>"
+```
+
+```go
+package main
+
+import (
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -43,24 +96,18 @@ import (
 )
 
 func main() {
-	userInput := "用一句话解释图运行时的作用。"
 	model := spec.LLMGetter(func() spec.LLM {
 		return llms.OpenAI{
 			Addr:   "https://api.openai.com/v1/chat/completions",
 			ApiKey: os.Getenv("OPENAI_API_KEY"),
 		}.WithModel(os.Getenv("OPENAI_MODEL"))
 	})
-
 	g, err := (&graph.Builder{}).
 		AddFuncActor("prompt", func(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
-			text := objects.ValueTo[string](input["text"])
 			return map[string]*objects.Value{
 				"messages": objects.NewValue([]spec.Message{{
 					Role: spec.RoleUser,
-					Parts: []spec.Part{{
-						Type:    spec.TextMessage,
-						Content: text,
-					}},
+					Parts: []spec.Part{{Type: spec.TextMessage, Content: objects.ValueTo[string](input["text"])}},
 				}}),
 			}, nil
 		}, &graph.NodeOptions{Next: []string{"ask"}}).
@@ -71,13 +118,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	input := map[string]*objects.Value{
-		"text": objects.NewValue(userInput),
-	}
-
-	err = g.Launch(graph.Config{Input: input}).Range(func(event graph.Event) {
-		printEvent(event)
+	err = g.Launch(graph.Config{Input: map[string]*objects.Value{
+		"text": objects.NewValue("用一句话解释图运行时的作用。"),
+	}}).Range(func(event graph.Event) {
 		if event.Name != graph.EndEvent {
 			return
 		}
@@ -85,26 +128,17 @@ func main() {
 		message := objects.ValueTo[spec.Message](output["message"])
 		for _, part := range message.Parts {
 			if part.IsText() {
-				fmt.Print(part.Content)
+				fmt.Println(part.Content)
 			}
 		}
-		fmt.Println()
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
 }
-
-func printEvent(event graph.Event) {
-	data, _ := json.Marshal(event.Data)
-	meta, _ := json.Marshal(event.Meta)
-	fmt.Printf("%s data=%s meta=%s\n", event.Name, data, meta)
-}
 ```
 
-![快速开始的图](example/graphs/quick_start.svg)
-
-示例 prompt 在 `main` 里设置。`prompt` 节点把这段文本组成用户消息，`ask` 调用模型。把 `userInput` 换成应用收到的文本即可。每个事件都会打印。`__END__` 还会再打印模型文本。
+`prompt` 节点把输入文本组成用户消息，`ask` 再调用模型。模型由调用方提供；同一张图也可以接入其他 `ai/spec` 实现。
 
 ## 内置 Agent
 
@@ -149,7 +183,7 @@ input := map[string]*objects.Value{
 
 ## 重试和恢复
 
-快速开始只演示了一次成功的模型调用。一次运行还得扛住任务失败和中途停下。这个程序不调用模型。`work` 第一次失败，图按策略重试。接着 `pause` 把这次运行挂起，`Storer` 留下检查点。第二次 Launch 从该检查点继续。
+模型示例演示了一次成功调用。一次运行还得扛住任务失败和中途停下。这个程序不调用模型。`work` 第一次失败，图按策略重试。接着 `pause` 把这次运行挂起，`Storer` 留下检查点。第二次 Launch 从该检查点继续。
 
 把它存成 `resume.go`，在快速开始那个模块里运行 `go run resume.go`。
 
