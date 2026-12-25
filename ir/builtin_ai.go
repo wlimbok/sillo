@@ -123,7 +123,7 @@ func registerAIBuiltins(compiler *Compiler) {
 		}, nil
 	})
 
-	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "tools", "allowedTools"))
+	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "eventName", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "tools", "allowedTools"))
 	registerActor[ai.Jev](compiler, "Jev", allow("apiKey", "longContext", "state", "questions", "assets"))
 	registerActor[ai.JevQuestionFromFields](compiler, "JevQuestionFromFields", allow("type", "instructions", "criteria"))
 	registerActor[ai.JevQuestionFromObject](compiler, "JevQuestionFromObject", allow("object"))

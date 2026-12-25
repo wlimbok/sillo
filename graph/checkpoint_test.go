@@ -1107,6 +1107,17 @@ func TestResumeMailsWakesIdleSubgraph(t *testing.T) {
 	if idleTask == nil {
 		t.Fatal("idle graph task was not kept")
 	}
+	var resume string
+	for _, event := range first.History() {
+		if event.Name != SuspendEvent {
+			continue
+		}
+		details := objects.ValueTo[map[string]*objects.Value](event.Data[idleTask.Id])
+		resume = objects.ValueTo[string](details["resume"])
+	}
+	if resume != "mails" {
+		t.Fatalf("SuspendEvent resume: %q", resume)
+	}
 	second := g.Launch(Config{
 		Storer:       storer,
 		ThreadId:     "resume-mails",

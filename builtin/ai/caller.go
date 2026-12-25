@@ -88,8 +88,8 @@ func (tc ToolCaller) Perform(ctx context.Context, input map[string]*objects.Valu
 // LLMCaller 把 messages 发给模型，并返回生成的那一条消息。
 // LLMCaller sends messages to a model and returns the one generated message.
 //
-// llmKey、toolDefsKey 和 messages 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。
-// llmKey, toolDefsKey, and messages are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value.
+// llmKey、toolDefsKey、eventName 和 messages 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。eventName 是模型增量事件的业务名，空字符串使用 spec.MessageStreamEvent。
+// llmKey, toolDefsKey, eventName, and messages are config defaults. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value. eventName is the business name of model part increments. An empty string uses spec.MessageStreamEvent.
 //
 // LLM 不是 nil 时每次调用都执行它，不读 llmKey。它返回 nil 是节点错误。LLM 为 nil 时，用合并后的 llmKey 取资源，资源值是 spec.LLMGetter，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。
 // When LLM is not nil, each call runs it and llmKey is not read. A nil model is a node error. When LLM is nil, the merged llmKey selects a resource whose value is spec.LLMGetter. Each call runs that function. A nil function or a nil model is a node error.
@@ -106,6 +106,7 @@ type LLMCaller struct {
 	LLM          spec.LLMGetter
 	LlmKey       string           `json:"llmKey,omitempty"`
 	ToolDefsKey  string           `json:"toolDefsKey,omitempty"`
+	EventName    string           `json:"eventName,omitempty"`
 	Tools        []spec.ToolDef   `json:"tools,omitempty"`
 	AllowedTools []string         `json:"allowedTools,omitempty"`
 	Messages     []spec.Message   `json:"messages,omitempty"`
@@ -122,6 +123,7 @@ func (node LLMCaller) Perform(ctx context.Context, input map[string]*objects.Val
 	input = validation.ApplyDefaults(input, map[string]*objects.Value{
 		"llmKey":       objects.NewValue(node.LlmKey),
 		"toolDefsKey":  objects.NewValue(node.ToolDefsKey),
+		"eventName":    objects.NewValue(node.EventName),
 		"messages":     objects.NewValue(node.Messages),
 		"model":        objects.NewValue(node.Model),
 		"stream":       objects.NewValue(node.Stream),
@@ -199,7 +201,7 @@ func (node LLMCaller) Perform(ctx context.Context, input map[string]*objects.Val
 		return nil, fmt.Errorf("LLMCaller err: %w", err)
 	}
 	llm = settings.apply(llm)
-	emitter := spec.NewStreamEmitter(sp)
+	emitter := spec.NewStreamEmitter(sp, objects.ValueTo[string](input["eventName"]))
 	generated, _, _, err := llm.Call(ctx, messages, emitter)
 	if err != nil {
 		return nil, fmt.Errorf("LLMCaller err: %w", err)

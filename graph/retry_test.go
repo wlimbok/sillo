@@ -370,6 +370,9 @@ func TestRouterSuspendEventIncludesStageAndResumesRouter(t *testing.T) {
 				taskId = id
 				opId = objects.ValueTo[string](details["opId"])
 				stage = objects.ValueTo[string](details["stage"])
+				if objects.ValueTo[string](details["resume"]) != "input" {
+					t.Fatalf("SuspendEvent resume: %q", objects.ValueTo[string](details["resume"]))
+				}
 			}
 		}
 	}

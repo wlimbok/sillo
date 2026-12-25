@@ -282,17 +282,46 @@ func (rt *runtime) drive(input map[string]*objects.Value, mails []Mail) (status,
 					if t.Progress != nil {
 						stage = t.Progress.Stage
 					}
+					resume := "input"
+					if t.Response.Code == taskSubGraphIdleCode {
+						resume = "mails"
+					}
 					data[t.Id] = objects.NewValue(map[string]*objects.Value{
 						"opId":     objects.NewValue(t.OpId),
 						"executor": event.Meta["_executor"],
 						"message":  objects.NewValue(t.Response.Output),
 						"stage":    objects.NewValue(stage),
+						"resume":   objects.NewValue(resume),
 					})
 				}
 			}
 			rt.internalEvent(Event{Name: SuspendEvent, Data: data})
 		case RuntimeStatusIdle:
-			rt.internalEvent(Event{Name: IdleEvent, Data: nil})
+			data := make(map[string]*objects.Value)
+			for _, fr := range rt.frames() {
+				if fr == nil {
+					continue
+				}
+				var types []string
+				seen := map[string]struct{}{}
+				for _, t := range fr.Lobby {
+					if t == nil {
+						continue
+					}
+					for _, typ := range t.MailNeeds {
+						if _, ok := seen[typ]; ok {
+							continue
+						}
+						seen[typ] = struct{}{}
+						types = append(types, typ)
+					}
+				}
+				if types == nil {
+					continue
+				}
+				data[fr.Id] = objects.NewValue(types)
+			}
+			rt.internalEvent(Event{Name: IdleEvent, Data: data})
 		case RuntimeStatusCanceled:
 			rt.internalEvent(Event{Name: CancelEvent, Data: map[string]*objects.Value{"reason": objects.NewValue(reason)}})
 		case RuntimeStatusFailed:

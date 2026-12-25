@@ -146,27 +146,31 @@ type StreamEmitter interface {
 	EmitEvent(name string, data map[string]*objects.Value)
 }
 
-// MessageStreamEvent 是 StreamEmitter 通过通用事件出口发送一段增量时使用的业务事件名。
-// MessageStreamEvent is the business event name StreamEmitter uses when it sends one part increment through the generic event outlet.
+// MessageStreamEvent 是没指定事件名时，StreamEmitter 发送一段增量使用的业务事件名。
+// MessageStreamEvent is the business event name StreamEmitter uses for one part increment when no name is given.
 const MessageStreamEvent = "message"
 
 type streamEmitter struct {
+	name      string
 	emitEvent func(name string, data map[string]*objects.Value)
 }
 
-// NewStreamEmitter 将通用事件出口适配为 AI 流输出接口。
-// NewStreamEmitter adapts a generic event outlet to the AI stream output interface.
+// NewStreamEmitter 将通用事件出口适配为 AI 流输出接口。name 是增量事件的业务名。空字符串使用 MessageStreamEvent。
+// NewStreamEmitter adapts a generic event outlet to the AI stream output interface. name is the business name of part increments. An empty string uses MessageStreamEvent.
 func NewStreamEmitter(emitter interface {
 	EmitEvent(name string, data map[string]*objects.Value)
-}) StreamEmitter {
+}, name string) StreamEmitter {
 	if emitter == nil {
 		return nil
 	}
-	return streamEmitter{emitEvent: emitter.EmitEvent}
+	if name == "" {
+		name = MessageStreamEvent
+	}
+	return streamEmitter{name: name, emitEvent: emitter.EmitEvent}
 }
 
 func (e streamEmitter) EmitMessagePart(id, role string, index int, part Part) {
-	e.emitEvent(MessageStreamEvent, map[string]*objects.Value{
+	e.emitEvent(e.name, map[string]*objects.Value{
 		"id":    objects.NewValue(id),
 		"role":  objects.NewValue(role),
 		"index": objects.NewValue(index),

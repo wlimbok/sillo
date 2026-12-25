@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.2 - 2026-12-25
+
+- `IdleEvent` 的 `Data` 按 frame id 索引，值是这个 frame 正在等的 mail type。同一个 frame 里重复的 type 只留一次。
+- `SuspendEvent` 里每个 task 带 `resume`。`input` 表示这次用 `ResumeInput`，`mails` 表示用 `ResumeMails`。
+- `NewStreamEmitter` 增加事件名参数。空字符串仍然使用 `message`。`LLMCaller` 可以用 `eventName` 指定这个名字。
+- README 先给出一个不调用模型的 Go 节点，再接上模型调用。
+
+## 0.1.2 - 2026-12-25
+
+- `IdleEvent` `Data` is keyed by frame id. The value is the mail types that frame is waiting for. Duplicate types in one frame are kept once.
+- Each task in `SuspendEvent` carries `resume`. `input` means this resume uses `ResumeInput`. `mails` means `ResumeMails`.
+- `NewStreamEmitter` takes the event name. An empty string still uses `message`. `LLMCaller` can set that name with `eventName`.
+- The README starts with one Go node that does not call a model, then adds a model call.
+
 ## 0.1.1 - 2026-12-23
 
 - 推送和拉取请求会跑 `go test ./...`。

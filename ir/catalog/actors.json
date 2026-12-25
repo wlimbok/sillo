@@ -9793,7 +9793,7 @@
       "llm"
     ],
     "title": "LLMCaller",
-    "description": "LLMCaller resolves the current frame's model with llmKey, sends messages to it, and returns the one generated message.\n\nllmKey, toolDefsKey, and messages can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nmodel, stream, prompt, format, maxTokens, topP, temperature, tools, and allowedTools can be written on the node. An unset field keeps the resource value; an empty string, false, 0, or empty list written on the node is a real value. A missing key and an explicit nil both count as omitted and use the field. A nil field keeps the resource value. A present non-nil value replaces that field for this call only, including an empty string, false, 0, or an empty list, and is not written back to the resource. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. An omitted prompt uses the field, and a nil field leaves the model's prompt unchanged. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list. An empty toolDefsKey does not select a resource. A non-empty toolDefsKey selects a resource whose value is spec.ToolDefsGetter. Each call runs that function. A nil function is a node error. An empty list adds nothing. A non-empty toolDefsKey whose resource cannot be fetched, or whose value is not spec.ToolDefsGetter, is a node error.\n\nllmKey must resolve to a spec.LLMGetter resource. Each call runs that function. A nil function or a nil model is a node error. messages cannot be empty. A model error becomes a node failure.",
+    "description": "LLMCaller resolves the current frame's model with llmKey, sends messages to it, and returns the one generated message.\n\nllmKey, toolDefsKey, eventName, and messages can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails. eventName is the business name of model part increments. An empty string uses message.\n\nmodel, stream, prompt, format, maxTokens, topP, temperature, tools, and allowedTools can be written on the node. An unset field keeps the resource value; an empty string, false, 0, or empty list written on the node is a real value. A missing key and an explicit nil both count as omitted and use the field. A nil field keeps the resource value. A present non-nil value replaces that field for this call only, including an empty string, false, 0, or an empty list, and is not written back to the resource. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. An omitted prompt uses the field, and a nil field leaves the model's prompt unchanged. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list. An empty toolDefsKey does not select a resource. A non-empty toolDefsKey selects a resource whose value is spec.ToolDefsGetter. Each call runs that function. A nil function is a node error. An empty list adds nothing. A non-empty toolDefsKey whose resource cannot be fetched, or whose value is not spec.ToolDefsGetter, is a node error.\n\nllmKey must resolve to a spec.LLMGetter resource. Each call runs that function. A nil function or a nil model is a node error. messages cannot be empty. A model error becomes a node failure.",
     "configSchema": {
       "description": "values used when the same input is not connected",
       "type": "object",
@@ -9803,6 +9803,10 @@
           "type": "string"
         },
         "toolDefsKey": {
+          "description": "used when this input is not connected",
+          "type": "string"
+        },
+        "eventName": {
           "description": "used when this input is not connected",
           "type": "string"
         },
@@ -9852,10 +9856,11 @@
     "i18n": {
       "zh-CN": {
         "/title": "LLM 调用器",
-        "/description": "LLMCaller 用 llmKey 取回当前 frame 的模型，把 messages 发给它，并返回生成的那一条消息。\n\nllmKey、toolDefsKey 和 messages 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\nmodel、stream、prompt、format、maxTokens、topP、temperature、tools、allowedTools 可以写在节点上。字段没写就沿用资源上的值；写上空字符串、false、0 或空列表才是这次的值。键不存在或显式 nil 都是没传，用字段。字段也是 nil 时不覆盖资源上的值。非 nil 的连线只替换这一次，包括空字符串、false、0 和空列表，并且不写回资源。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。没传的 prompt 用字段，字段也是 nil 时不改变原来的 prompt。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。toolDefsKey 为空时不取资源。toolDefsKey 非空时取资源，资源值是 spec.ToolDefsGetter，每次调用都执行它。函数是 nil 是节点错误。返回空列表时不附加。toolDefsKey 非空但资源取不到，或资源值不是 spec.ToolDefsGetter 时，是节点错误。\n\nllmKey 必须能找到 spec.LLMGetter 资源，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。messages 不能为空。模型错误会变成节点失败。",
+        "/description": "LLMCaller 用 llmKey 取回当前 frame 的模型，把 messages 发给它，并返回生成的那一条消息。\n\nllmKey、toolDefsKey、eventName 和 messages 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。eventName 是模型增量事件的业务名。空字符串使用 message。\n\nmodel、stream、prompt、format、maxTokens、topP、temperature、tools、allowedTools 可以写在节点上。字段没写就沿用资源上的值；写上空字符串、false、0 或空列表才是这次的值。键不存在或显式 nil 都是没传，用字段。字段也是 nil 时不覆盖资源上的值。非 nil 的连线只替换这一次，包括空字符串、false、0 和空列表，并且不写回资源。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。没传的 prompt 用字段，字段也是 nil 时不改变原来的 prompt。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。toolDefsKey 为空时不取资源。toolDefsKey 非空时取资源，资源值是 spec.ToolDefsGetter，每次调用都执行它。函数是 nil 是节点错误。返回空列表时不附加。toolDefsKey 非空但资源取不到，或资源值不是 spec.ToolDefsGetter 时，是节点错误。\n\nllmKey 必须能找到 spec.LLMGetter 资源，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。messages 不能为空。模型错误会变成节点失败。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/llmKey/description": "Config.Slot 中 spec.LLMGetter 资源的 key",
         "/contract/inputs/toolDefsKey/description": "spec.ToolDefsGetter 资源的 key",
+        "/contract/inputs/eventName/description": "模型增量事件的业务名，空字符串使用 message",
         "/contract/inputs/messages/description": "消息列表",
         "/contract/inputs/model/description": "这一次调用使用的模型名",
         "/contract/inputs/stream/description": "这一次调用是否流式输出",
@@ -9869,6 +9874,7 @@
         "/contract/outputs/message/description": "生成的消息",
         "/configSchema/properties/llmKey/description": "没连上该输入时使用的值",
         "/configSchema/properties/toolDefsKey/description": "没连上该输入时使用的值",
+        "/configSchema/properties/eventName/description": "没连上该输入时使用的值",
         "/configSchema/properties/messages/description": "没连上该输入时使用的值",
         "/configSchema/properties/model/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
         "/configSchema/properties/stream/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
@@ -9891,6 +9897,10 @@
         "toolDefsKey": {
           "type": "string",
           "description": "key of the spec.ToolDefsGetter resource"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "business name of model part increments; an empty string uses message"
         },
         "messages": {
           "type": "array",

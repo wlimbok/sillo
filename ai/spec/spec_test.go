@@ -21,12 +21,13 @@ func (e *recordingEventEmitter) EmitEvent(name string, data map[string]*objects.
 
 func TestNewStreamEmitterAdaptsPartsAndEvents(t *testing.T) {
 	sink := &recordingEventEmitter{}
-	emitter := NewStreamEmitter(sink)
+	emitter := NewStreamEmitter(sink, "")
 	part := Part{Type: TextMessage, Content: "hello", Class: ClassReasoning, Signature: "sig-1"}
 	emitter.EmitMessagePart("message", RoleAssistant, 0, part)
 	emitter.EmitEvent("progress", map[string]*objects.Value{"step": objects.NewValue(1)})
+	NewStreamEmitter(sink, "reply").EmitMessagePart("message", RoleAssistant, 1, part)
 
-	if len(sink.events) != 2 {
+	if len(sink.events) != 3 {
 		t.Fatalf("unexpected event count: %d", len(sink.events))
 	}
 	event := sink.events[0]
@@ -37,7 +38,10 @@ func TestNewStreamEmitterAdaptsPartsAndEvents(t *testing.T) {
 	if event := sink.events[1]; event.name != "progress" || objects.ValueTo[int](event.data["step"]) != 1 {
 		t.Fatalf("unexpected forwarded event: %#v", event)
 	}
-	if NewStreamEmitter(nil) != nil {
+	if event := sink.events[2]; event.name != "reply" || objects.ValueTo[int](event.data["index"]) != 1 {
+		t.Fatalf("unexpected named part event: %#v", event)
+	}
+	if NewStreamEmitter(nil, "reply") != nil {
 		t.Fatal("nil event emitter should produce nil stream emitter")
 	}
 }

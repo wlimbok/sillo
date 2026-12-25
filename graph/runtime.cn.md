@@ -108,7 +108,7 @@ idle：
 
 - 等待且没有信时，`Response.Code` 是 idle，task 的 `MailNeeds` 记下这次要等的 type。结算不把这个 task 放进完成列表，也不 suspend frame。`Tasks` 清空后，task 放在 frame 的 `Lobby`。frame 保持 running，批次 `taskState` 回到 Empty。
 - 只有邮箱里已经有 `MailNeeds` 中的 type，`recallLobby` 才把 task 放回 `Tasks`。这一轮还有别的 task，本身不会把它拉回来。
-- 只剩 `Lobby` 里的 task，而且它们的 `MailNeeds` 都没有信时，Run 进入 idle，发送 `IdleEvent`，再发送 `EofEvent`，`status` 是 `idle`，这次 `drive` 结束。恢复后如果仍然没有 task 被放回 `Tasks`，再次 idle 并结束。
+- 只剩 `Lobby` 里的 task，而且它们的 `MailNeeds` 都没有信时，Run 进入 idle，发送 `IdleEvent`，再发送 `EofEvent`，`status` 是 `idle`，这次 `drive` 结束。`IdleEvent` 的 `Data` 按 frame id 索引，值是这个 frame 正在等的 mail type。同 frame 多个 task 的 type 合并，重复的只留一次。恢复后如果仍然没有 task 被放回 `Tasks`，再次 idle 并结束。
 - idle task 仍算未完成，Run 不会在这时走到 `__END__`。live async frame 同样挡住 `__END__`。
 - 子图 idle 结束这次子图 drive。父 task 按 suspend 处理。
 - 每次 Launch 的 `Config.Mails` 都在 `prepare` 时追加到这个 runtime 的 main mailbox，任何状态都如此。checkpoint 里已有的信保留。`prepare` 不移动 `Lobby`。随后 `fillTasks` 调用 `recallLobby`，对得上的 task 才回到 `Tasks`。
@@ -710,7 +710,7 @@ task调度层只负责buildInput和executor最终report归位；executor负责ac
 - runtime没有runnable/active工作且仍存在suspended frame时，graph status才汇总为suspended并生成checkpoint。
 - 不发EndEvent和final NodeErrEvent/ErrEvent。
 
-SuspendEvent Data与NodeErrEvent使用相同源头结构：顶层按task ID索引，每个value包含`opId`、`executor`、`message`和`stage`；`stage`直接取task Progress，空值表示actor/SubRt阶段，`router`表示Router恢复入口。其中Suspend的message是节点传给`Spirit.Suspend`的payload，子图idle时为对应Graph task的idle payload。Router主动suspend时保留Router阶段、actor output以及suspend时的task buffer，resume后不重跑actor。code 22直接透传子图SuspendEvent Data，不增加父Graph task ID，因此调用方始终按叶子executor和task ID提供ResumeInput。
+SuspendEvent Data与NodeErrEvent使用相同源头结构：顶层按task ID索引，每个value包含`opId`、`executor`、`message`、`stage`和`resume`；`stage`直接取task Progress，空值表示actor/SubRt阶段，`router`表示Router恢复入口。`resume`为`input`时调用方按该task ID提供`ResumeInput`，为`mails`时提供`ResumeMails`。其中Suspend的message是节点传给`Spirit.Suspend`的payload，子图idle时为对应Graph task的idle payload。Router主动suspend时保留Router阶段、actor output以及suspend时的task buffer，resume后不重跑actor。code 22直接透传子图SuspendEvent Data，不增加父Graph task ID，因此调用方按透传出来的叶子task上的`resume`决定提供`ResumeInput`还是`ResumeMails`。
 
 resume 后恢复完整 runtime snapshot。`ResumeInput`仍通过全局唯一taskId找到所属frame；同一frame的suspended task属于同一并发批次，整批task均具备恢复条件后该frame才回到 `StatusRunning`。未收到恢复输入的frame继续保持suspended，其他可恢复或可运行frame照常推进。code 2和code 23需要当前Graph task收到新的ResumeInput；code 22还可在递归恢复后SubRt已经具备runnable frame时重入，从而兼容run-level pause和内部taskId恢复。ResumeInput只对一次实际task执行有效；task再次suspend时必须等待新的恢复输入，再次失败时则可由下一次failed checkpoint恢复自动重试。
 
