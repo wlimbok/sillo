@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-Sillo is an embeddable, stateful graph runtime for Go AI agents and workflows. It runs in your process and brings concurrency, retries, suspension, checkpoints, and recovery into one execution model. Ordinary Go functions, tools, and caller-supplied model calls can all be graph nodes.
+Sillo is an embeddable, durable concurrent graph runtime for Go. It runs in your process and gives long-running executions explicit scheduling, concurrency, retries, suspension, checkpoints, and recovery semantics. Ordinary Go functions, tools, and caller-supplied model calls can all be graph nodes. Use it to build workflows and AI agents that need these runtime capabilities.
 
 ## Core capabilities
 
@@ -139,9 +139,9 @@ func main() {
 
 The `prompt` node turns the input text into a user message, then `ask` calls the model. The model is supplied by the caller; the same graph can use another implementation of `ai/spec`.
 
-## Built-in agent
+## Agent example
 
-`sillo.NewAgent` is one ready-made agent graph, and a sample of how Sillo's nodes use the runtime. Use it directly, or take it as a starting point. The model is supplied through `AgentConfig.LLM`. Sillo includes OpenAI and Anthropic adapters. Another model implements `ai/spec`.
+`sillo.NewAgent` is a ready-made agent graph and a reference for using Sillo's runtime primitives. It is an example integration, while the graph runtime is the core library. Use the graph APIs directly when you need a different agent loop or execution model. The model is supplied through `AgentConfig.LLM`. Sillo includes OpenAI and Anthropic adapters. Another model implements `ai/spec`.
 
 ```go
 agent, err := sillo.NewAgent(sillo.AgentConfig{

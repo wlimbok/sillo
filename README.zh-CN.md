@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Sillo 是面向 Go AI Agent 和工作流的有状态图运行时，可嵌入应用进程。它用同一套执行模型管理并发、重试、挂起、检查点与恢复。普通 Go 函数、工具和调用方提供的模型调用都可以作为图节点。
+Sillo 是可嵌入 Go 应用进程的持久化并发图运行时。它为长时间运行的执行提供明确的调度、并发、重试、挂起、检查点与恢复语义。普通 Go 函数、工具和调用方提供的模型调用都可以作为图节点。可用它构建需要这些运行时能力的工作流和 AI Agent。
 
 ## 核心能力
 
@@ -140,9 +140,9 @@ func main() {
 
 `prompt` 节点把输入文本组成用户消息，`ask` 再调用模型。模型由调用方提供；同一张图也可以接入其他 `ai/spec` 实现。
 
-## 内置 Agent
+## Agent 示例
 
-`sillo.NewAgent` 是一张可以直接用的 Agent 图，也是一份用 Sillo 的节点和运行时机制搭出来的示例。可以直接用，也可以拿它当起点。模型通过 `AgentConfig.LLM` 提供。Sillo 带 OpenAI 和 Anthropic 适配器。其他模型实现 `ai/spec`。
+`sillo.NewAgent` 是一张可直接使用的 Agent 图，也是一份展示如何组合 Sillo 运行时能力的参考实现。它是示例集成；图运行时才是核心库。需要不同 Agent loop 或执行模型时，可以直接使用图 API 自行搭建。模型通过 `AgentConfig.LLM` 提供。Sillo 带 OpenAI 和 Anthropic 适配器。其他模型实现 `ai/spec`。
 
 ```go
 agent, err := sillo.NewAgent(sillo.AgentConfig{
