@@ -238,6 +238,28 @@ A Resource is an Actor form that can receive ordinary input. An LLM Resource can
 }
 ```
 
+Inline Component:
+
+```json
+{
+  "name": "compact",
+  "component": {
+    "inline": {
+      "root": "gate",
+      "nodes": [
+        {
+          "name": "gate",
+          "actor": {"id": "Pass"},
+          "options": {"dock": true}
+        }
+      ]
+    }
+  }
+}
+```
+
+Exactly one of `id` and `inline` must be set. `inline` does not accept `config`. `root` must name a dock node in this body. `nodes` are the same kind of nodes a graph uses, and may contain components. `asyncBook` may be omitted and follows the graph rules.
+
 A Component is expanded in the current Builder. It does not create a nested runtime. The Component root is a public dock, and its inner nodes stay hidden. A Component node cannot configure `options`, and it cannot be the Graph exit.
 
 A Component has no ordinary direct output. When a result is needed, a Router starts it with `Route.as` and names the Promise, then another Route waits for the result with `await`.

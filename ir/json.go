@@ -71,18 +71,9 @@ func Validate(spec Spec) error {
 		return fmt.Errorf("invalid graph contract: %w", err)
 	}
 
-	nodes := make(map[string]NodeSpec, len(spec.Nodes))
-	for index, node := range spec.Nodes {
-		if err := validateNodeName(node.Name); err != nil {
-			return fmt.Errorf("node %d: %w", index, err)
-		}
-		if _, exists := nodes[node.Name]; exists {
-			return fmt.Errorf("duplicated node name: %s", node.Name)
-		}
-		if err := validateNode(node, spec.Policy != nil && spec.Policy.Retry != nil); err != nil {
-			return fmt.Errorf("invalid node %s: %w", node.Name, err)
-		}
-		nodes[node.Name] = node
+	nodes, err := validateNodeSet(spec.Nodes, spec.AsyncBook, spec.Policy != nil && spec.Policy.Retry != nil)
+	if err != nil {
+		return err
 	}
 	if strings.TrimSpace(spec.Entry) == "" {
 		return fmt.Errorf("entry is required")
@@ -107,6 +98,27 @@ func Validate(spec Spec) error {
 		return err
 	}
 
+	if !exitReachable(spec, nodes) {
+		return fmt.Errorf("exit is unreachable from entry: %s", spec.Exit)
+	}
+	return nil
+}
+
+func validateNodeSet(list []NodeSpec, asyncBook map[string][]string, hasGraphRetry bool) (map[string]NodeSpec, error) {
+	nodes := make(map[string]NodeSpec, len(list))
+	for index, node := range list {
+		if err := validateNodeName(node.Name); err != nil {
+			return nil, fmt.Errorf("node %d: %w", index, err)
+		}
+		if _, exists := nodes[node.Name]; exists {
+			return nil, fmt.Errorf("duplicated node name: %s", node.Name)
+		}
+		if err := validateNode(node, hasGraphRetry); err != nil {
+			return nil, fmt.Errorf("invalid node %s: %w", node.Name, err)
+		}
+		nodes[node.Name] = node
+	}
+
 	directTargets := make(map[string]map[string]struct{}, len(nodes))
 	addDirectTarget := func(from, target string) {
 		if directTargets[from] == nil {
@@ -114,39 +126,39 @@ func Validate(spec Spec) error {
 		}
 		directTargets[from][target] = struct{}{}
 	}
-	for _, node := range spec.Nodes {
+	for _, node := range list {
 		if node.Options == nil {
 			continue
 		}
 		seenNext := make(map[string]struct{}, len(node.Options.Next))
 		for index, target := range node.Options.Next {
 			if strings.TrimSpace(target) == "" {
-				return fmt.Errorf("node %s next %d is empty", node.Name, index)
+				return nil, fmt.Errorf("node %s next %d is empty", node.Name, index)
 			}
 			if _, exists := nodes[target]; !exists {
-				return fmt.Errorf("node %s next target not found: %s", node.Name, target)
+				return nil, fmt.Errorf("node %s next target not found: %s", node.Name, target)
 			}
 			if _, exists := seenNext[target]; exists {
-				return fmt.Errorf("node %s contains duplicated next target: %s", node.Name, target)
+				return nil, fmt.Errorf("node %s contains duplicated next target: %s", node.Name, target)
 			}
 			seenNext[target] = struct{}{}
 			addDirectTarget(node.Name, target)
 		}
 		for target, mapping := range node.Options.Keymaps {
 			if _, exists := nodes[target]; !exists {
-				return fmt.Errorf("node %s keymap target not found: %s", node.Name, target)
+				return nil, fmt.Errorf("node %s keymap target not found: %s", node.Name, target)
 			}
 			for sourceKey, targetKey := range mapping {
 				// 空目标表示丢掉该字段，不写入下游。空白目标仍然非法。
 				// An empty target drops the field instead of writing it downstream. A blank target is still invalid.
 				if strings.TrimSpace(sourceKey) == "" || targetKey != "" && strings.TrimSpace(targetKey) == "" {
-					return fmt.Errorf("node %s keymap to %s contains empty field", node.Name, target)
+					return nil, fmt.Errorf("node %s keymap to %s contains empty field", node.Name, target)
 				}
 			}
 		}
 	}
 
-	for _, node := range spec.Nodes {
+	for _, node := range list {
 		if node.Router == nil {
 			continue
 		}
@@ -158,62 +170,59 @@ func Validate(spec Spec) error {
 		}
 		for branch, routes := range node.Router.Branches {
 			if strings.TrimSpace(branch) == "" {
-				return fmt.Errorf("router %s has empty branch name", node.Name)
+				return nil, fmt.Errorf("router %s has empty branch name", node.Name)
 			}
 			seenTarget := map[string]struct{}{}
 			for index, route := range routes {
 				if err := validateRoute(route); err != nil {
-					return fmt.Errorf("router %s branch %s route %d: %w", node.Name, branch, index, err)
+					return nil, fmt.Errorf("router %s branch %s route %d: %w", node.Name, branch, index, err)
 				}
 				if _, exists := nodes[route.Target]; !exists {
-					return fmt.Errorf("router %s branch %s route %d target not found: %s", node.Name, branch, index, route.Target)
+					return nil, fmt.Errorf("router %s branch %s route %d target not found: %s", node.Name, branch, index, route.Target)
 				}
 				if _, exists := allowedTargets[route.Target]; !exists {
-					return fmt.Errorf("router %s branch %s route %d target not in next: %s", node.Name, branch, index, route.Target)
+					return nil, fmt.Errorf("router %s branch %s route %d target not in next: %s", node.Name, branch, index, route.Target)
 				}
 				if nodeIsDock(nodes[route.Target]) {
 					continue
 				}
 				if _, exists := seenTarget[route.Target]; exists {
-					return fmt.Errorf("router %s branch %s lists ordinary target %s more than once", node.Name, branch, route.Target)
+					return nil, fmt.Errorf("router %s branch %s lists ordinary target %s more than once", node.Name, branch, route.Target)
 				}
 				seenTarget[route.Target] = struct{}{}
 			}
 		}
 	}
 
-	for source, targets := range spec.AsyncBook {
+	for source, targets := range asyncBook {
 		if strings.TrimSpace(source) == "" {
-			return fmt.Errorf("asyncBook has empty source")
+			return nil, fmt.Errorf("asyncBook has empty source")
 		}
 		if _, exists := nodes[source]; !exists {
-			return fmt.Errorf("asyncBook source not found: %s", source)
+			return nil, fmt.Errorf("asyncBook source not found: %s", source)
 		}
 		if len(targets) == 0 {
-			return fmt.Errorf("asyncBook %s has no targets", source)
+			return nil, fmt.Errorf("asyncBook %s has no targets", source)
 		}
 		seen := map[string]struct{}{}
 		for index, target := range targets {
 			node, exists := nodes[target]
 			if !exists {
-				return fmt.Errorf("asyncBook %s target %d not found: %s", source, index, target)
+				return nil, fmt.Errorf("asyncBook %s target %d not found: %s", source, index, target)
 			}
 			if !nodeIsDock(node) {
-				return fmt.Errorf("asyncBook target must be dock: %s -> %s", source, target)
+				return nil, fmt.Errorf("asyncBook target must be dock: %s -> %s", source, target)
 			}
 			if _, exists := directTargets[source][target]; !exists {
-				return fmt.Errorf("asyncBook missing route: %s -> %s", source, target)
+				return nil, fmt.Errorf("asyncBook missing route: %s -> %s", source, target)
 			}
 			if _, exists := seen[target]; exists {
-				return fmt.Errorf("asyncBook %s contains duplicated target: %s", source, target)
+				return nil, fmt.Errorf("asyncBook %s contains duplicated target: %s", source, target)
 			}
 			seen[target] = struct{}{}
 		}
 	}
-	if !exitReachable(spec, nodes) {
-		return fmt.Errorf("exit is unreachable from entry: %s", spec.Exit)
-	}
-	return nil
+	return nodes, nil
 }
 
 func validateTerminalKeymap(name string, mapping map[string]string) error {
@@ -268,6 +277,11 @@ func ValidateWithCatalog(spec Spec, catalog Catalog) error {
 			inline.Contract = contract
 			if err := ValidateWithCatalog(inline, catalog); err != nil {
 				return fmt.Errorf("invalid inline graph %s: %w", node.Name, err)
+			}
+		}
+		if node.Component != nil && node.Component.Inline != nil {
+			if err := validateInlineComponentCatalog(*node.Component.Inline, catalog); err != nil {
+				return fmt.Errorf("invalid inline component %s: %w", node.Name, err)
 			}
 		}
 	}
@@ -471,10 +485,71 @@ func validateNode(node NodeSpec, hasGraphRetry bool) error {
 	if node.Options != nil {
 		return fmt.Errorf("component does not accept node options")
 	}
-	if strings.TrimSpace(node.Component.Id) == "" {
-		return fmt.Errorf("component id is required")
+	hasID := strings.TrimSpace(node.Component.Id) != ""
+	hasInline := node.Component.Inline != nil
+	if hasID == hasInline {
+		return fmt.Errorf("component requires exactly one of id or inline")
+	}
+	if hasInline {
+		if len(node.Component.Config) != 0 {
+			return fmt.Errorf("inline component does not accept config")
+		}
+		if err := validateInlineComponent(*node.Component.Inline, hasGraphRetry); err != nil {
+			return fmt.Errorf("invalid inline component: %w", err)
+		}
+		return nil
 	}
 	return validateJSONValue("component config", node.Component.Config)
+}
+
+func validateInlineComponent(inline IslandSpec, hasGraphRetry bool) error {
+	if strings.TrimSpace(inline.Root) == "" {
+		return fmt.Errorf("component root is required")
+	}
+	nodes, err := validateNodeSet(inline.Nodes, inline.AsyncBook, hasGraphRetry)
+	if err != nil {
+		return err
+	}
+	root, exists := nodes[inline.Root]
+	if !exists {
+		return fmt.Errorf("component root not found: %s", inline.Root)
+	}
+	if !nodeIsDock(root) {
+		return fmt.Errorf("component root must be dock: %s", inline.Root)
+	}
+	return nil
+}
+
+func validateInlineComponentCatalog(inline IslandSpec, catalog Catalog) error {
+	contracts := make(map[string]ContractDefinition, len(inline.Nodes))
+	for _, node := range inline.Nodes {
+		contract, err := resolveNodeContract(node, catalog)
+		if err != nil {
+			return err
+		}
+		contracts[node.Name] = contract
+		if node.Graph != nil && node.Graph.Inline != nil {
+			nested := *node.Graph.Inline
+			nested.Contract = contract
+			if err := ValidateWithCatalog(nested, catalog); err != nil {
+				return fmt.Errorf("invalid inline graph %s: %w", node.Name, err)
+			}
+		}
+		if node.Component != nil && node.Component.Inline != nil {
+			if err := validateInlineComponentCatalog(*node.Component.Inline, catalog); err != nil {
+				return fmt.Errorf("invalid inline component %s: %w", node.Name, err)
+			}
+		}
+	}
+	for _, node := range inline.Nodes {
+		if node.Options == nil {
+			continue
+		}
+		if err := checkNodeConnections(node, contracts); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func validateContract(contract ContractDefinition) error {
@@ -640,11 +715,33 @@ func resolveNodeContract(node NodeSpec, catalog Catalog) (ContractDefinition, er
 		}
 		contract = definition.Contract
 	case node.Component != nil:
-		definition, exists := catalog.Components[node.Component.Id]
-		if !exists {
-			return ContractDefinition{}, fmt.Errorf("node %s uses unknown component: %s", node.Name, node.Component.Id)
+		if node.Component.Inline != nil {
+			// 组件对外就是 root。内联组件没有注册契约，外面连到它时按 root 的契约检查。
+			// The component's public face is its root. An inline component has no registered contract, so outside connections use the root contract.
+			var root NodeSpec
+			found := false
+			for _, inner := range node.Component.Inline.Nodes {
+				if inner.Name == node.Component.Inline.Root {
+					root = inner
+					found = true
+					break
+				}
+			}
+			if !found {
+				return ContractDefinition{}, fmt.Errorf("node %s component root not found: %s", node.Name, node.Component.Inline.Root)
+			}
+			resolved, err := resolveNodeContract(root, catalog)
+			if err != nil {
+				return ContractDefinition{}, err
+			}
+			contract = resolved
+		} else {
+			definition, exists := catalog.Components[node.Component.Id]
+			if !exists {
+				return ContractDefinition{}, fmt.Errorf("node %s uses unknown component: %s", node.Name, node.Component.Id)
+			}
+			contract = definition.Contract
 		}
-		contract = definition.Contract
 	}
 	return mergeNodeContract(node.Name, contract, node.Contract)
 }

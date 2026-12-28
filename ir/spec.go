@@ -59,8 +59,17 @@ type GraphSpec struct {
 }
 
 type ComponentSpec struct {
-	Id     string         `json:"id"`
+	Id     string         `json:"id,omitempty"`
+	Inline *IslandSpec    `json:"inline,omitempty"`
 	Config map[string]any `json:"config,omitempty"`
+}
+
+// IslandSpec 是一份组件。它不是一张图：没有 entry、exit 和 contract。
+// IslandSpec is one component. It is not a graph: there is no entry, exit, or contract.
+type IslandSpec struct {
+	Root      string              `json:"root"`
+	Nodes     []NodeSpec          `json:"nodes"`
+	AsyncBook map[string][]string `json:"asyncBook,omitempty"`
 }
 
 type ResourceSpec struct {

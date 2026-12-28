@@ -379,6 +379,154 @@ func TestSpiritInvokeResolvesComponentLocalGraphFirst(t *testing.T) {
 	}
 }
 
+func TestSpiritInvokeResolvesNestedComponent(t *testing.T) {
+	inner := (&Component{}).
+		AddFuncActor("gate", func(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			output, err := GetSpirit(ctx).Invoke(ctx, "leaf", nil)
+			if err != nil {
+				return nil, err
+			}
+			return nil, GetSpirit(ctx).SetShared("result", output["result"])
+		}, &NodeOptions{Dock: true, Next: []string{"leaf"}}).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("nested")}, nil
+		}, nil).
+		SetRoot("gate")
+	outer := (&Component{}).
+		AddFuncActor("gate", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &NodeOptions{Dock: true, Next: []string{"inner", "leaf"}}).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("outer")}, nil
+		}, nil).
+		AddComponent("inner", func() (*Component, error) { return inner, nil }).
+		SetRoot("gate")
+
+	g, err := (&Builder{}).
+		AddComponent("box", func() (*Component, error) { return outer, nil }).
+		AddActor("_entry", nil, &NodeOptions{Next: []string{"box"}}).
+		SetEntry("_entry", nil).
+		SetExit("_entry", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	if g.nodes["box"].local != "box@gate" || g.nodes["box@leaf"].local != "box@gate" || g.nodes["box@inner"].local != "box@inner@gate" || g.nodes["box@inner@leaf"].local != "box@inner@gate" {
+		t.Fatalf("nested local scope: box=%q leaf=%q inner=%q innerLeaf=%q", g.nodes["box"].local, g.nodes["box@leaf"].local, g.nodes["box@inner"].local, g.nodes["box@inner@leaf"].local)
+	}
+	status := ""
+	run := g.Launch(Config{})
+	_ = run.Range(func(event Event) {
+		if event.Name == EofEvent {
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	})
+	got := objects.ValueTo[string](run.rt.Shared["result"])
+	if status != RuntimeStatusCompleted || got != "nested" {
+		t.Fatalf("unexpected nested invoke result: status=%q result=%q shared=%#v", status, got, run.rt.Shared)
+	}
+}
+
+func TestSpiritInvokeResolvesComponentRoot(t *testing.T) {
+	inner := (&Component{}).
+		AddFuncActor("gate", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &NodeOptions{Dock: true, Next: []string{"side"}}).
+		AddFuncActor("side", func(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			leaf, err := GetSpirit(ctx).Invoke(ctx, "leaf", nil)
+			if err != nil {
+				return nil, err
+			}
+			return nil, GetSpirit(ctx).SetShared("result", leaf["result"])
+		}, nil).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("nested")}, nil
+		}, nil).
+		SetRoot("gate")
+	outer := (&Component{}).
+		AddComponent("inner", func() (*Component, error) { return inner, nil }).
+		SetRoot("inner")
+	g, err := (&Builder{}).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("wrong")}, nil
+		}, nil).
+		AddComponent("box", func() (*Component, error) { return outer, nil }).
+		AddActor("_entry", nil, &NodeOptions{Next: []string{"box", "leaf"}}).
+		SetEntry("_entry", nil).
+		SetExit("_entry", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	if g.nodes["box"].local != "box@inner@gate" || g.nodes["box@inner@leaf"].local != "box@inner@gate" || g.nodes["box@inner@side"].local != "box@inner@gate" {
+		t.Fatalf("component root local scope: box=%q leaf=%q side=%q", g.nodes["box"].local, g.nodes["box@inner@leaf"].local, g.nodes["box@inner@side"].local)
+	}
+	status := ""
+	run := g.Launch(Config{})
+	_ = run.Range(func(event Event) {
+		if event.Name == EofEvent {
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	})
+	got := objects.ValueTo[string](run.rt.Shared["result"])
+	if status != RuntimeStatusCompleted || got != "nested" {
+		t.Fatalf("unexpected component root invoke result: status=%q result=%q shared=%#v", status, got, run.rt.Shared)
+	}
+}
+
+func TestSpiritInvokeResolvesCollapsedComponentInsideAnother(t *testing.T) {
+	inner := (&Component{}).
+		AddFuncActor("gate", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &NodeOptions{Dock: true, Next: []string{"side"}}).
+		AddFuncActor("side", func(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+			leaf, err := GetSpirit(ctx).Invoke(ctx, "leaf", nil)
+			if err != nil {
+				return nil, err
+			}
+			return nil, GetSpirit(ctx).SetShared("result", leaf["result"])
+		}, nil).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("nested")}, nil
+		}, nil).
+		SetRoot("gate")
+	mid := (&Component{}).
+		AddComponent("inner", func() (*Component, error) { return inner, nil }).
+		SetRoot("inner")
+	outer := (&Component{}).
+		AddFuncActor("gate", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return nil, nil
+		}, &NodeOptions{Dock: true, Next: []string{"mid"}}).
+		AddComponent("mid", func() (*Component, error) { return mid, nil }).
+		SetRoot("gate")
+	g, err := (&Builder{}).
+		AddFuncActor("leaf", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			return map[string]*objects.Value{"result": objects.NewValue("wrong")}, nil
+		}, nil).
+		AddComponent("box", func() (*Component, error) { return outer, nil }).
+		AddActor("_entry", nil, &NodeOptions{Next: []string{"box", "leaf"}}).
+		SetEntry("_entry", nil).
+		SetExit("_entry", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	if g.nodes["box"].local != "box@gate" || g.nodes["box@mid"].local != "box@mid@inner@gate" || g.nodes["box@mid@inner@leaf"].local != "box@mid@inner@gate" {
+		t.Fatalf("collapsed scope: box=%q mid=%q leaf=%q", g.nodes["box"].local, g.nodes["box@mid"].local, g.nodes["box@mid@inner@leaf"].local)
+	}
+	status := ""
+	run := g.Launch(Config{})
+	_ = run.Range(func(event Event) {
+		if event.Name == EofEvent {
+			status = objects.ValueTo[string](event.Data["status"])
+		}
+	})
+	got := objects.ValueTo[string](run.rt.Shared["result"])
+	if status != RuntimeStatusCompleted || got != "nested" {
+		t.Fatalf("unexpected collapsed invoke result: status=%q result=%q shared=%#v", status, got, run.rt.Shared)
+	}
+}
+
 func TestSpiritInvokeAllowsComponentExternalGraphName(t *testing.T) {
 	externalPredicate, err := (&Builder{}).
 		AddFuncActor("value", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {

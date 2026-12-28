@@ -164,8 +164,8 @@ func (r *Run) Suspend() {
 
 type node struct {
 	name string
-	// Component 内节点的本地作用域，格式为 component@rootLocalName。
-	// Local scope of nodes inside a Component, formatted as component@rootLocalName.
+	// Component 内节点的本地作用域，格式为 scope@root。root 是组件里的原名，不含 @。scope 可以含 @，从最后一个 @ 切开。
+	// Local scope of nodes inside a Component, formatted as scope@root. root is the original name inside the component and contains no @. scope may contain @, so split at the last @.
 	local  string
 	exec   func(context.Context, *spirit) report
 	actor  any

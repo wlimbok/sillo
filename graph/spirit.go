@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/wlimbok/sillo/objects"
@@ -207,11 +206,21 @@ func (sp spirit) Invoke(ctx context.Context, name string, input map[string]*obje
 	if sp.task != nil && sp.task.Request != nil {
 		current, exists := sp.rt.graph.nodes[sp.task.Request.Target]
 		if exists && current.local != "" {
-			scope, root, ok := strings.Cut(current.local, "@")
+			scope, root, ok := splitComponentLocal(current.local)
 			if ok {
 				candidate := scope + "@" + name
 				if name == root {
 					candidate = scope
+					for {
+						if _, found := sp.rt.graph.nodes[candidate]; found {
+							break
+						}
+						parent, _, found := splitComponentLocal(candidate)
+						if !found {
+							break
+						}
+						candidate = parent
+					}
 				}
 				if _, exists := sp.rt.graph.nodes[candidate]; exists {
 					resolved = candidate

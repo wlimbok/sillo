@@ -95,6 +95,55 @@ func TestValidateRejectsComponentOptions(t *testing.T) {
 	}
 }
 
+func TestValidateRejectsInlineComponentShape(t *testing.T) {
+	dock := ir.NodeSpec{Name: "gate", Actor: &ir.ActorSpec{Id: "Pass"}, Options: &ir.NodeOptionsSpec{Dock: true}}
+	cases := []struct {
+		name string
+		node ir.NodeSpec
+		want string
+	}{
+		{
+			name: "both",
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Id: "worker", Inline: &ir.IslandSpec{Root: "gate", Nodes: []ir.NodeSpec{dock}}}},
+			want: "exactly one of id or inline",
+		},
+		{
+			name: "config",
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{Root: "gate", Nodes: []ir.NodeSpec{dock}}, Config: map[string]any{"k": "v"}}},
+			want: "does not accept config",
+		},
+		{
+			name: "root",
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{Root: "missing", Nodes: []ir.NodeSpec{dock}}}},
+			want: "component root not found",
+		},
+		{
+			name: "dock",
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+				Root:  "gate",
+				Nodes: []ir.NodeSpec{{Name: "gate", Actor: &ir.ActorSpec{Id: "Pass"}}},
+			}}},
+			want: "component root must be dock",
+		},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			spec := ir.Spec{
+				Entry: "entry",
+				Exit:  "entry",
+				Nodes: []ir.NodeSpec{
+					{Name: "entry", Actor: &ir.ActorSpec{Id: "Pass"}},
+					tt.node,
+				},
+			}
+			err := ir.Validate(spec)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("inline component shape: %v", err)
+			}
+		})
+	}
+}
+
 func TestValidateRejectsUnreachableExit(t *testing.T) {
 	spec := ir.Spec{
 		Entry: "entry",

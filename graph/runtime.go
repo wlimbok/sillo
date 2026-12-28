@@ -541,6 +541,8 @@ func (rt *runtime) init(parent *runtime, graph *Graph, eventPipe *objects.Pipe[E
 			rt.ThreadId = threadId
 			return
 		}
+		// 调用方没写 threadId 时，沿用检查点里的。检查点也没有则新生成一个，不用图 id。
+		// When the caller omits threadId, keep the checkpoint's. If the checkpoint has none either, generate one. The graph id is not used.
 		if threadId == "" {
 			threadId = rt.ThreadId
 			if threadId == "" {

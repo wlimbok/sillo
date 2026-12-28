@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/objects"
 	"github.com/wlimbok/sillo/ir"
+	"github.com/wlimbok/sillo/objects"
 )
 
 type actorFunc func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error)
@@ -290,6 +290,86 @@ func TestCompilerRegistersComponent(t *testing.T) {
 		},
 	}); err != nil {
 		t.Fatalf("compile component: %v", err)
+	}
+}
+
+func TestCompilerInlineComponentRunsInnerNode(t *testing.T) {
+	compiler := ir.New()
+	ran := false
+	compiler.RegisterActor(ir.Definition{Id: "entry"}, func(ir.ActorSpec) (graph.Actor, error) {
+		return actorFunc(func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }), nil
+	})
+	compiler.RegisterActor(ir.Definition{Id: "leaf"}, func(ir.ActorSpec) (graph.Actor, error) {
+		return actorFunc(func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			ran = true
+			return nil, nil
+		}), nil
+	})
+	compiled, err := compiler.Compile(ir.Spec{
+		Entry: "entry",
+		Exit:  "entry",
+		Nodes: []ir.NodeSpec{
+			{Name: "entry", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Next: []string{"box"}}},
+			{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+				Root: "gate",
+				Nodes: []ir.NodeSpec{
+					{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"leaf"}}},
+					{Name: "leaf", Actor: &ir.ActorSpec{Id: "leaf"}},
+				},
+			}}},
+		},
+	})
+	if err != nil {
+		t.Fatalf("compile inline component: %v", err)
+	}
+	if err := compiled.Launch(graph.Config{}).Range(func(graph.Event) {}); err != nil {
+		t.Fatalf("run inline component: %v", err)
+	}
+	if !ran {
+		t.Fatal("inline component inner node did not run")
+	}
+}
+
+func TestCompilerNestedInlineComponentRunsInnerNode(t *testing.T) {
+	compiler := ir.New()
+	ran := false
+	compiler.RegisterActor(ir.Definition{Id: "entry"}, func(ir.ActorSpec) (graph.Actor, error) {
+		return actorFunc(func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }), nil
+	})
+	compiler.RegisterActor(ir.Definition{Id: "leaf"}, func(ir.ActorSpec) (graph.Actor, error) {
+		return actorFunc(func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) {
+			ran = true
+			return nil, nil
+		}), nil
+	})
+	compiled, err := compiler.Compile(ir.Spec{
+		Entry: "entry",
+		Exit:  "entry",
+		Nodes: []ir.NodeSpec{
+			{Name: "entry", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Next: []string{"box"}}},
+			{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+				Root: "gate",
+				Nodes: []ir.NodeSpec{
+					{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"inner"}}},
+					{Name: "inner", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+						Root: "gate",
+						Nodes: []ir.NodeSpec{
+							{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"leaf"}}},
+							{Name: "leaf", Actor: &ir.ActorSpec{Id: "leaf"}},
+						},
+					}}},
+				},
+			}}},
+		},
+	})
+	if err != nil {
+		t.Fatalf("compile nested inline component: %v", err)
+	}
+	if err := compiled.Launch(graph.Config{}).Range(func(graph.Event) {}); err != nil {
+		t.Fatalf("run nested inline component: %v", err)
+	}
+	if !ran {
+		t.Fatal("nested inline component inner node did not run")
 	}
 }
 

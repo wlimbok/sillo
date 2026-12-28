@@ -238,6 +238,28 @@ Resource 是可接收普通 input 的 Actor 形态。LLM Resource 的 `provider`
 }
 ```
 
+内联 Component：
+
+```json
+{
+  "name": "compact",
+  "component": {
+    "inline": {
+      "root": "gate",
+      "nodes": [
+        {
+          "name": "gate",
+          "actor": {"id": "Pass"},
+          "options": {"dock": true}
+        }
+      ]
+    }
+  }
+}
+```
+
+`id` 与 `inline` 必须且只能设置一个。`inline` 不接受 `config`。`root` 必须是这份正文里的 dock 节点。`nodes` 与图里的节点相同，可以再包含组件。`asyncBook` 可以不写，规则与图相同。
+
 Component 在当前 Builder 中展开，不创建子 runtime。Component root 是公开 dock，内部节点保持隐藏；Component 节点不能配置 `options`，也不能作为 Graph exit。
 
 Component 没有普通直接输出。需要结果时由 Router 使用 `Route.as` 启动并命名 Promise，再用另一条 Route 的 `await` 等待结果。

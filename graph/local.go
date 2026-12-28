@@ -3,6 +3,7 @@ package graph
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/wlimbok/sillo/objects"
 )
@@ -82,6 +83,13 @@ func (c *Component) SetAsyncBook(asyncBook map[string][]string) *Component {
 
 func (c *Component) AddAsync(from string, targets []string) *Component {
 	c.local.add(func(b *Builder) { b.AddAsync(from, targets) })
+	return c
+}
+
+// AddComponent 在当前组件里展开一个组件。root 保持这个名字，内部节点加上名字前缀。
+// AddComponent expands a component into this component. The root keeps this name, and inner nodes get a name prefix.
+func (c *Component) AddComponent(name string, factory ComponentFactory) *Component {
+	c.local.add(func(b *Builder) { b.AddComponent(name, factory) })
 	return c
 }
 
@@ -320,6 +328,16 @@ func validateLocalIslands(kind string, local localNodes, mappedNames map[string]
 	return validator.validateIslandLoops(islands)
 }
 
+// splitComponentLocal 从最后一个 @ 切开 scope@root。root 不含 @，scope 可以含 @。
+// splitComponentLocal splits scope@root at the last @. root contains no @, and scope may contain @.
+func splitComponentLocal(local string) (scope, root string, ok bool) {
+	index := strings.LastIndex(local, "@")
+	if index <= 0 || index == len(local)-1 {
+		return "", "", false
+	}
+	return local[:index], local[index+1:], true
+}
+
 func (b *Builder) appendLocalNodes(kind string, local localNodes, mappedNames map[string]string, localScope ...string) *Builder {
 	localNameScope := ""
 	if len(localScope) > 0 {
@@ -327,9 +345,34 @@ func (b *Builder) appendLocalNodes(kind string, local localNodes, mappedNames ma
 	}
 	for localName, current := range local.nodes() {
 		mapped := mappedNames[localName]
+		localScope := localNameScope
+		if current.local != "" {
+			scope, root, ok := splitComponentLocal(current.local)
+			if !ok {
+				b.err = fmt.Errorf("%s local scope is invalid: %s", kind, current.local)
+				return b
+			}
+			mappedScope, exists := mappedNames[scope]
+			if !exists {
+				public, _, publicOK := splitComponentLocal(localNameScope)
+				if !publicOK {
+					localScope = current.local
+				} else {
+					mappedScope = public + "@" + scope
+					localScope = mappedScope + "@" + root
+				}
+			} else {
+				if mappedScope != scope && !strings.HasSuffix(mappedScope, "@"+scope) {
+					// 这个组件自己就是外层 root，根节点占用了外层名字，隐藏节点仍带着组件名。
+					// This component is the outer root. The root node takes the outer name, and hidden nodes still carry the component name.
+					mappedScope = mappedScope + "@" + scope
+				}
+				localScope = mappedScope + "@" + root
+			}
+		}
 		copied := node{
 			name:   mapped,
-			local:  localNameScope,
+			local:  localScope,
 			actor:  current.actor,
 			dock:   current.dock,
 			router: mapLocalRouter(current.router, mappedNames),

@@ -739,6 +739,35 @@ func TestBuilderAddComponentExpandsInCurrentBuilder(t *testing.T) {
 	}
 }
 
+func TestComponentAddComponentExpandsIntoParent(t *testing.T) {
+	inner := (&Component{}).
+		AddFuncActor("dock", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }, &NodeOptions{Dock: true, Next: []string{"worker"}}).
+		AddFuncActor("worker", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }, nil).
+		SetRoot("dock")
+	outer := (&Component{}).
+		AddFuncActor("dock", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }, &NodeOptions{Dock: true, Next: []string{"inner"}}).
+		AddComponent("inner", func() (*Component, error) { return inner, nil }).
+		SetRoot("dock")
+
+	g, err := (&Builder{}).
+		AddComponent("box", func() (*Component, error) { return outer, nil }).
+		AddActor("_entry", nil, &NodeOptions{Next: []string{"box"}}).
+		SetEntry("_entry", nil).
+		SetExit("_entry", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("build graph: %v", err)
+	}
+	for _, name := range []string{"box", "box@inner", "box@inner@worker"} {
+		if _, exists := g.nodes[name]; !exists {
+			t.Fatalf("expanded node %s not found: %#v", name, g.nodes)
+		}
+	}
+	if _, exists := g.nodes["box"].edgeOut["box@inner"]; !exists {
+		t.Fatalf("nested component edge was not remapped: %#v", g.nodes["box"].edgeOut)
+	}
+}
+
 func TestBuilderAddComponentRouteRemapsTarget(t *testing.T) {
 	component := (&Component{}).
 		AddFuncActor("worker", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }, nil).

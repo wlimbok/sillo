@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.3 - 2026-12-28
+
+- `storer.File` 把整份 Checkpoint 写在本地目录。空的 `graphId` 或 `threadId` 这一层目录名是 `-`，记录里的字段仍是空字符串。同一 `graphId` 和 `threadId` 可以按写入顺序只留最近若干份。
+- IR 的 component 可以写 `inline`。正文是 `IslandSpec`，有 `root`、`nodes`，以及可选的 `asyncBook`。`id` 和 `inline` 必须且只能有一个，`inline` 不接受 `config`。
+- 组件可以再包含组件。展开后 root 占用组件名，其余节点加上前缀。组件里的 `Invoke` 仍使用原来的节点名。
+
+## 0.1.3 - 2026-12-28
+
+- `storer.File` stores a complete Checkpoint in a local directory. An empty `graphId` or `threadId` uses the directory name `-`, while the stored field stays empty. One `graphId` and `threadId` can keep only the newest checkpoints in write order.
+- A component in IR can use `inline`. The body is an `IslandSpec` with `root`, `nodes`, and optional `asyncBook`. Exactly one of `id` and `inline` is set, and `inline` does not accept `config`.
+- A component can contain another component. After expansion, the root takes the component name and the other nodes get a prefix. `Invoke` inside a component still uses the original node names.
+
 ## 0.1.2 - 2026-12-25
 
 - `IdleEvent` 的 `Data` 按 frame id 索引，值是这个 frame 正在等的 mail type。同一个 frame 里重复的 type 只留一次。
