@@ -946,7 +946,7 @@ func NewBrainfuckChallenge() (*graph.Graph, error) {
 }
 
 func DurableResumeChallengeIRJSON() ([]byte, error) {
-	return ChallengeIRJSON("durable_resume.ir.json")
+	return ChallengeIRJSON("durable-resume.ir.json")
 }
 
 func NewDurableResumeChallenge() (*graph.Graph, error) {
@@ -1235,7 +1235,7 @@ func NewFibonacciChallenge() (*graph.Graph, error) {
 }
 
 func FrameProtocolChallengeIRJSON() ([]byte, error) {
-	return ChallengeIRJSON("frame_protocol.ir.json")
+	return ChallengeIRJSON("frame-protocol.ir.json")
 }
 
 func NewFrameProtocolChallenge() (*graph.Graph, error) {

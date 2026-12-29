@@ -171,7 +171,7 @@ input := map[string]*objects.Value{
 
 图的实现在 [workflow.go](workflow.go)。
 
-![Sillo 内置 Agent 图](example/graphs/new_agent.svg)
+![Sillo 内置 Agent 图](example/graphs/new-agent.svg)
 
 这张示例图做这些事：
 

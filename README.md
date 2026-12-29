@@ -170,7 +170,7 @@ input := map[string]*objects.Value{
 
 The graph is in [workflow.go](workflow.go).
 
-![Sillo built-in agent graph](example/graphs/new_agent.svg)
+![Sillo built-in agent graph](example/graphs/new-agent.svg)
 
 This sample does the following:
 

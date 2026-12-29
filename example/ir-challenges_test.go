@@ -70,7 +70,7 @@ func TestChallengeIRFixturesRun(t *testing.T) {
 	})
 
 	t.Run("frameProtocol", func(t *testing.T) {
-		compiled := compileChallengeFixture(t, "frame_protocol.ir.json")
+		compiled := compileChallengeFixture(t, "frame-protocol.ir.json")
 		result := runIRChallengeGraph(t, compiled, graph.Config{})
 		requireIRChallengeCompleted(t, result)
 		payload := requireIRChallengeObject(t, result.output["result"], "frame protocol result")
@@ -92,7 +92,7 @@ func TestChallengeIRFixturesRun(t *testing.T) {
 	})
 
 	t.Run("durableResume", func(t *testing.T) {
-		compiled := compileChallengeFixture(t, "durable_resume.ir.json")
+		compiled := compileChallengeFixture(t, "durable-resume.ir.json")
 		store := storer.NewMemory()
 		first, taskId, checkpointId := runIRChallengeUntilSuspend(t, compiled, graph.Config{Storer: store, ThreadId: "ir-challenge-durable-resume-test"})
 		if first.status != graph.RuntimeStatusSuspended {
