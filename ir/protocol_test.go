@@ -39,16 +39,19 @@ func TestDecodeJSONUsesCurrentNodeShape(t *testing.T) {
 	}
 }
 
-func TestDecodeJSONRejectsLegacyFields(t *testing.T) {
-	_, err := ir.DecodeJSON([]byte(`{
+func TestDecodeJSONIgnoresUnknownFields(t *testing.T) {
+	spec, err := ir.DecodeJSON([]byte(`{
 		"entry":"work",
 		"exit":"work",
 		"contract":{},
-		"nodes":[{"name":"work","actor":{"id":"Pass"}}],
+		"nodes":[{"name":"work","actor":{"id":"Pass","note":"old"}}],
 		"edges":[]
 	}`))
-	if err == nil || !strings.Contains(err.Error(), "unknown field") {
-		t.Fatalf("legacy field accepted: %v", err)
+	if err != nil {
+		t.Fatalf("unknown field rejected: %v", err)
+	}
+	if spec.Entry != "work" || spec.Nodes[0].Actor.Id != "Pass" {
+		t.Fatalf("unexpected decoded spec: %#v", spec)
 	}
 }
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.4 - 2026-12-29
+
+- `storer.File` 的检查点正文是 `checkpoints/<checkpointId>`。每个线程还留着的检查点是一个文件 `threads/<graphId>/<threadId>`，每一行是 `<checkpointId> <RunId>`。空的 `graphId` 或 `threadId` 这一段是 `-`。不读取 0.1.3 的旧目录。
+- 同一 `graphId` 和 `threadId` 只留最近若干份时，先换上名单，再删超出的正文，并返回不再出现的 `RunId`。
+- 名单这一行没写完时，截回或换回写入前的内容，并删掉刚换上的正文。这一行写完后，关闭文件失败也算这次写入成功。
+- 文件存储接受空的 `threadId`。
+- IR JSON 忽略未列出的字段。
+
+## 0.1.4 - 2026-12-29
+
+- `storer.File` stores each checkpoint body at `checkpoints/<checkpointId>`. One thread keeps its remaining checkpoints in the file `threads/<graphId>/<threadId>`, one `<checkpointId> <RunId>` line each. An empty `graphId` or `threadId` segment is `-`. Trees written by 0.1.3 are not read.
+- Keeping the newest checkpoints of one `graphId` and `threadId` replaces the list first, then deletes the extra bodies, and returns `RunId`s that no longer appear.
+- A list line that was not fully written is truncated or replaced with the previous contents, and the new body is removed. After the line is fully written, a close failure still counts as success.
+- The file store accepts an empty `threadId`.
+- IR JSON ignores fields that are not listed.
+
 ## 0.1.3 - 2026-12-28
 
 - `storer.File` 把整份 Checkpoint 写在本地目录。空的 `graphId` 或 `threadId` 这一层目录名是 `-`，记录里的字段仍是空字符串。同一 `graphId` 和 `threadId` 可以按写入顺序只留最近若干份。

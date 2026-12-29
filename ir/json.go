@@ -12,7 +12,6 @@ import (
 func DecodeJSON(data []byte) (Spec, error) {
 	var spec Spec
 	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&spec); err != nil {
 		return Spec{}, err
 	}
@@ -33,7 +32,6 @@ func (policy *NodePolicySpec) UnmarshalJSON(data []byte) error {
 		Retry json.RawMessage `json:"retry,omitempty"`
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&raw); err != nil {
 		return err
 	}
@@ -52,7 +50,6 @@ func (policy *NodePolicySpec) UnmarshalJSON(data []byte) error {
 	}
 	var retry RetrySpec
 	decoder = json.NewDecoder(bytes.NewReader(retryData))
-	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&retry); err != nil {
 		return fmt.Errorf("retry must be boolean or policy: %w", err)
 	}
