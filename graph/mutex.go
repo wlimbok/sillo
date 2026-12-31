@@ -26,8 +26,8 @@ type mutexState struct {
 // 可配合 ReleaseMutex 使用。
 // Can be used with ReleaseMutex.
 type AcquireMutex struct {
-	Key        string
-	FrameLocal bool `json:"frameLocal"`
+	Key        string `json:"key"`
+	FrameLocal bool   `json:"frameLocal"`
 }
 
 func (AcquireMutex) Perform(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
@@ -42,8 +42,8 @@ func (AcquireMutex) Perform(_ context.Context, input map[string]*objects.Value) 
 // 可配合 AcquireMutex 使用。
 // Can be used with AcquireMutex.
 type ReleaseMutex struct {
-	Key        string
-	FrameLocal bool `json:"frameLocal"`
+	Key        string `json:"key"`
+	FrameLocal bool   `json:"frameLocal"`
 }
 
 func (ReleaseMutex) Perform(_ context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {

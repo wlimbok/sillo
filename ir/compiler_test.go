@@ -860,3 +860,20 @@ func TestCompilerJoinsNullArrayElementAsNullable(t *testing.T) {
 		t.Fatal("null and number array was accepted as array<array<string>?>")
 	}
 }
+
+func TestBuiltinMutexConfigKey(t *testing.T) {
+	_, err := ir.NewBuiltin().CompileJSON([]byte(`{
+	  "version": "v1",
+	  "id": "mutex-key",
+	  "entry": "lock",
+	  "exit": "unlock",
+	  "contract": {"inputs": {}, "outputs": {}},
+	  "nodes": [
+	    {"name": "lock", "actor": {"id": "AcquireMutex", "config": {"key": "k"}}, "options": {"next": ["unlock"]}},
+	    {"name": "unlock", "actor": {"id": "ReleaseMutex", "config": {"key": "k"}}}
+	  ]
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 - 2026-12-31
+
+- `AcquireMutex` 和 `ReleaseMutex` 的配置字段 `key` 使用 JSON 名 `key`。
+- 画图规范 `drawing.md` 不再放在这个仓库。
+
+## 0.1.5 - 2026-12-31
+
+- The `key` config field of `AcquireMutex` and `ReleaseMutex` uses the JSON name `key`.
+- The drawing spec `drawing.md` is no longer in this repository.
+
 ## 0.1.4 - 2026-12-29
 
 - `storer.File` 的检查点正文是 `checkpoints/<checkpointId>`。每个线程还留着的检查点是一个文件 `threads/<graphId>/<threadId>`，每一行是 `<checkpointId> <RunId>`。空的 `graphId` 或 `threadId` 这一段是 `-`。不读取 0.1.3 的旧目录。
