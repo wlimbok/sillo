@@ -4,8 +4,6 @@
 
 Sillo 是可嵌入 Go 应用进程的持久化并发图运行时。它为长时间运行的执行提供明确的调度、并发、重试、挂起、检查点与恢复语义。普通 Go 函数、工具和调用方提供的模型调用都可以作为图节点。可用它构建需要这些运行时能力的工作流和 AI Agent。
 
-[sillo-cli](https://github.com/wlimbok/sillo-cli) 是命令行工具。命令名是 `sillo`。它运行一份 Sillo IR JSON 图，不另加运行时行为。安装不需要 Go。
-
 ## 核心能力
 
 - **可组合执行图**：将 Go 代码、模型调用、工具和流程控制组合在同一张图中。
@@ -313,7 +311,16 @@ func printEvent(event graph.Event) {
 
 字段细节见 [graph/runtime.cn.md](graph/runtime.cn.md)。
 
+## IR JSON
+
+IR JSON 是一张 Sillo 图的可序列化形式。它只描述怎么把图搭出来，不包括启动时的 slot、存储、thread id、检查点，也不包括一次运行的输入。`ir.NewBuiltin().CompileJSON` 校验这份文件并编译成图。格式见 [IR 使用说明](ir/guide.cn.md)。
+
+## 命令行
+
+[sillo-cli](https://github.com/wlimbok/sillo-cli) 从命令行运行这份文件。命令名是 `sillo`。它不另加运行时行为。安装不需要 Go。
+
 ## 深入阅读
 
 - [Graph runtime 执行语义](graph/runtime.cn.md)
 - [更多图示和 SVG](example/graphs/)
+

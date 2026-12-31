@@ -4,8 +4,6 @@
 
 Sillo is an embeddable, durable concurrent graph runtime for Go. It runs in your process and gives long-running executions explicit scheduling, concurrency, retries, suspension, checkpoints, and recovery semantics. Ordinary Go functions, tools, and caller-supplied model calls can all be graph nodes. Use it to build workflows and AI agents that need these runtime capabilities.
 
-[sillo-cli](https://github.com/wlimbok/sillo-cli) is the command-line tool. The command is `sillo`. It runs a Sillo IR JSON graph and does not add runtime behavior. Installing it does not require Go.
-
 ## Core capabilities
 
 - **Composable execution graphs**: combine Go code, model calls, tools, and control flow in one graph.
@@ -311,6 +309,14 @@ A run is a stream of events. The samples print each one as it happens: the name 
 - `__EOF__` ends the stream. Its `data` carries the final `status`.
 
 Field details are in [graph/runtime.md](graph/runtime.md).
+
+## IR JSON
+
+IR JSON is the serializable form of a Sillo graph. It describes only how the graph is built, not the launch-time slot, storage, thread id, checkpoints, or the input of a run. `ir.NewBuiltin().CompileJSON` checks the file and compiles it. The format is in [the IR guide](ir/guide.md).
+
+## Command line
+
+[sillo-cli](https://github.com/wlimbok/sillo-cli) runs that file from the command line. The command is `sillo`. It does not add runtime behavior. Installing it does not require Go.
 
 ## Further reading
 
