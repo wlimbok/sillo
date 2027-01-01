@@ -62,17 +62,19 @@ func TestWebFetchKeepsHTTPStatusInText(t *testing.T) {
 	}
 }
 
-func TestWebFetchRequestErrorFailsNode(t *testing.T) {
-	_, status := runWebFetch(t, `{"url":"http://"}`)
-	if status != graph.RuntimeStatusNodeFailed {
-		t.Fatalf("bad url status: %s", status)
+func TestWebFetchRequestErrorStaysInText(t *testing.T) {
+	output, status := runWebFetch(t, `{"url":"http://"}`)
+	parts := webFetchParts(output)
+	if status != graph.RuntimeStatusCompleted || len(parts) != 1 || !strings.HasPrefix(parts[0].Content, "error:") {
+		t.Fatalf("bad url: status=%q output=%#v", status, output)
 	}
 }
 
-func TestWebFetchRequiresJSONArguments(t *testing.T) {
-	_, status := runWebFetch(t, "not-json")
-	if status != graph.RuntimeStatusNodeFailed {
-		t.Fatalf("invalid arguments status: %s", status)
+func TestWebFetchInvalidArgumentsStayInText(t *testing.T) {
+	output, status := runWebFetch(t, "not-json")
+	parts := webFetchParts(output)
+	if status != graph.RuntimeStatusCompleted || len(parts) != 1 || !strings.HasPrefix(parts[0].Content, "error:") {
+		t.Fatalf("invalid arguments: status=%q output=%#v", status, output)
 	}
 }
 
@@ -86,7 +88,7 @@ func runWebFetch(t *testing.T, arguments string) (map[string]*objects.Value, str
 		promiseNode   = "promise"
 	)
 	g, err := (&graph.Builder{}).
-		AddComponent(componentName, NewWebFetchComponentFactory()).
+		AddActor(componentName, WebFetch{}, &graph.NodeOptions{Dock: true}).
 		AddActor(trigger, base.Pass{}, &graph.NodeOptions{Next: []string{trigger + "Router"}}).
 		AddFuncRouter(trigger+"Router", func(context.Context, map[string]*objects.Value) ([]graph.Route, error) {
 			return []graph.Route{

@@ -8440,7 +8440,7 @@
       "tool"
     ],
     "title": "Ask user questions tool definition",
-    "description": "AskUserQuestionsToolDef returns the toolDef that asks the user questions. The argument is an object. questions is an array of questions, each with question and optional suggestions.\n\nAn empty name uses the node name.\n\nIt does not suspend the graph. It only provides the definition. The AskUserQuestions component suspends and collects the answer.\n\nname is written on the node and are not passed through a wire.",
+    "description": "AskUserQuestionsToolDef returns the toolDef that asks the user questions. The argument is an object. questions is an array of questions, each with question and optional suggestions.\n\nAn empty name uses the node name.\n\nIt does not suspend the graph. It only provides the definition. AskUserQuestions suspends and collects the answer.\n\nCan be used with AskUserQuestions.\n\nname is written on the node and are not passed through a wire.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -8455,7 +8455,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "询问用户工具定义",
-        "/description": "AskUserQuestionsToolDef 返回向用户提问的 toolDef。参数是对象，questions 是问题数组，每项含 question，可以带 suggestions。\n\nname 为空时用节点名。\n\n它不挂起图，只提供定义。挂起和收集回答由 AskUserQuestions 组件完成。\n\nname 写在节点上，不通过连线传入。",
+        "/description": "AskUserQuestionsToolDef 返回向用户提问的 toolDef。参数是对象，questions 是问题数组，每项含 question，可以带 suggestions。\n\nname 为空时用节点名。\n\n它不挂起图，只提供定义。挂起和收集回答由 AskUserQuestions 完成。\n\n可配合 AskUserQuestions 使用。\n\nname 写在节点上，不通过连线传入。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -8479,7 +8479,7 @@
       "tool"
     ],
     "title": "Web fetch tool definition",
-    "description": "WebFetchToolDef returns the toolDef that fetches a web page. The argument is an object, and url is the address to read.\n\nAn empty name uses the node name.\n\nIt does not perform the request. It only provides the definition.\n\nname is written on the node and is not passed through a wire.",
+    "description": "WebFetchToolDef returns the toolDef that fetches a web page. The argument is an object, and url is the address to read.\n\nAn empty name uses the node name.\n\nIt does not perform the request. It only provides the definition. WebFetch performs the request.\n\nCan be used with WebFetch.\n\nname is written on the node and is not passed through a wire.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -8494,7 +8494,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "读取网页工具定义",
-        "/description": "WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。\n\nname 为空时用节点名。\n\n它不发出请求，只提供定义。\n\nname 写在节点上，不通过连线传入。",
+        "/description": "WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。\n\nname 为空时用节点名。\n\n它不发出请求，只提供定义。读取由 WebFetch 完成。\n\n可配合 WebFetch 使用。\n\nname 写在节点上，不通过连线传入。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -8506,6 +8506,212 @@
         "toolDef": {
           "type": "ai.ToolDef",
           "description": "tool definition",
+          "required": true
+        }
+      }
+    }
+  },
+  "WebFetch":   {
+    "id": "WebFetch",
+    "category": [
+      "ai",
+      "tool"
+    ],
+    "title": "Web fetch",
+    "description": "WebFetch reads the url in arguments with GET and returns the status code and response body as one text part in parts.\n\narguments can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\narguments is the tool-argument JSON and must contain a string field url. A missing field, a wrong type, invalid JSON, a blank url, and a network error are written into the returned text and are not a node error. The first line of the text is the status code, and the body follows. An HTTP error status stays in that text and is not a failure. It does not retry.\n\nCan be used with WebFetchToolDef.",
+    "configSchema": {
+      "type": "object",
+      "description": "values used when the same input is not connected",
+      "properties": {
+        "arguments": {
+          "type": "string",
+          "description": "used when this input is not connected"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "读取网页",
+        "/description": "WebFetch 以 GET 读取 arguments 里的 url，把状态码和响应正文作为一段文本放进 parts。\n\narguments 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\narguments 是工具参数 JSON，必须含有字符串字段 url。缺字段、类型不对、不是 JSON、空白 url 和网络错误都写在返回文本里，不成为节点错误。文本第一行是状态码，后面是正文。HTTP 错误状态码仍是这段文本，不是失败。它不重试。\n\n可配合 WebFetchToolDef 使用。",
+        "/configSchema/description": "没连上对应输入时使用的值",
+        "/configSchema/properties/arguments/description": "没连上该输入时使用的值",
+        "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
+        "/contract/outputs/parts/description": "工具结果"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "arguments": {
+          "type": "string",
+          "description": "tool-call arguments JSON string",
+          "required": true
+        }
+      },
+      "outputs": {
+        "parts": {
+          "type": "array",
+          "element": {
+            "type": "ai.Part"
+          },
+          "description": "tool result parts",
+          "required": true
+        }
+      }
+    }
+  },
+  "AskUserQuestions":   {
+    "id": "AskUserQuestions",
+    "category": [
+      "ai",
+      "tool"
+    ],
+    "title": "Ask user questions",
+    "description": "AskUserQuestions suspends arguments for the user and, on resume, returns the answer as one text part in parts.\n\narguments can be left unconnected. An unconnected input uses the value written on the node. The node fails when that value is also empty. A connected value wins, including an explicit empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nThe suspend message puts arguments in questions. The resume value is answers, and responseHint.key is answers. arguments must be a string, and answers must also be a string.\n\nCan be used with AskUserQuestionsToolDef.",
+    "configSchema": {
+      "type": "object",
+      "description": "values used when the same input is not connected",
+      "properties": {
+        "arguments": {
+          "type": "string",
+          "description": "used when this input is not connected"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "询问用户",
+        "/description": "AskUserQuestions 把 arguments 挂起给用户，恢复后把回答作为一段文本放进 parts。\n\narguments 可以不连线。没连线时使用节点上为它写下的值。节点上也没写时失败。连线上的值优先，显式空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n挂起消息用 questions 放 arguments。恢复值放在 answers，responseHint.key 也是 answers。arguments 必须是字符串，answers 也必须是字符串。\n\n可配合 AskUserQuestionsToolDef 使用。",
+        "/configSchema/description": "没连上对应输入时使用的值",
+        "/configSchema/properties/arguments/description": "没连上该输入时使用的值",
+        "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
+        "/contract/outputs/parts/description": "工具结果"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "arguments": {
+          "type": "string",
+          "description": "tool-call arguments JSON string",
+          "required": true
+        }
+      },
+      "outputs": {
+        "parts": {
+          "type": "array",
+          "element": {
+            "type": "ai.Part"
+          },
+          "description": "tool result parts",
+          "required": true
+        }
+      }
+    }
+  },
+  "ContextCompactor":   {
+    "id": "ContextCompactor",
+    "category": [
+      "ai",
+      "llm"
+    ],
+    "title": "Context compactor",
+    "description": "ContextCompactor summarizes older messages once the estimated token count reaches threshold, and keeps at least the last latest tokens.\n\nmessages, llmKey, threshold, latest, and prompt can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nA threshold of 0 uses 100000, and a latest of 0 uses 20000; if 20000 is not less than threshold, it becomes threshold minus 1. An explicit latest must be less than threshold. An empty prompt uses the default summary instruction. The count is an estimate of tokens, not the number of messages. Leading system and developer messages stay in place and are not summarized. latest is the minimum number of trailing tokens to keep. The cut moves left only to keep a tool call that crosses it together. When LLM is not nil, each call runs it and llmKey is not read. A nil model is a node error. When LLM is nil, the merged llmKey selects a resource whose value is spec.LLMGetter. Each call runs that function. A nil function or a nil model is a node error. When no usable summary is produced, the original messages are returned.\n\nThe messages output is the compacted or original list. compacted reports whether a summary was written. reason explains a skip, and is empty after a summary is written.",
+    "configSchema": {
+      "type": "object",
+      "description": "values used when the same input is not connected",
+      "properties": {
+        "llmKey": {
+          "type": "string",
+          "description": "used when this input is not connected"
+        },
+        "messages": {
+          "type": "array",
+          "description": "used when this input is not connected"
+        },
+        "threshold": {
+          "type": "number",
+          "description": "token estimate that starts compaction; 0 uses 100000"
+        },
+        "latest": {
+          "type": "number",
+          "description": "minimum number of trailing tokens to keep; 0 uses 20000"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "summary instruction; empty uses the default"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "压缩上下文",
+        "/description": "ContextCompactor 在 messages 的 token 估算达到 threshold 时，总结较早的对话，末尾至少保留 latest 个 token。\n\nmessages、llmKey、threshold、latest 和 prompt 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\nthreshold 为 0 时用 100000，latest 为 0 时用 20000；若 20000 不小于 threshold，则改为 threshold 减 1。显式写出的 latest 必须小于 threshold。prompt 为空时用默认总结要求。按 token 估算，不是消息条数。开头连续的 system 和 developer 消息留在原位，不送去总结。latest 是末尾至少保留的 token。切点只为了不拆开跨在上面的工具调用才往左让。LLM 不是 nil 时每次调用都执行它，不读 llmKey。它返回 nil 是节点错误。LLM 为 nil 时，用合并后的 llmKey 取资源，资源值是 spec.LLMGetter，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。没有可用的总结时返回原来的 messages。\n\n输出 messages 是压缩后的或原来的消息。compacted 表示这次是否写入了总结。reason 在没有压缩时说明原因，压缩成功时为空字符串。",
+        "/configSchema/description": "没连上对应输入时使用的值",
+        "/configSchema/properties/llmKey/description": "没连上该输入时使用的值",
+        "/configSchema/properties/messages/description": "没连上该输入时使用的值",
+        "/configSchema/properties/threshold/description": "开始压缩的 token 估算；0 表示 100000",
+        "/configSchema/properties/latest/description": "末尾至少保留的 token；0 表示 20000",
+        "/configSchema/properties/prompt/description": "总结要求；空字符串使用默认内容",
+        "/contract/inputs/messages/description": "消息列表",
+        "/contract/inputs/llmKey/description": "spec.LLMGetter 资源的 key",
+        "/contract/inputs/threshold/description": "开始压缩的 token 估算；0 表示 100000",
+        "/contract/inputs/latest/description": "末尾至少保留的 token；0 表示 20000",
+        "/contract/inputs/prompt/description": "总结要求；空字符串使用默认内容",
+        "/contract/outputs/messages/description": "压缩后的或原来的消息",
+        "/contract/outputs/compacted/description": "这次是否写入了总结",
+        "/contract/outputs/reason/description": "没有压缩时的原因；压缩成功时为空字符串"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "messages": {
+          "type": "array",
+          "element": {
+            "type": "ai.Message"
+          },
+          "description": "messages",
+          "required": true
+        },
+        "llmKey": {
+          "type": "string",
+          "description": "spec.LLMGetter resource key",
+          "required": false
+        },
+        "threshold": {
+          "type": "number",
+          "description": "token estimate that starts compaction; 0 uses 100000",
+          "required": false
+        },
+        "latest": {
+          "type": "number",
+          "description": "minimum number of trailing tokens to keep; 0 uses 20000",
+          "required": false
+        },
+        "prompt": {
+          "type": "string",
+          "description": "summary instruction; empty uses the default",
+          "required": false
+        }
+      },
+      "outputs": {
+        "messages": {
+          "type": "array",
+          "element": {
+            "type": "ai.Message"
+          },
+          "description": "compacted or original messages",
+          "required": true
+        },
+        "compacted": {
+          "type": "boolean",
+          "description": "whether a summary was written",
+          "required": true
+        },
+        "reason": {
+          "type": "string",
+          "description": "why compaction was skipped; empty after a summary",
           "required": true
         }
       }

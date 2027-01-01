@@ -1044,7 +1044,7 @@ func TestContextCompactorComponentReturnsCompactedHistory(t *testing.T) {
 	}
 	const inputKey = "compaction"
 	capturedLLMInputs.Delete(inputKey)
-	output := runContextCompactorComponent(t, initial, 6, 2, compactorLLM{inputKey: inputKey})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[4], initial[5]), compactorLLM{inputKey: inputKey})
 	captured, exists := capturedLLMInputs.Load(inputKey)
 	if !exists {
 		t.Fatal("compaction LLM input was not captured")
@@ -1055,7 +1055,7 @@ func TestContextCompactorComponentReturnsCompactedHistory(t *testing.T) {
 		t.Fatalf("compaction instruction must be the final user turn: %#v", llmInput)
 	}
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 3 || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Parts[0].Content != "e" || messages[2].Parts[0].Content != "f" {
+	if len(messages) != 3 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Parts[0].Content != "e" || messages[2].Parts[0].Content != "f" {
 		t.Fatalf("unexpected compacted history: %#v", messages)
 	}
 	if !objects.ValueTo[bool](output["compacted"]) || objects.ValueTo[string](output["reason"]) != "" {
@@ -1068,7 +1068,7 @@ func TestContextCompactorComponentReturnsOriginalHistoryWithoutSummary(t *testin
 		{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "a"}}},
 		{Id: "b", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "b"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 2, 1, compactorLLM{
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[1]), compactorLLM{
 		output: []spec.Message{{Id: "tool", Role: spec.RoleAssistant, Parts: []spec.Part{{Type: spec.ToolCallMessage}}}},
 	})
 	if !reflect.DeepEqual(objects.ValueTo[[]spec.Message](output[messagesKey]), initial) {
@@ -1079,18 +1079,16 @@ func TestContextCompactorComponentReturnsOriginalHistoryWithoutSummary(t *testin
 	}
 }
 
-func TestContextCompactorComponentKeepsHistoryWithMidInstruction(t *testing.T) {
+func TestContextCompactorComponentCompactsThroughMidInstruction(t *testing.T) {
 	initial := []spec.Message{
 		{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "a"}}},
 		{Id: "b", Role: spec.RoleDeveloper, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "new instruction"}}},
 		{Id: "c", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "c"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 3, 1, compactorLLM{})
-	if !reflect.DeepEqual(objects.ValueTo[[]spec.Message](output[messagesKey]), initial) {
-		t.Fatalf("skipped compaction changed messages: %#v", output[messagesKey])
-	}
-	if objects.ValueTo[bool](output["compacted"]) || !strings.Contains(objects.ValueTo[string](output["reason"]), "system/developer message") {
-		t.Fatalf("unexpected compaction status: %#v", output)
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[2]), compactorLLM{})
+	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
+	if len(messages) != 2 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "c" {
+		t.Fatalf("mid instruction was not compacted: %#v", messages)
 	}
 }
 
@@ -1099,7 +1097,7 @@ func TestContextCompactorComponentKeepsHistoryBelowThreshold(t *testing.T) {
 		{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "a"}}},
 		{Id: "b", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "b"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 3, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial[0], initial[1])+1, 1, compactorLLM{})
 	if !reflect.DeepEqual(objects.ValueTo[[]spec.Message](output[messagesKey]), initial) {
 		t.Fatalf("below-threshold compaction changed messages: %#v", output[messagesKey])
 	}
@@ -1113,7 +1111,7 @@ func TestContextCompactorComponentKeepsHistoryWithoutOlderMessages(t *testing.T)
 		{Id: "system", Role: spec.RoleSystem, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "system"}}},
 		{Id: "developer", Role: spec.RoleDeveloper, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "developer"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 2, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial[0], initial[1]), 1, compactorLLM{})
 	if !reflect.DeepEqual(objects.ValueTo[[]spec.Message](output[messagesKey]), initial) {
 		t.Fatalf("no-older compaction changed messages: %#v", output[messagesKey])
 	}
@@ -1130,9 +1128,9 @@ func TestContextCompactorComponentKeepsCompleteToolBatchInOlderHistory(t *testin
 		{Id: "d", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "d"}}},
 		{Id: "e", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "e"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 5, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[3], initial[4]), compactorLLM{})
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 3 || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "d" || messages[2].Id != "e" {
+	if len(messages) != 3 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "d" || messages[2].Id != "e" {
 		t.Fatalf("complete tool batch split incorrectly: %#v", messages)
 	}
 	if !objects.ValueTo[bool](output["compacted"]) || objects.ValueTo[string](output["reason"]) != "" {
@@ -1148,10 +1146,10 @@ func TestContextCompactorComponentKeepsIncompleteToolBatchRecent(t *testing.T) {
 		{Id: "d", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "d"}}},
 		{Id: "e", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "e"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 5, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[3], initial[4]), compactorLLM{})
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 4 || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "call" || messages[2].Id != "d" || messages[3].Id != "e" {
-		t.Fatalf("incomplete tool batch was not kept recent: %#v", messages)
+	if len(messages) != 3 || messages[0].Role != spec.RoleSystem || messages[1].Id != "d" || messages[2].Id != "e" {
+		t.Fatalf("unfinished call before the cut was kept: %#v", messages)
 	}
 	if !objects.ValueTo[bool](output["compacted"]) || objects.ValueTo[string](output["reason"]) != "" {
 		t.Fatalf("unexpected compaction status: %#v", output)
@@ -1172,9 +1170,9 @@ func TestContextCompactorComponentKeepsMultiToolBatchTogether(t *testing.T) {
 		{Id: "f", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "f"}}},
 		{Id: "g", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "g"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 5, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[3], initial[4]), compactorLLM{})
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 3 || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "f" || messages[2].Id != "g" {
+	if len(messages) != 3 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "f" || messages[2].Id != "g" {
 		t.Fatalf("multi tool batch split incorrectly: %#v", messages)
 	}
 	if !objects.ValueTo[bool](output["compacted"]) || objects.ValueTo[string](output["reason"]) != "" {
@@ -1195,9 +1193,9 @@ func TestContextCompactorComponentExtractsSummaryFromMultipleParts(t *testing.T)
 			{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: " and two"},
 		},
 	}}}
-	output := runContextCompactorComponent(t, initial, 3, 1, llm)
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[2]), llm)
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 2 || messages[0].Parts[0].Content != "Conversation summary:\nsummary one and two" || messages[1].Id != "c" {
+	if len(messages) != 2 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary one and two" || messages[1].Id != "c" {
 		t.Fatalf("unexpected compacted multi-part summary: %#v", messages)
 	}
 }
@@ -1214,80 +1212,46 @@ func TestContextCompactorComponentKeepsIncompleteMultiToolBatchRecent(t *testing
 		{Id: "d", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "d"}}},
 		{Id: "e", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "e"}}},
 	}
-	output := runContextCompactorComponent(t, initial, 6, 1, compactorLLM{})
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), compactorTokens(initial[3], initial[4], initial[5]), compactorLLM{})
 	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
-	if len(messages) != 5 || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "calls" || messages[2].Id != "results" || messages[3].Id != "d" || messages[4].Id != "e" {
+	if len(messages) != 5 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "calls" || messages[2].Id != "results" || messages[3].Id != "d" || messages[4].Id != "e" {
 		t.Fatalf("incomplete multi-tool batch was not kept recent: %#v", messages)
 	}
 }
 
-func TestContextSplitBoundaryGraph(t *testing.T) {
-	compiled, err := buildContextSplitBoundaryGraph()
-	if err != nil {
-		t.Fatalf("build boundary graph: %v", err)
+func TestContextCompactorKeepsMessageThatCrossesLatest(t *testing.T) {
+	initial := []spec.Message{
+		{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "a"}}},
+		{Id: "b", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: strings.Repeat("b", 400)}}},
+		{Id: "c", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "c"}}},
 	}
-	var status string
-	var failures []any
-	_ = compiled.Launch(graph.Config{Input: map[string]*objects.Value{
-		"messages": objects.NewValue([]spec.Message{{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted}}}}),
-		"older":    objects.NewValue([]spec.Message{{Id: "a", Role: spec.RoleUser}}),
-	}}).Range(func(event graph.Event) {
-		switch event.Name {
-		case graph.NodeErrEvent:
-			for _, value := range event.Data {
-				failure := objects.ValueTo[map[string]*objects.Value](value)
-				failures = append(failures, map[string]any{
-					"executor": objects.ValueTo[string](failure["executor"]),
-					"message":  objects.ValueTo[string](failure["message"]),
-					"stage":    objects.ValueTo[string](failure["stage"]),
-				})
-			}
-		case graph.EofEvent:
-			status = objects.ValueTo[string](event.Data["status"])
-		}
-	})
-	if status != graph.RuntimeStatusCompleted {
-		t.Fatalf("boundary graph status %q, errors %#v", status, failures)
+	latest := compactorTokens(initial[2]) + 1
+	if latest >= compactorTokens(initial[1], initial[2]) {
+		t.Fatal("fixture does not cross latest")
+	}
+	output := runContextCompactorComponent(t, initial, compactorTokens(initial...), latest, compactorLLM{})
+	messages := objects.ValueTo[[]spec.Message](output[messagesKey])
+	if len(messages) != 3 || messages[0].Role != spec.RoleSystem || messages[0].Parts[0].Content != "Conversation summary:\nsummary" || messages[1].Id != "b" || messages[2].Id != "c" {
+		t.Fatalf("message crossing latest was dropped: %#v", messages)
 	}
 }
 
-func TestContextSplitBoundaryMessageReducerGraph(t *testing.T) {
-	compiled, err := buildContextSplitBoundaryMessageReducerGraph()
-	if err != nil {
-		t.Fatalf("build boundary reducer graph: %v", err)
+func TestContextCompactorOmitsLatestUnderSmallerThreshold(t *testing.T) {
+	initial := []spec.Message{
+		{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "a"}}},
 	}
-	var status string
-	var output map[string]*objects.Value
-	var failures []any
-	_ = compiled.Launch(graph.Config{Input: map[string]*objects.Value{
-		"state": objects.NewValue(map[string]any{"split": 3, "boundary": 3, "pending": map[string]any{"call-1": 1}}),
-		"item":  objects.NewValue(spec.Message{Id: "a", Role: spec.RoleUser, Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted}}}),
-		"index": objects.NewValue(0),
-	}}).Range(func(event graph.Event) {
-		switch event.Name {
-		case graph.EndEvent:
-			output = objects.ValueTo[map[string]*objects.Value](event.Data["output"])
-		case graph.NodeErrEvent:
-			for _, value := range event.Data {
-				failure := objects.ValueTo[map[string]*objects.Value](value)
-				failures = append(failures, map[string]any{
-					"executor": objects.ValueTo[string](failure["executor"]),
-					"message":  objects.ValueTo[string](failure["message"]),
-					"stage":    objects.ValueTo[string](failure["stage"]),
-				})
-			}
-		case graph.EofEvent:
-			status = objects.ValueTo[string](event.Data["status"])
-		}
-	})
-	if status != graph.RuntimeStatusCompleted {
-		t.Fatalf("boundary reducer status %q, errors %#v", status, failures)
+	output := runContextCompactorComponent(t, initial, 10000, 0, compactorLLM{})
+	if objects.ValueTo[bool](output["compacted"]) || objects.ValueTo[string](output["reason"]) != "below threshold" {
+		t.Fatalf("small threshold with omitted latest failed: %#v", output)
 	}
-	state := objects.ValueTo[map[string]any](output["result"])
-	pending := objects.ValueTo[map[string]any](objects.NewValue(state["pending"]))
-	if state["split"] != 3 || state["boundary"] != 3 || pending["call-1"] != 1 {
-		t.Fatalf("unexpected boundary reducer state: %#v", state)
+}
+
+func compactorTokens(messages ...spec.Message) uint {
+	total := 0
+	for _, message := range messages {
+		total += messageTokens(message)
 	}
+	return uint(total)
 }
 
 func runContextCompactorComponent(t *testing.T, messages []spec.Message, threshold, latest uint, llm spec.LLM) map[string]*objects.Value {
@@ -1342,7 +1306,7 @@ func runContextCompactorComponent(t *testing.T, messages []spec.Message, thresho
 	keymap(promiseName, promiseNode, map[string]string{"value": "name"})
 
 	g, err := (&graph.Builder{}).
-		AddComponent(componentName, NewContextCompactorComponentFactory(llm, threshold, latest, "")).
+		AddActor(componentName, ContextCompactor{LLM: func() spec.LLM { return llm }, Threshold: threshold, Latest: latest}, &graph.NodeOptions{Dock: true}).
 		AddActor(trigger, base.Pass{}, optionsFor(trigger, &graph.NodeOptions{Next: []string{trigger + "Router"}})).
 		AddFuncRouter(trigger+"Router", func(context.Context, map[string]*objects.Value) ([]graph.Route, error) {
 			return []graph.Route{

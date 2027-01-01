@@ -43,13 +43,16 @@ func registerAIBuiltins(compiler *Compiler) {
 	registerActor[ai.Skill](compiler, "Skill", allow("arguments", "roots"))
 	registerActor[ai.SkillCatalog](compiler, "SkillCatalog", allow("roots"))
 	registerActor[ai.AskUserQuestionsToolDef](compiler, "AskUserQuestionsToolDef", allow("name"))
+	registerActor[ai.AskUserQuestions](compiler, "AskUserQuestions", allow("arguments"))
 	registerActor[ai.WebFetchToolDef](compiler, "WebFetchToolDef", allow("name"))
+	registerActor[ai.WebFetch](compiler, "WebFetch", allow("arguments"))
 	registerActor[ai.SpawnAgentToolDef](compiler, "SpawnAgentToolDef", allow("name"))
 	compiler.RegisterResource(builtinResourceDefinitions["LLM"], func(resourceSpec ResourceSpec) (graph.Resource, error) {
 		return decodeConfig[ai.LLM]("LLM", resourceSpec.Config, allow("provider", "addr", "apiKey", "version", "autoBase64", "cacheTTL", "extraHeader", "betaFlags"))
 	})
 
 	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "eventName", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "tools", "allowedTools"))
+	registerActor[ai.ContextCompactor](compiler, "ContextCompactor", allow("llmKey", "messages", "threshold", "latest", "prompt"))
 	registerActor[ai.Jev](compiler, "Jev", allow("apiKey", "longContext", "state", "questions", "assets"))
 	registerActor[ai.JevQuestionFromFields](compiler, "JevQuestionFromFields", allow("type", "instructions", "criteria"))
 	registerActor[ai.JevQuestionFromObject](compiler, "JevQuestionFromObject", allow("object"))

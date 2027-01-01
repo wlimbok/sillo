@@ -74,6 +74,51 @@ func (node TavilySearch) Perform(ctx context.Context, input map[string]*objects.
 	return map[string]*objects.Value{partsKey: objects.NewValue(tools.TavilySearch{ApiKey: apiKey}.Call(ctx, arguments))}, nil
 }
 
+// WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。
+// WebFetchToolDef returns the toolDef that fetches a web page. The argument is an object, and url is the address to read.
+//
+// name 是 config，不是输入。name 为空时用节点名。
+// name is config, not an input. An empty name uses the node name.
+//
+// 它不发出请求，只提供定义。
+// It does not perform the request. It only provides the definition.
+//
+// 可配合 WebFetch 使用。
+// Can be used with WebFetch.
+type WebFetchToolDef struct {
+	Name string `json:"name,omitempty"`
+}
+
+func (node WebFetchToolDef) Perform(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+	return namedToolDef(ctx, "WebFetchToolDef", node.Name, tools.WebFetch{}.Def())
+}
+
+// WebFetch 以 GET 读取 arguments 里的 url，把状态码和响应正文作为一段文本放进 parts。
+// WebFetch reads the url in arguments with GET and returns the status code and response body as one text part in parts.
+//
+// arguments 是 config 默认值。输入没有这个字段时用字段值，Go 的 0、false、空字符串和 nil 都算已经给出；输入里出现这个字段就覆盖，显式零值也会覆盖非零默认值。类型检查和业务检查都针对合并后的值。
+// arguments is a config default. An omitted input uses that field, and Go's 0, false, empty string, and nil all count as given. An input that contains the field overrides it, and an explicit zero overrides a non-zero default. Type checks and business checks use the merged value.
+//
+// arguments 是工具参数 JSON，必须含有字符串字段 url。缺字段、类型不对、不是 JSON、空白 url 和网络错误都写在返回文本里，不成为节点错误。文本第一行是状态码，后面是正文。HTTP 错误状态码仍是这段文本，不是失败。它不重试。
+// arguments is the tool-argument JSON and must contain a string field url. A missing field, a wrong type, invalid JSON, a blank url, and a network error are written into the returned text and are not a node error. The first line of the text is the status code, and the body follows. An HTTP error status stays in that text and is not a failure. It does not retry.
+//
+// 可配合 WebFetchToolDef 使用。
+// Can be used with WebFetchToolDef.
+type WebFetch struct {
+	Arguments string `json:"arguments,omitempty"`
+}
+
+func (node WebFetch) Perform(ctx context.Context, input map[string]*objects.Value) (map[string]*objects.Value, error) {
+	input = validation.ApplyDefaults(input, map[string]*objects.Value{
+		"arguments": objects.NewValue(node.Arguments),
+	})
+	arguments, err := validation.RequireInputType[string](input, "arguments", "string")
+	if err != nil {
+		return nil, err
+	}
+	return map[string]*objects.Value{partsKey: objects.NewValue(tools.WebFetch{}.Call(ctx, arguments))}, nil
+}
+
 // ReadFileToolDef 返回读取工作区文件的 toolDef。参数是 file_path，文本还可以带 offset 和 limit，PDF 用 pages。
 // ReadFileToolDef returns the toolDef that reads a workspace file. The argument is file_path. Text may also set offset and limit. PDFs use pages.
 //

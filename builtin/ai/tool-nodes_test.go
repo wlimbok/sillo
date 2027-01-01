@@ -176,7 +176,7 @@ func buildAskUserQuestionsGraph(t *testing.T, payload map[string]*objects.Value)
 		promiseNode   = "promise"
 	)
 	g, err := (&graph.Builder{}).
-		AddComponent(componentName, NewAskUserQuestionsComponentFactory()).
+		AddActor(componentName, AskUserQuestions{}, &graph.NodeOptions{Dock: true}).
 		AddActor(trigger, base.Pass{}, &graph.NodeOptions{Next: []string{trigger + "Router"}}).
 		AddFuncRouter(trigger+"Router", func(context.Context, map[string]*objects.Value) ([]graph.Route, error) {
 			return []graph.Route{

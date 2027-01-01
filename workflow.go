@@ -553,10 +553,10 @@ func NewAgent(cfg AgentConfig) (*graph.Graph, error) {
 		AddActor(localBash, base.Pass{}, &graph.NodeOptions{Dock: true, Next: []string{localBashRun}}).
 		AddActor(localBashDir, runtime.GetOneShared{Key: "agentPwd"}, &graph.NodeOptions{Keymaps: map[string]map[string]string{localBashRun: {"value": "dir", "exists": ""}}}).
 		AddActor(localBashRun, ai.LocalBash{}, nil).
-		AddComponent(webFetch, ai.NewWebFetchComponentFactory()).
+		AddActor(webFetch, ai.WebFetch{}, &graph.NodeOptions{Dock: true}).
 		AddActor(tavilySearch, ai.TavilySearch{ApiKey: cfg.TavilyApiKey}, &graph.NodeOptions{Dock: true}).
 		AddActor(skill, ai.Skill{Roots: cfg.SkillRoots}, &graph.NodeOptions{Dock: true}).
-		AddComponent(askUserQuestions, ai.NewAskUserQuestionsComponentFactory()).
+		AddActor(askUserQuestions, ai.AskUserQuestions{}, &graph.NodeOptions{Dock: true}).
 		AddActor(loopTool, base.Pass{}, &graph.NodeOptions{
 			Dock: true,
 			Next: []string{loopToolCall},

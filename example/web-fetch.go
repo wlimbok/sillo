@@ -1,36 +1,11 @@
-package ai
+package example
 
 import (
-	"context"
-
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/action"
 	"github.com/wlimbok/sillo/builtin/base"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/objects"
 )
-
-// WebFetchToolDef 返回读取网页的 toolDef。参数是对象，url 是要读取的地址。
-// WebFetchToolDef returns the toolDef that fetches a web page. The argument is an object, and url is the address to read.
-//
-// name 是 config，不是输入。name 为空时用节点名。
-// name is config, not an input. An empty name uses the node name.
-//
-// 它不发出请求，只提供定义。
-// It does not perform the request. It only provides the definition.
-type WebFetchToolDef struct {
-	Name string `json:"name,omitempty"`
-}
-
-func (node WebFetchToolDef) Perform(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
-	return namedToolDef(ctx, "WebFetchToolDef", node.Name, spec.ToolDef{
-		Description: "Fetch an http or https URL with GET. The result text is the status code, a newline, then the body. An HTTP error status is still that text, not a failure.",
-		InputSchema: jsonschema.Object("", map[string]jsonschema.Value{
-			"url": jsonschema.String("http or https address to fetch").Value(),
-		}).WithRequired([]string{"url"}).WithAdditionalBool(false).Value(),
-	})
-}
 
 func NewWebFetchComponentFactory() graph.ComponentFactory {
 	return func() (*graph.Component, error) {

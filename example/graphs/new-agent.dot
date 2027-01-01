@@ -417,7 +417,7 @@ tools [pos="2255.49,-772.08!", label=<
 askUserQuestions [pos="1220.5,-487.92!", label=<
     <FONT POINT-SIZE="11" COLOR="#6B7280">askUserQuestions</FONT><BR/>
     <FONT POINT-SIZE="13" COLOR="#1F2937"><B>AskUserQuestions</B></FONT>
-  >, shape=circle, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
 readFile [pos="1411.5,-487.92!", label=<
     <FONT POINT-SIZE="11" COLOR="#6B7280">readFile</FONT><BR/>
     <FONT POINT-SIZE="13" COLOR="#1F2937"><B>Pass</B></FONT>
@@ -437,7 +437,7 @@ localBash [pos="1790.51,-487.92!", label=<
 webFetch [pos="1947.47,-487.92!", label=<
     <FONT POINT-SIZE="11" COLOR="#6B7280">webFetch</FONT><BR/>
     <FONT POINT-SIZE="13" COLOR="#1F2937"><B>WebFetch</B></FONT>
-  >, shape=circle, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
+  >, fillcolor="#F8E7A0", color="#E6C86A", penwidth=1.3];
 tavilySearch [pos="2111.49,-487.92!", label=<
     <FONT POINT-SIZE="11" COLOR="#6B7280">tavilySearch</FONT><BR/>
     <FONT POINT-SIZE="13" COLOR="#1F2937"><B>TavilySearch</B></FONT>
