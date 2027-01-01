@@ -12,32 +12,24 @@ import (
 
 type ActorFactory func(spec ActorSpec) (graph.Actor, error)
 type RouterFactory func(spec RouterSpec) (graph.Router, error)
-type GraphFactory func(spec GraphSpec) (graph.GraphFactory, error)
-type ComponentFactory func(spec ComponentSpec) (graph.ComponentFactory, error)
 type ResourceFactory func(spec ResourceSpec) (graph.Resource, error)
 
 type Compiler struct {
-	actors     map[string]ActorFactory
-	routers    map[string]RouterFactory
-	graphs     map[string]GraphFactory
-	components map[string]ComponentFactory
-	resources  map[string]ResourceFactory
-	catalog    Catalog
+	actors    map[string]ActorFactory
+	routers   map[string]RouterFactory
+	resources map[string]ResourceFactory
+	catalog   Catalog
 }
 
 func New() *Compiler {
 	return &Compiler{
-		actors:     make(map[string]ActorFactory),
-		routers:    make(map[string]RouterFactory),
-		graphs:     make(map[string]GraphFactory),
-		components: make(map[string]ComponentFactory),
-		resources:  make(map[string]ResourceFactory),
+		actors:    make(map[string]ActorFactory),
+		routers:   make(map[string]RouterFactory),
+		resources: make(map[string]ResourceFactory),
 		catalog: Catalog{
-			Actors:     make(map[string]Definition),
-			Routers:    make(map[string]RouterDefinition),
-			Graphs:     make(map[string]Definition),
-			Components: make(map[string]Definition),
-			Resources:  make(map[string]Definition),
+			Actors:    make(map[string]Definition),
+			Routers:   make(map[string]RouterDefinition),
+			Resources: make(map[string]Definition),
 		},
 	}
 }
@@ -59,20 +51,6 @@ func (compiler *Compiler) RegisterRouter(def RouterDefinition, factory RouterFac
 	}
 }
 
-func (compiler *Compiler) RegisterGraph(def Definition, factory GraphFactory) {
-	if compiler != nil && def.Id != "" && factory != nil {
-		compiler.graphs[def.Id] = factory
-		compiler.catalog.Graphs[def.Id] = cloneDefinition(def)
-	}
-}
-
-func (compiler *Compiler) RegisterComponent(def Definition, factory ComponentFactory) {
-	if compiler != nil && def.Id != "" && factory != nil {
-		compiler.components[def.Id] = factory
-		compiler.catalog.Components[def.Id] = cloneDefinition(def)
-	}
-}
-
 func (compiler *Compiler) RegisterResource(def Definition, factory ResourceFactory) {
 	if compiler != nil && def.Id != "" && factory != nil {
 		compiler.resources[def.Id] = factory
@@ -85,11 +63,9 @@ func (compiler *Compiler) Catalog() Catalog {
 		return Catalog{}
 	}
 	catalog := Catalog{
-		Actors:     make(map[string]Definition, len(compiler.catalog.Actors)),
-		Routers:    make(map[string]RouterDefinition, len(compiler.catalog.Routers)),
-		Graphs:     make(map[string]Definition, len(compiler.catalog.Graphs)),
-		Components: make(map[string]Definition, len(compiler.catalog.Components)),
-		Resources:  make(map[string]Definition, len(compiler.catalog.Resources)),
+		Actors:    make(map[string]Definition, len(compiler.catalog.Actors)),
+		Routers:   make(map[string]RouterDefinition, len(compiler.catalog.Routers)),
+		Resources: make(map[string]Definition, len(compiler.catalog.Resources)),
 	}
 	for id, definition := range compiler.catalog.Actors {
 		catalog.Actors[id] = cloneDefinition(definition)
@@ -99,12 +75,6 @@ func (compiler *Compiler) Catalog() Catalog {
 			Definition:     cloneDefinition(definition.Definition),
 			BranchesSchema: cloneSchema(definition.BranchesSchema),
 		}
-	}
-	for id, definition := range compiler.catalog.Graphs {
-		catalog.Graphs[id] = cloneDefinition(definition)
-	}
-	for id, definition := range compiler.catalog.Components {
-		catalog.Components[id] = cloneDefinition(definition)
 	}
 	for id, definition := range compiler.catalog.Resources {
 		catalog.Resources[id] = cloneDefinition(definition)
@@ -234,23 +204,15 @@ func (compiler *Compiler) Compile(spec Spec) (*graph.Graph, error) {
 			}
 			builder.AddRouter(node.Name, router, options)
 		case node.Graph != nil:
-			if node.Graph.Inline != nil {
-				contract, err := resolveNodeContract(node, compiler.catalog)
-				if err != nil {
-					return nil, err
-				}
-				inline := *node.Graph.Inline
-				inline.Contract = contract
-				builder.AddGraphActor(node.Name, func() (*graph.Graph, error) {
-					return compiler.Compile(inline)
-				}, options)
-				continue
-			}
-			factory, err := compiler.graphs[node.Graph.Id](*node.Graph)
+			contract, err := resolveNodeContract(node, compiler.catalog)
 			if err != nil {
-				return nil, fmt.Errorf("build graph factory %s: %w", node.Name, err)
+				return nil, err
 			}
-			builder.AddGraphActor(node.Name, factory, options)
+			inline := *node.Graph
+			inline.Contract = contract
+			builder.AddGraphActor(node.Name, func() (*graph.Graph, error) {
+				return compiler.Compile(inline)
+			}, options)
 		case node.Resource != nil:
 			resource, err := compiler.resources[node.Resource.Id](*node.Resource)
 			if err != nil {
@@ -258,22 +220,14 @@ func (compiler *Compiler) Compile(spec Spec) (*graph.Graph, error) {
 			}
 			builder.AddResource(node.Name, resource, options)
 		case node.Component != nil:
-			if node.Component.Inline != nil {
-				inline := *node.Component.Inline
-				compiled, err := compiler.compileInlineComponent(inline)
-				if err != nil {
-					return nil, fmt.Errorf("build component %s: %w", node.Name, err)
-				}
-				builder.AddComponent(node.Name, func() (*graph.Component, error) {
-					return compiled, nil
-				})
-				continue
-			}
-			factory, err := compiler.components[node.Component.Id](*node.Component)
+			inline := *node.Component
+			compiled, err := compiler.compileInlineComponent(inline)
 			if err != nil {
-				return nil, fmt.Errorf("build component factory %s: %w", node.Name, err)
+				return nil, fmt.Errorf("build component %s: %w", node.Name, err)
 			}
-			builder.AddComponent(node.Name, factory)
+			builder.AddComponent(node.Name, func() (*graph.Component, error) {
+				return compiled, nil
+			})
 		}
 	}
 	builder.SetEntry(spec.Entry, maps.Clone(spec.EntryKeymap)).SetExit(spec.Exit, maps.Clone(spec.ExitKeymap))
@@ -285,7 +239,7 @@ func (compiler *Compiler) Compile(spec Spec) (*graph.Graph, error) {
 	return builder.Build(spec.Id)
 }
 
-func (compiler *Compiler) compileInlineComponent(inline IslandSpec) (*graph.Component, error) {
+func (compiler *Compiler) compileInlineComponent(inline ComponentSpec) (*graph.Component, error) {
 	component := &graph.Component{}
 	for _, node := range inline.Nodes {
 		options := buildNodeOptions(node.Options)
@@ -305,23 +259,15 @@ func (compiler *Compiler) compileInlineComponent(inline IslandSpec) (*graph.Comp
 			}
 			component.AddRouter(node.Name, router, options)
 		case node.Graph != nil:
-			if node.Graph.Inline != nil {
-				contract, err := resolveNodeContract(node, compiler.catalog)
-				if err != nil {
-					return nil, err
-				}
-				nested := *node.Graph.Inline
-				nested.Contract = contract
-				component.AddGraphActor(node.Name, func() (*graph.Graph, error) {
-					return compiler.Compile(nested)
-				}, options)
-				continue
-			}
-			factory, err := compiler.graphs[node.Graph.Id](*node.Graph)
+			contract, err := resolveNodeContract(node, compiler.catalog)
 			if err != nil {
-				return nil, fmt.Errorf("build graph factory %s: %w", node.Name, err)
+				return nil, err
 			}
-			component.AddGraphActor(node.Name, factory, options)
+			nested := *node.Graph
+			nested.Contract = contract
+			component.AddGraphActor(node.Name, func() (*graph.Graph, error) {
+				return compiler.Compile(nested)
+			}, options)
 		case node.Resource != nil:
 			resource, err := compiler.resources[node.Resource.Id](*node.Resource)
 			if err != nil {
@@ -329,22 +275,14 @@ func (compiler *Compiler) compileInlineComponent(inline IslandSpec) (*graph.Comp
 			}
 			component.AddResource(node.Name, resource, options)
 		case node.Component != nil:
-			if node.Component.Inline != nil {
-				nested := *node.Component.Inline
-				compiled, err := compiler.compileInlineComponent(nested)
-				if err != nil {
-					return nil, fmt.Errorf("build component %s: %w", node.Name, err)
-				}
-				component.AddComponent(node.Name, func() (*graph.Component, error) {
-					return compiled, nil
-				})
-				continue
-			}
-			factory, err := compiler.components[node.Component.Id](*node.Component)
+			nested := *node.Component
+			compiled, err := compiler.compileInlineComponent(nested)
 			if err != nil {
-				return nil, fmt.Errorf("build component factory %s: %w", node.Name, err)
+				return nil, fmt.Errorf("build component %s: %w", node.Name, err)
 			}
-			component.AddComponent(node.Name, factory)
+			component.AddComponent(node.Name, func() (*graph.Component, error) {
+				return compiled, nil
+			})
 		}
 	}
 	asyncBook := make(map[string][]string, len(inline.AsyncBook))

@@ -8,8 +8,8 @@ import (
 
 	"github.com/wlimbok/sillo/builtin/base"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/objects"
 	"github.com/wlimbok/sillo/internal/utils"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func registerBaseBuiltins(compiler *Compiler) {

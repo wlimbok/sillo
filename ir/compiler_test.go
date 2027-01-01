@@ -216,7 +216,7 @@ func TestCompilerBuildsInlineGraph(t *testing.T) {
 	if _, err := compiler.Compile(ir.Spec{
 		Entry: "sub",
 		Exit:  "sub",
-		Nodes: []ir.NodeSpec{{Name: "sub", Graph: &ir.GraphSpec{Inline: &inline}}},
+		Nodes: []ir.NodeSpec{{Name: "sub", Graph: &inline}},
 	}); err != nil {
 		t.Fatalf("compile inline graph: %v", err)
 	}
@@ -256,7 +256,7 @@ func TestCompilerAppliesTypeArgsInsideInlineGraph(t *testing.T) {
 			},
 			Nodes: []ir.NodeSpec{{
 				Name:     "sub",
-				Graph:    &ir.GraphSpec{Inline: &inline},
+				Graph:    &inline,
 				Contract: &ir.ContractDefinition{TypeArgs: map[string]ir.TypeDefinition{"T": arg}},
 			}},
 		}
@@ -266,30 +266,6 @@ func TestCompilerAppliesTypeArgsInsideInlineGraph(t *testing.T) {
 	}
 	if _, err := compiler.Compile(spec(ir.TypeDefinition{Type: ir.TypeNumber})); err == nil {
 		t.Fatal("number type argument was accepted for a string node")
-	}
-}
-
-func TestCompilerRegistersComponent(t *testing.T) {
-	compiler := ir.New()
-	compiler.RegisterActor(ir.Definition{Id: "entry"}, func(ir.ActorSpec) (graph.Actor, error) {
-		return actorFunc(func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }), nil
-	})
-	compiler.RegisterComponent(ir.Definition{Id: "worker"}, func(ir.ComponentSpec) (graph.ComponentFactory, error) {
-		return func() (*graph.Component, error) {
-			return (&graph.Component{}).
-				AddFuncActor("root", func(context.Context, map[string]*objects.Value) (map[string]*objects.Value, error) { return nil, nil }, &graph.NodeOptions{Dock: true}).
-				SetRoot("root"), nil
-		}, nil
-	})
-	if _, err := compiler.Compile(ir.Spec{
-		Entry: "entry",
-		Exit:  "entry",
-		Nodes: []ir.NodeSpec{
-			{Name: "entry", Actor: &ir.ActorSpec{Id: "entry"}},
-			{Name: "worker", Component: &ir.ComponentSpec{Id: "worker"}},
-		},
-	}); err != nil {
-		t.Fatalf("compile component: %v", err)
 	}
 }
 
@@ -310,13 +286,13 @@ func TestCompilerInlineComponentRunsInnerNode(t *testing.T) {
 		Exit:  "entry",
 		Nodes: []ir.NodeSpec{
 			{Name: "entry", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Next: []string{"box"}}},
-			{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+			{Name: "box", Component: &ir.ComponentSpec{
 				Root: "gate",
 				Nodes: []ir.NodeSpec{
 					{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"leaf"}}},
 					{Name: "leaf", Actor: &ir.ActorSpec{Id: "leaf"}},
 				},
-			}}},
+			}},
 		},
 	})
 	if err != nil {
@@ -347,19 +323,19 @@ func TestCompilerNestedInlineComponentRunsInnerNode(t *testing.T) {
 		Exit:  "entry",
 		Nodes: []ir.NodeSpec{
 			{Name: "entry", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Next: []string{"box"}}},
-			{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+			{Name: "box", Component: &ir.ComponentSpec{
 				Root: "gate",
 				Nodes: []ir.NodeSpec{
 					{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"inner"}}},
-					{Name: "inner", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+					{Name: "inner", Component: &ir.ComponentSpec{
 						Root: "gate",
 						Nodes: []ir.NodeSpec{
 							{Name: "gate", Actor: &ir.ActorSpec{Id: "entry"}, Options: &ir.NodeOptionsSpec{Dock: true, Next: []string{"leaf"}}},
 							{Name: "leaf", Actor: &ir.ActorSpec{Id: "leaf"}},
 						},
-					}}},
+					}},
 				},
-			}}},
+			}},
 		},
 	})
 	if err != nil {

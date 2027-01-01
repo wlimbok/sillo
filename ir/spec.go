@@ -34,7 +34,7 @@ type NodeSpec struct {
 	Name      string              `json:"name"`
 	Actor     *ActorSpec          `json:"actor,omitempty"`
 	Router    *RouterSpec         `json:"router,omitempty"`
-	Graph     *GraphSpec          `json:"graph,omitempty"`
+	Graph     *Spec               `json:"graph,omitempty"`
 	Component *ComponentSpec      `json:"component,omitempty"`
 	Resource  *ResourceSpec       `json:"resource,omitempty"`
 	Contract  *ContractDefinition `json:"contract,omitempty"`
@@ -52,21 +52,9 @@ type RouterSpec struct {
 	Config   map[string]any         `json:"config,omitempty"`
 }
 
-type GraphSpec struct {
-	Id     string         `json:"id,omitempty"`
-	Inline *Spec          `json:"inline,omitempty"`
-	Config map[string]any `json:"config,omitempty"`
-}
-
+// ComponentSpec 是一份组件。它不是一张图：没有 entry、exit 和 contract。
+// ComponentSpec is one component. It is not a graph: there is no entry, exit, or contract.
 type ComponentSpec struct {
-	Id     string         `json:"id,omitempty"`
-	Inline *IslandSpec    `json:"inline,omitempty"`
-	Config map[string]any `json:"config,omitempty"`
-}
-
-// IslandSpec 是一份组件。它不是一张图：没有 entry、exit 和 contract。
-// IslandSpec is one component. It is not a graph: there is no entry, exit, or contract.
-type IslandSpec struct {
 	Root      string              `json:"root"`
 	Nodes     []NodeSpec          `json:"nodes"`
 	AsyncBook map[string][]string `json:"asyncBook,omitempty"`
@@ -144,9 +132,7 @@ type ContractDefinition struct {
 }
 
 type Catalog struct {
-	Actors     map[string]Definition       `json:"actors"`
-	Routers    map[string]RouterDefinition `json:"routers"`
-	Graphs     map[string]Definition       `json:"graphs"`
-	Components map[string]Definition       `json:"components"`
-	Resources  map[string]Definition       `json:"resources"`
+	Actors    map[string]Definition       `json:"actors"`
+	Routers   map[string]RouterDefinition `json:"routers"`
+	Resources map[string]Definition       `json:"resources"`
 }

@@ -12,8 +12,6 @@ IR 只描述构图信息，不描述 Launch 时的 `Slot`、`Storer`、`ThreadId
 compiler := ir.New()
 compiler.RegisterActor(definition, factory)
 compiler.RegisterRouter(definition, factory)
-compiler.RegisterGraph(definition, factory)
-compiler.RegisterComponent(definition, factory)
 
 graph, err := compiler.Compile(spec)
 ```
@@ -176,35 +174,21 @@ Router 是独立 graph node。Router 输入由上游 keymap 形成，不存在 `
 
 ### Graph
 
-Inline Graph：
+子图节点的值就是一张图：
 
 ```json
 {
   "name": "subflow",
   "graph": {
-    "inline": {
-      "entry": "start",
-      "exit": "finish",
-      "contract": {},
-      "nodes": []
-    }
+    "entry": "start",
+    "exit": "finish",
+    "contract": {},
+    "nodes": []
   }
 }
 ```
 
-注册 Graph：
-
-```json
-{
-  "name": "agent",
-  "graph": {
-    "id": "AgentGraph",
-    "config": {}
-  }
-}
-```
-
-`id` 与 `inline` 必须且只能设置一个。注册 Graph 从 `Catalog.Graphs` 查询，并通过 `graph.GraphFactory` 为每次调用构造隔离子图。
+子图节点只写这一张图，不接受 `id` 或 `config` 这种外层字段。图本身的 `id` 仍是这张子图的标识。
 
 ### Resource
 
@@ -224,41 +208,29 @@ Inline Graph：
 }
 ```
 
-Resource 是可接收普通 input 的 Actor 形态。LLM Resource 的 `provider`、`addr`、`model`、`apiKey`、`version`、`stream`、`autoBase64`、`prompt`、`cacheTTL` 可以写在 config 里作为默认值。键不存在或显式 nil 都是没传，用 config。键存在且值不是 nil 时用输入。`extraHeader` 和 `betaFlags` 是 config。nil 表示没写，不注入。非 nil 的空对象或空数组是写下的值。键不存在或显式 nil 用非 nil 字段。键存在且值不是 nil 时用输入。它们在构造客户端时使用。`betaFlags` 只用于 Anthropic。`llmSlot` 指向这次运行的 slot 里的一项，类型是 `spec.LLMGetter`。它的优先级最低，只在合并后的 provider 为空白时使用。Load 读取这项一次并保留这个函数。项不存在、值是别的类型或函数是 nil 时 Load 失败。每次调用执行保留的函数，得到这次的 `spec.LLM`。返回 nil 是这次调用的节点错误。provider 不是空白时按输入构造客户端，返回的函数交出这个客户端，不读 slot。`llmSlot` 不能为空。provider 的 config 和输入优先于它。`Load` 成功后把 input 保存到 frame-local checkpoint state，把实际资源放入非持久化 frame-local Slot，并输出实现返回的 key 字段。resume 后 Slot 缺失时，`Spirit.GetResource` 使用保存的 input 重建资源；同 frame/key 的并发获取只执行一次 Load。Resource 可作为 dock，也可封装进 Component。
+Resource 是可接收普通 input 的 Actor 形态。LLM Resource 的 `provider`、`addr`、`model`、`apiKey`、`version`、`stream`、`autoBase64`、`prompt`、`cacheTTL` 可以写在 config 里作为默认值。键不存在或显式 nil 都是没传，用 config。键存在且值不是 nil 时用输入。`extraHeader` 和 `betaFlags` 是 config。nil 表示没写，不注入。非 nil 的空对象或空数组是写下的值。键不存在或显式 nil 用非 nil 字段。键存在且值不是 nil 时用输入。它们在构造客户端时使用。`betaFlags` 只用于 Anthropic。`Load` 成功后把 input 保存到 frame-local checkpoint state，把实际资源放入非持久化 frame-local Slot，并输出实现返回的 key 字段。resume 后 Slot 缺失时，`Spirit.GetResource` 使用保存的 input 重建资源；同 frame/key 的并发获取只执行一次 Load。Resource 可作为 dock，也可封装进 Component。
 
 ### Component
 
-```json
-{
-  "name": "compact",
-  "component": {
-    "id": "ContextCompactor",
-    "config": {}
-  }
-}
-```
-
-内联 Component：
+组件节点的值就是这份组件：
 
 ```json
 {
   "name": "compact",
   "component": {
-    "inline": {
-      "root": "gate",
-      "nodes": [
-        {
-          "name": "gate",
-          "actor": {"id": "Pass"},
-          "options": {"dock": true}
-        }
-      ]
-    }
+    "root": "gate",
+    "nodes": [
+      {
+        "name": "gate",
+        "actor": {"id": "Pass"},
+        "options": {"dock": true}
+      }
+    ]
   }
 }
 ```
 
-`id` 与 `inline` 必须且只能设置一个。`inline` 不接受 `config`。`root` 必须是这份正文里的 dock 节点。`nodes` 与图里的节点相同，可以再包含组件。`asyncBook` 可以不写，规则与图相同。
+组件节点只写这份组件。`root` 必须是这份正文里的 dock 节点。`nodes` 与图里的节点相同，可以再包含组件。`asyncBook` 可以不写，规则与图相同。
 
 Component 在当前 Builder 中展开，不创建子 runtime。Component root 是公开 dock，内部节点保持隐藏；Component 节点不能配置 `options`，也不能作为 Graph exit。
 

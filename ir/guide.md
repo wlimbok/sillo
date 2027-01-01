@@ -12,8 +12,6 @@ IR describes only how the graph is built. It does not describe Launch-time `Slot
 compiler := ir.New()
 compiler.RegisterActor(definition, factory)
 compiler.RegisterRouter(definition, factory)
-compiler.RegisterGraph(definition, factory)
-compiler.RegisterComponent(definition, factory)
 
 graph, err := compiler.Compile(spec)
 ```
@@ -176,35 +174,21 @@ A Router is an independent graph node. Router input is formed by upstream keymap
 
 ### Graph
 
-Inline Graph:
+A graph node is the graph itself:
 
 ```json
 {
   "name": "subflow",
   "graph": {
-    "inline": {
-      "entry": "start",
-      "exit": "finish",
-      "contract": {},
-      "nodes": []
-    }
+    "entry": "start",
+    "exit": "finish",
+    "contract": {},
+    "nodes": []
   }
 }
 ```
 
-Registered Graph:
-
-```json
-{
-  "name": "agent",
-  "graph": {
-    "id": "AgentGraph",
-    "config": {}
-  }
-}
-```
-
-Exactly one of `id` and `inline` must be set. A registered Graph is looked up in `Catalog.Graphs` and uses `graph.GraphFactory` to build an isolated subgraph for each call.
+A graph node is only that graph. It has no outer `id` or `config`. The graph's own `id` still names that subgraph.
 
 ### Resource
 
@@ -224,41 +208,29 @@ Exactly one of `id` and `inline` must be set. A registered Graph is looked up in
 }
 ```
 
-A Resource is an Actor form that can receive ordinary input. An LLM Resource can store `provider`, `addr`, `model`, `apiKey`, `version`, `stream`, `autoBase64`, `prompt`, and `cacheTTL` in config as defaults. A missing key and an explicit nil both count as omitted and use that config value. A present non-nil value uses the input. `extraHeader` and `betaFlags` are config. A nil field is unset and is not injected. A non-nil empty object or empty array is a written value. A missing key and an explicit nil use a non-nil field. A present non-nil value uses the input. They are used while building the client. `betaFlags` applies only to Anthropic. `llmSlot` names one entry in the run slot. That entry is a `spec.LLMGetter`, and it is the fallback used only when the merged provider is blank. Load reads that entry once and keeps the function. Load fails when the entry is missing, the value is another type, or the function is nil. Each call runs the kept function and uses the `spec.LLM` it returns. A nil model is a node error on that call. A non-blank provider builds the client once, and that function returns the client without reading the slot. `llmSlot` cannot be empty. Provider config and inputs win over it. After `Load` succeeds, the input is stored in frame-local checkpoint state, the actual resource is placed in the non-persistent frame-local Slot, and the key field returned by the implementation is output. After resume, if the Slot is missing, `Spirit.GetResource` rebuilds the resource from the stored input. Concurrent gets of the same frame and key run Load only once. A Resource can be a dock, and it can be wrapped in a Component.
+A Resource is an Actor form that can receive ordinary input. An LLM Resource can store `provider`, `addr`, `model`, `apiKey`, `version`, `stream`, `autoBase64`, `prompt`, and `cacheTTL` in config as defaults. A missing key and an explicit nil both count as omitted and use that config value. A present non-nil value uses the input. `extraHeader` and `betaFlags` are config. A nil field is unset and is not injected. A non-nil empty object or empty array is a written value. A missing key and an explicit nil use a non-nil field. A present non-nil value uses the input. They are used while building the client. `betaFlags` applies only to Anthropic. After `Load` succeeds, the input is stored in frame-local checkpoint state, the actual resource is placed in the non-persistent frame-local Slot, and the key field returned by the implementation is output. After resume, if the Slot is missing, `Spirit.GetResource` rebuilds the resource from the stored input. Concurrent gets of the same frame and key run Load only once. A Resource can be a dock, and it can be wrapped in a Component.
 
 ### Component
 
-```json
-{
-  "name": "compact",
-  "component": {
-    "id": "ContextCompactor",
-    "config": {}
-  }
-}
-```
-
-Inline Component:
+A component node is the component itself:
 
 ```json
 {
   "name": "compact",
   "component": {
-    "inline": {
-      "root": "gate",
-      "nodes": [
-        {
-          "name": "gate",
-          "actor": {"id": "Pass"},
-          "options": {"dock": true}
-        }
-      ]
-    }
+    "root": "gate",
+    "nodes": [
+      {
+        "name": "gate",
+        "actor": {"id": "Pass"},
+        "options": {"dock": true}
+      }
+    ]
   }
 }
 ```
 
-Exactly one of `id` and `inline` must be set. `inline` does not accept `config`. `root` must name a dock node in this body. `nodes` are the same kind of nodes a graph uses, and may contain components. `asyncBook` may be omitted and follows the graph rules.
+A component node is only that component. `root` must name a dock node in this body. `nodes` are the same kind of nodes a graph uses, and may contain components. `asyncBook` may be omitted and follows the graph rules.
 
 A Component is expanded in the current Builder. It does not create a nested runtime. The Component root is a public dock, and its inner nodes stay hidden. A Component node cannot configure `options`, and it cannot be the Graph exit.
 

@@ -7,9 +7,8 @@ import (
 
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/graph"
-	"github.com/wlimbok/sillo/internal/jsonschema"
-	"github.com/wlimbok/sillo/objects"
 	"github.com/wlimbok/sillo/ir"
+	"github.com/wlimbok/sillo/objects"
 )
 
 func TestBuiltinCatalogLoadsCurrentDefinitions(t *testing.T) {
@@ -32,14 +31,11 @@ func TestBuiltinCatalogLoadsCurrentDefinitions(t *testing.T) {
 			t.Fatalf("invalid router definition %s: %#v", id, definition)
 		}
 	}
-	for _, id := range []string{"LLM", "Tools", "ToolDefs"} {
+	for _, id := range []string{"LLM"} {
 		definition, exists := catalog.Resources[id]
 		if !exists || definition.Id != id || definition.ConfigSchema == nil {
 			t.Fatalf("missing resource definition %s: %#v", id, definition)
 		}
-	}
-	if len(catalog.Graphs) != 0 || len(catalog.Components) != 0 {
-		t.Fatalf("unexpected unregistered builtin definitions: graphs=%#v components=%#v", catalog.Graphs, catalog.Components)
 	}
 }
 
@@ -241,196 +237,9 @@ func TestBuiltinCompilerUsesToolCallerConfigToolCall(t *testing.T) {
 	}
 }
 
-func TestBuiltinCompilerUsesToolsSlot(t *testing.T) {
-	part := ir.TypeDefinition{Type: "ai.Part"}
-	compileTools := func(config map[string]any) error {
-		_, err := ir.NewBuiltin().Compile(ir.Spec{
-			Entry: "caller",
-			Exit:  "caller",
-			Contract: ir.ContractDefinition{
-				Inputs: map[string]ir.FieldDefinition{
-					"toolCall": {TypeDefinition: ir.TypeDefinition{Type: "ai.ToolCall"}, Required: true},
-				},
-				Outputs: map[string]ir.FieldDefinition{
-					"parts": {TypeDefinition: ir.TypeDefinition{Type: ir.TypeArray, Element: &part}, Required: true},
-				},
-			},
-			Nodes: []ir.NodeSpec{
-				{
-					Name:     "tools",
-					Resource: &ir.ResourceSpec{Id: "Tools", Config: config},
-					Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-						"caller": {"toolKey": "toolKey"},
-					}},
-				},
-				{Name: "caller", Actor: &ir.ActorSpec{Id: "ToolCaller"}},
-			},
-		})
-		return err
-	}
-	if err := compileTools(map[string]any{"toolsSlot": "tools"}); err != nil {
-		t.Fatalf("compile Tools: %v", err)
-	}
-	compiled, err := ir.NewBuiltin().Compile(ir.Spec{
-		Entry: "caller",
-		Exit:  "caller",
-		Contract: ir.ContractDefinition{
-			Inputs: map[string]ir.FieldDefinition{
-				"toolCall": {TypeDefinition: ir.TypeDefinition{Type: "ai.ToolCall"}, Required: true},
-			},
-			Outputs: map[string]ir.FieldDefinition{
-				"parts": {TypeDefinition: ir.TypeDefinition{Type: ir.TypeArray, Element: &part}, Required: true},
-			},
-		},
-		Nodes: []ir.NodeSpec{
-			{
-				Name:     "tools",
-				Resource: &ir.ResourceSpec{Id: "Tools", Config: map[string]any{"toolsSlot": "tools"}},
-				Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-					"caller": {"toolKey": "toolKey"},
-				}},
-			},
-			{Name: "caller", Actor: &ir.ActorSpec{Id: "ToolCaller"}},
-		},
-	})
-	if err != nil {
-		t.Fatalf("compile Tools launch: %v", err)
-	}
-	batch := map[string]spec.Tool{"lookup": slotTool{content: "from-slot"}}
-	batchLookup := spec.ToolsGetter(func() map[string]spec.Tool { return batch })
-	parts, errorMessage := launchSlotTool(t, compiled, spec.ToolCall{Id: "call-1", Name: "lookup", Arguments: `{}`}, map[string]any{"tools": batchLookup})
-	if errorMessage != "" {
-		t.Fatalf("slot tool: %s", errorMessage)
-	}
-	if len(parts) != 1 || parts[0].Content != "from-slot" || parts[0].ToolCall.Id != "call-1" {
-		t.Fatalf("slot tool: %#v", parts)
-	}
-	batch["lookup"] = slotTool{content: "later"}
-	parts, errorMessage = launchSlotTool(t, compiled, spec.ToolCall{Id: "call-2", Name: "lookup", Arguments: `{}`}, map[string]any{"tools": batchLookup})
-	if errorMessage != "" {
-		t.Fatalf("later slot tool: %s", errorMessage)
-	}
-	if len(parts) != 1 || parts[0].Content != "later" {
-		t.Fatalf("later slot tool: %#v", parts)
-	}
-	parts, errorMessage = launchSlotTool(t, compiled, spec.ToolCall{Id: "call-3", Name: "missing", Arguments: `{}`}, map[string]any{"tools": batchLookup})
-	if errorMessage != "" {
-		t.Fatalf("missing name: %s", errorMessage)
-	}
-	if len(parts) != 1 || parts[0].Content != "err : tool not found" {
-		t.Fatalf("missing name: %#v", parts)
-	}
-	_, errorMessage = launchSlotTool(t, compiled, spec.ToolCall{Id: "call-4", Name: "lookup", Arguments: `{}`}, map[string]any{"tools": "nope"})
-	if errorMessage == "" || !strings.Contains(errorMessage, "spec.ToolsGetter") {
-		t.Fatalf("wrong slot type: %q", errorMessage)
-	}
-	if err := compileTools(nil); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("empty toolsSlot: %v", err)
-	}
-	if err := compileTools(map[string]any{"toolsSlot": ""}); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("blank toolsSlot: %v", err)
-	}
-	if err := compileTools(map[string]any{"toolsSlot": "tools", "extra": true}); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("unknown config: %v", err)
-	}
-}
-
-func TestBuiltinCompilerBuildsToolDefsResource(t *testing.T) {
-	compileToolDefs := func(config map[string]any) error {
-		_, err := ir.NewBuiltin().Compile(ir.Spec{
-			Entry: "defs",
-			Exit:  "defs",
-			Contract: ir.ContractDefinition{Outputs: map[string]ir.FieldDefinition{
-				"toolDefsKey": requiredField(ir.TypeString),
-			}},
-			Nodes: []ir.NodeSpec{{
-				Name:     "defs",
-				Resource: &ir.ResourceSpec{Id: "ToolDefs", Config: config},
-			}},
-		})
-		return err
-	}
-	if err := compileToolDefs(map[string]any{"toolsSlot": "tools"}); err != nil {
-		t.Fatalf("compile ToolDefs: %v", err)
-	}
-	compiled, err := ir.NewBuiltin().Compile(ir.Spec{
-		Entry: "defs",
-		Exit:  "defs",
-		Contract: ir.ContractDefinition{Outputs: map[string]ir.FieldDefinition{
-			"toolDefsKey": requiredField(ir.TypeString),
-		}},
-		Nodes: []ir.NodeSpec{{
-			Name:     "defs",
-			Resource: &ir.ResourceSpec{Id: "ToolDefs", Config: map[string]any{"toolsSlot": "tools"}},
-		}},
-	})
-	if err != nil {
-		t.Fatalf("compile ToolDefs launch: %v", err)
-	}
-	var key string
-	var errorMessage string
-	_ = compiled.Launch(graph.Config{Slot: map[string]any{
-		"tools": spec.ToolsGetter(func() map[string]spec.Tool { return nil }),
-	}}).Range(func(event graph.Event) {
-		switch event.Name {
-		case graph.EndEvent:
-			output := objects.ValueTo[map[string]*objects.Value](event.Data["output"])
-			key = objects.ValueTo[string](output["toolDefsKey"])
-		case graph.NodeErrEvent:
-			for _, value := range event.Data {
-				failure := objects.ValueTo[map[string]*objects.Value](value)
-				errorMessage = objects.ValueTo[string](failure["message"])
-			}
-		}
-	})
-	if errorMessage != "" {
-		t.Fatalf("ToolDefs resource: %s", errorMessage)
-	}
-	if key != "defs" {
-		t.Fatalf("unexpected ToolDefs resource key: %q", key)
-	}
-	if err := compileToolDefs(nil); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("empty toolsSlot: %v", err)
-	}
-	if err := compileToolDefs(map[string]any{"toolsSlot": ""}); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("blank toolsSlot: %v", err)
-	}
-	if err := compileToolDefs(map[string]any{"toolsSlot": "tools", "extra": true}); err == nil || !strings.Contains(err.Error(), "toolsSlot") {
-		t.Fatalf("unknown config: %v", err)
-	}
-}
-
-func TestBuiltinCompilerUsesLLMSlot(t *testing.T) {
+func TestBuiltinCompilerRejectsLLMSlot(t *testing.T) {
 	messageType := ir.TypeDefinition{Type: "ai.Message"}
-	compileLLM := func(config map[string]any) error {
-		_, err := ir.NewBuiltin().Compile(ir.Spec{
-			Entry: "caller",
-			Exit:  "caller",
-			Contract: ir.ContractDefinition{
-				Inputs: map[string]ir.FieldDefinition{
-					"messages": {TypeDefinition: ir.TypeDefinition{Type: ir.TypeArray, Element: &messageType}, Required: true},
-				},
-				Outputs: map[string]ir.FieldDefinition{
-					"message": {TypeDefinition: messageType, Required: true},
-				},
-			},
-			Nodes: []ir.NodeSpec{
-				{
-					Name:     "llm",
-					Resource: &ir.ResourceSpec{Id: "LLM", Config: config},
-					Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-						"caller": {"llmKey": "llmKey"},
-					}},
-				},
-				{Name: "caller", Actor: &ir.ActorSpec{Id: "LLMCaller", Config: map[string]any{"model": "cover"}}},
-			},
-		})
-		return err
-	}
-	if err := compileLLM(map[string]any{"llmSlot": "model"}); err != nil {
-		t.Fatalf("compile LLM slot: %v", err)
-	}
-	compiled, err := ir.NewBuiltin().Compile(ir.Spec{
+	_, err := ir.NewBuiltin().Compile(ir.Spec{
 		Entry: "caller",
 		Exit:  "caller",
 		Contract: ir.ContractDefinition{
@@ -445,82 +254,12 @@ func TestBuiltinCompilerUsesLLMSlot(t *testing.T) {
 			{
 				Name:     "llm",
 				Resource: &ir.ResourceSpec{Id: "LLM", Config: map[string]any{"llmSlot": "model"}},
-				Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-					"caller": {"llmKey": "llmKey"},
-				}},
 			},
-			{Name: "caller", Actor: &ir.ActorSpec{Id: "LLMCaller", Config: map[string]any{"model": "cover"}}},
+			{Name: "caller", Actor: &ir.ActorSpec{Id: "LLMCaller"}},
 		},
 	})
-	if err != nil {
-		t.Fatalf("compile LLM slot launch: %v", err)
-	}
-	model := &irSlotLLM{content: "from-slot"}
-	modelLookup := spec.LLMGetter(func() spec.LLM { return model })
-	messages := []spec.Message{{
-		Id: "user", Role: spec.RoleUser,
-		Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: "hello"}},
-	}}
-	message, errorMessage := launchSlotLLM(t, compiled, messages, map[string]any{"model": modelLookup})
-	if errorMessage != "" {
-		t.Fatalf("slot model: %s", errorMessage)
-	}
-	if len(message.Parts) != 1 || message.Parts[0].Content != "from-slot:cover" {
-		t.Fatalf("slot model: %#v", message)
-	}
-	if model.model != "" {
-		t.Fatalf("overlay wrote back: %q", model.model)
-	}
-	model.content = "later"
-	message, errorMessage = launchSlotLLM(t, compiled, messages, map[string]any{"model": modelLookup})
-	if errorMessage != "" {
-		t.Fatalf("later slot model: %s", errorMessage)
-	}
-	if len(message.Parts) != 1 || message.Parts[0].Content != "later:cover" {
-		t.Fatalf("later slot model: %#v", message)
-	}
-	_, errorMessage = launchSlotLLM(t, compiled, messages, map[string]any{"model": "nope"})
-	if errorMessage == "" || !strings.Contains(errorMessage, "spec.LLMGetter") {
-		t.Fatalf("wrong slot type: %q", errorMessage)
-	}
-	if err := compileLLM(map[string]any{"llmSlot": ""}); err == nil || !strings.Contains(err.Error(), "llmSlot") {
-		t.Fatalf("blank llmSlot: %v", err)
-	}
-	providerCompiled, err := ir.NewBuiltin().Compile(ir.Spec{
-		Entry: "caller",
-		Exit:  "caller",
-		Contract: ir.ContractDefinition{
-			Inputs: map[string]ir.FieldDefinition{
-				"messages": {TypeDefinition: ir.TypeDefinition{Type: ir.TypeArray, Element: &messageType}, Required: true},
-			},
-			Outputs: map[string]ir.FieldDefinition{
-				"message": {TypeDefinition: messageType, Required: true},
-			},
-		},
-		Nodes: []ir.NodeSpec{
-			{
-				Name: "llm",
-				Resource: &ir.ResourceSpec{Id: "LLM", Config: map[string]any{
-					"llmSlot":  "model",
-					"provider": "nope",
-					"addr":     "https://example",
-				}},
-				Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-					"caller": {"llmKey": "llmKey"},
-				}},
-			},
-			{Name: "caller", Actor: &ir.ActorSpec{Id: "LLMCaller", Config: map[string]any{"model": "cover"}}},
-		},
-	})
-	if err != nil {
-		t.Fatalf("compile provider over slot: %v", err)
-	}
-	_, errorMessage = launchSlotLLM(t, providerCompiled, messages, map[string]any{"model": model})
-	if errorMessage == "" || !strings.Contains(errorMessage, "unsupported LLM provider") {
-		t.Fatalf("provider did not win: %q", errorMessage)
-	}
-	if err := compileLLM(map[string]any{"nope": true}); err == nil || !strings.Contains(err.Error(), "unknown key") {
-		t.Fatalf("unknown config: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "unknown key") {
+		t.Fatalf("llmSlot: %v", err)
 	}
 	if _, err := ir.NewBuiltin().Compile(ir.Spec{
 		Entry: "caller",
@@ -534,105 +273,26 @@ func TestBuiltinCompilerUsesLLMSlot(t *testing.T) {
 			},
 		},
 		Nodes: []ir.NodeSpec{
-			{
-				Name:     "llm",
-				Resource: &ir.ResourceSpec{Id: "LLM"},
-				Options: &ir.NodeOptionsSpec{Keymaps: map[string]map[string]string{
-					"caller": {"llmKey": "llmKey"},
-				}},
-			},
+			{Name: "llm", Resource: &ir.ResourceSpec{Id: "LLM"}},
 			{Name: "caller", Actor: &ir.ActorSpec{Id: "LLMCaller", Config: map[string]any{"toolDefsKey": "defs"}}},
 		},
 	}); err != nil {
 		t.Fatalf("toolDefsKey config: %v", err)
 	}
-}
-
-type irSlotLLM struct {
-	content string
-	model   string
-}
-
-func (llm irSlotLLM) Call(context.Context, []spec.Message, spec.StreamEmitter) (spec.Message, spec.Usage, map[string]any, error) {
-	return spec.Message{
-		Id: "reply", Role: spec.RoleAssistant,
-		Parts: []spec.Part{{Type: spec.TextMessage, Status: spec.StatusCompleted, Content: llm.content + ":" + llm.model}},
-	}, spec.Usage{}, nil, nil
-}
-
-func (llm irSlotLLM) WithTools([]spec.ToolDef) spec.LLM    { return llm }
-func (llm irSlotLLM) WithPrompt(string) spec.LLM           { return llm }
-func (llm irSlotLLM) WithModel(model string) spec.LLM      { llm.model = model; return llm }
-func (llm irSlotLLM) WithStream(bool) spec.LLM             { return llm }
-func (llm irSlotLLM) WithFormat(jsonschema.Value) spec.LLM { return llm }
-func (llm irSlotLLM) WithMaxTokens(*int) spec.LLM          { return llm }
-func (llm irSlotLLM) WithTopP(*float64) spec.LLM           { return llm }
-func (llm irSlotLLM) WithTemperature(*float64) spec.LLM    { return llm }
-func (llm irSlotLLM) Tools() []spec.ToolDef                { return nil }
-func (llm irSlotLLM) Prompt() string                       { return "" }
-func (llm irSlotLLM) Model() string                        { return llm.model }
-func (llm irSlotLLM) Stream() bool                         { return false }
-func (llm irSlotLLM) Format() jsonschema.Value             { return nil }
-func (llm irSlotLLM) MaxTokens() *int                      { return nil }
-func (llm irSlotLLM) TopP() *float64                       { return nil }
-func (llm irSlotLLM) Temperature() *float64                { return nil }
-
-func launchSlotLLM(t *testing.T, compiled *graph.Graph, messages []spec.Message, slot map[string]any) (spec.Message, string) {
-	t.Helper()
-	var output map[string]*objects.Value
-	var errorMessage string
-	_ = compiled.Launch(graph.Config{
-		Input: map[string]*objects.Value{"messages": objects.NewValue(messages)},
-		Slot:  slot,
-	}).Range(func(event graph.Event) {
-		switch event.Name {
-		case graph.EndEvent:
-			output = objects.ValueTo[map[string]*objects.Value](event.Data["output"])
-		case graph.NodeErrEvent:
-			for _, value := range event.Data {
-				failure := objects.ValueTo[map[string]*objects.Value](value)
-				errorMessage = objects.ValueTo[string](failure["message"])
-			}
-		}
-	})
-	if errorMessage != "" {
-		return spec.Message{}, errorMessage
+	if _, err := ir.NewBuiltin().Compile(ir.Spec{
+		Entry: "tools",
+		Exit:  "tools",
+		Nodes: []ir.NodeSpec{{Name: "tools", Resource: &ir.ResourceSpec{Id: "Tools"}}},
+	}); err == nil || !strings.Contains(err.Error(), "unknown resource") {
+		t.Fatalf("Tools: %v", err)
 	}
-	return objects.ValueTo[spec.Message](output["message"]), ""
-}
-
-type slotTool struct {
-	content string
-}
-
-func (slotTool) Def() spec.ToolDef { return spec.ToolDef{} }
-
-func (tool slotTool) Call(context.Context, string) []spec.Part {
-	return []spec.Part{{Type: spec.TextMessage, Content: tool.content}}
-}
-
-func launchSlotTool(t *testing.T, compiled *graph.Graph, call spec.ToolCall, slot map[string]any) ([]spec.Part, string) {
-	t.Helper()
-	var output map[string]*objects.Value
-	var errorMessage string
-	_ = compiled.Launch(graph.Config{
-		Input: map[string]*objects.Value{"toolCall": objects.NewValue(call)},
-		Slot:  slot,
-	}).Range(func(event graph.Event) {
-		switch event.Name {
-		case graph.EndEvent:
-			output = objects.ValueTo[map[string]*objects.Value](event.Data["output"])
-		case graph.NodeErrEvent:
-			for _, value := range event.Data {
-				failure := objects.ValueTo[map[string]*objects.Value](value)
-				errorMessage = objects.ValueTo[string](failure["message"])
-			}
-		}
-	})
-	if errorMessage != "" {
-		return nil, errorMessage
+	if _, err := ir.NewBuiltin().Compile(ir.Spec{
+		Entry: "defs",
+		Exit:  "defs",
+		Nodes: []ir.NodeSpec{{Name: "defs", Resource: &ir.ResourceSpec{Id: "ToolDefs"}}},
+	}); err == nil || !strings.Contains(err.Error(), "unknown resource") {
+		t.Fatalf("ToolDefs: %v", err)
 	}
-	return objects.ValueTo[[]spec.Part](output["parts"]), ""
 }
 
 func TestBuiltinCompilerBuildsRouter(t *testing.T) {

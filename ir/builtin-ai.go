@@ -1,9 +1,6 @@
 package ir
 
 import (
-	"fmt"
-	"maps"
-
 	"github.com/wlimbok/sillo/ai/spec"
 	"github.com/wlimbok/sillo/builtin/ai"
 	"github.com/wlimbok/sillo/graph"
@@ -49,78 +46,7 @@ func registerAIBuiltins(compiler *Compiler) {
 	registerActor[ai.WebFetchToolDef](compiler, "WebFetchToolDef", allow("name"))
 	registerActor[ai.SpawnAgentToolDef](compiler, "SpawnAgentToolDef", allow("name"))
 	compiler.RegisterResource(builtinResourceDefinitions["LLM"], func(resourceSpec ResourceSpec) (graph.Resource, error) {
-		config := maps.Clone(resourceSpec.Config)
-		var slotKey string
-		if raw, ok := config["llmSlot"]; ok {
-			slot, err := utils.ConvertByJSON[struct {
-				LLMSlot string `json:"llmSlot"`
-			}](map[string]any{"llmSlot": raw})
-			if err != nil {
-				return nil, err
-			}
-			if slot.LLMSlot == "" {
-				return nil, fmt.Errorf("resource %s requires non-empty llmSlot", resourceSpec.Id)
-			}
-			slotKey = slot.LLMSlot
-			delete(config, "llmSlot")
-		}
-		resource, err := decodeConfig[ai.LLM]("LLM", config, allow("provider", "addr", "apiKey", "version", "autoBase64", "cacheTTL", "extraHeader", "betaFlags"))
-		if err != nil {
-			return nil, err
-		}
-		if slotKey != "" {
-			resource.Spare = func(slot map[string]any) spec.LLMGetter {
-				llm, _ := slot[slotKey].(spec.LLMGetter)
-				return llm
-			}
-		}
-		return resource, nil
-	})
-	compiler.RegisterResource(builtinResourceDefinitions["Tools"], func(resourceSpec ResourceSpec) (graph.Resource, error) {
-		if err := utils.RejectUnknownKeysMap(resourceSpec.Config,
-			"Tools config only accepts 'toolsSlot' keys",
-			"toolsSlot"); err != nil {
-			return nil, err
-		}
-		config, err := utils.ConvertByJSON[struct {
-			ToolsSlot string `json:"toolsSlot"`
-		}](resourceSpec.Config)
-		if err != nil {
-			return nil, err
-		}
-		if config.ToolsSlot == "" {
-			return nil, fmt.Errorf("resource %s requires non-empty toolsSlot", resourceSpec.Id)
-		}
-		slotKey := config.ToolsSlot
-		return ai.Tools{
-			Spare: func(slot map[string]any) spec.ToolsGetter {
-				tools, _ := slot[slotKey].(spec.ToolsGetter)
-				return tools
-			},
-		}, nil
-	})
-	compiler.RegisterResource(builtinResourceDefinitions["ToolDefs"], func(resourceSpec ResourceSpec) (graph.Resource, error) {
-		if err := utils.RejectUnknownKeysMap(resourceSpec.Config,
-			"ToolDefs config only accepts 'toolsSlot' keys",
-			"toolsSlot"); err != nil {
-			return nil, err
-		}
-		config, err := utils.ConvertByJSON[struct {
-			ToolsSlot string `json:"toolsSlot"`
-		}](resourceSpec.Config)
-		if err != nil {
-			return nil, err
-		}
-		if config.ToolsSlot == "" {
-			return nil, fmt.Errorf("resource %s requires non-empty toolsSlot", resourceSpec.Id)
-		}
-		slotKey := config.ToolsSlot
-		return ai.ToolDefs{
-			Spare: func(slot map[string]any) spec.ToolsGetter {
-				tools, _ := slot[slotKey].(spec.ToolsGetter)
-				return tools
-			},
-		}, nil
+		return decodeConfig[ai.LLM]("LLM", resourceSpec.Config, allow("provider", "addr", "apiKey", "version", "autoBase64", "cacheTTL", "extraHeader", "betaFlags"))
 	})
 
 	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "eventName", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "tools", "allowedTools"))

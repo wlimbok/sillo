@@ -267,18 +267,18 @@ func ValidateWithCatalog(spec Spec, catalog Catalog) error {
 			return err
 		}
 		contracts[node.Name] = contract
-		if node.Graph != nil && node.Graph.Inline != nil {
+		if node.Graph != nil {
 			// 内部边按外层已经替换过的契约检查，$T 不再留在子图输入和输出上。
 			// Internal edges use the contract already substituted from the outer type arguments. $T does not remain on the subgraph inputs or outputs.
-			inline := *node.Graph.Inline
-			inline.Contract = contract
-			if err := ValidateWithCatalog(inline, catalog); err != nil {
-				return fmt.Errorf("invalid inline graph %s: %w", node.Name, err)
+			nested := *node.Graph
+			nested.Contract = contract
+			if err := ValidateWithCatalog(nested, catalog); err != nil {
+				return fmt.Errorf("invalid graph %s: %w", node.Name, err)
 			}
 		}
-		if node.Component != nil && node.Component.Inline != nil {
-			if err := validateInlineComponentCatalog(*node.Component.Inline, catalog); err != nil {
-				return fmt.Errorf("invalid inline component %s: %w", node.Name, err)
+		if node.Component != nil {
+			if err := validateInlineComponentCatalog(*node.Component, catalog); err != nil {
+				return fmt.Errorf("invalid component %s: %w", node.Name, err)
 			}
 		}
 	}
@@ -457,21 +457,10 @@ func validateNode(node NodeSpec, hasGraphRetry bool) error {
 		return validateJSONValue("router config", node.Router.Config)
 	}
 	if node.Graph != nil {
-		hasID := strings.TrimSpace(node.Graph.Id) != ""
-		hasInline := node.Graph.Inline != nil
-		if hasID == hasInline {
-			return fmt.Errorf("graph requires exactly one of id or inline")
+		if err := Validate(*node.Graph); err != nil {
+			return fmt.Errorf("invalid graph: %w", err)
 		}
-		if hasInline {
-			if len(node.Graph.Config) != 0 {
-				return fmt.Errorf("inline graph does not accept config")
-			}
-			if err := Validate(*node.Graph.Inline); err != nil {
-				return fmt.Errorf("invalid inline graph: %w", err)
-			}
-			return nil
-		}
-		return validateJSONValue("graph config", node.Graph.Config)
+		return nil
 	}
 	if node.Resource != nil {
 		if strings.TrimSpace(node.Resource.Id) == "" {
@@ -482,24 +471,13 @@ func validateNode(node NodeSpec, hasGraphRetry bool) error {
 	if node.Options != nil {
 		return fmt.Errorf("component does not accept node options")
 	}
-	hasID := strings.TrimSpace(node.Component.Id) != ""
-	hasInline := node.Component.Inline != nil
-	if hasID == hasInline {
-		return fmt.Errorf("component requires exactly one of id or inline")
+	if err := validateInlineComponent(*node.Component, hasGraphRetry); err != nil {
+		return fmt.Errorf("invalid component: %w", err)
 	}
-	if hasInline {
-		if len(node.Component.Config) != 0 {
-			return fmt.Errorf("inline component does not accept config")
-		}
-		if err := validateInlineComponent(*node.Component.Inline, hasGraphRetry); err != nil {
-			return fmt.Errorf("invalid inline component: %w", err)
-		}
-		return nil
-	}
-	return validateJSONValue("component config", node.Component.Config)
+	return nil
 }
 
-func validateInlineComponent(inline IslandSpec, hasGraphRetry bool) error {
+func validateInlineComponent(inline ComponentSpec, hasGraphRetry bool) error {
 	if strings.TrimSpace(inline.Root) == "" {
 		return fmt.Errorf("component root is required")
 	}
@@ -517,7 +495,7 @@ func validateInlineComponent(inline IslandSpec, hasGraphRetry bool) error {
 	return nil
 }
 
-func validateInlineComponentCatalog(inline IslandSpec, catalog Catalog) error {
+func validateInlineComponentCatalog(inline ComponentSpec, catalog Catalog) error {
 	contracts := make(map[string]ContractDefinition, len(inline.Nodes))
 	for _, node := range inline.Nodes {
 		contract, err := resolveNodeContract(node, catalog)
@@ -525,16 +503,16 @@ func validateInlineComponentCatalog(inline IslandSpec, catalog Catalog) error {
 			return err
 		}
 		contracts[node.Name] = contract
-		if node.Graph != nil && node.Graph.Inline != nil {
-			nested := *node.Graph.Inline
+		if node.Graph != nil {
+			nested := *node.Graph
 			nested.Contract = contract
 			if err := ValidateWithCatalog(nested, catalog); err != nil {
-				return fmt.Errorf("invalid inline graph %s: %w", node.Name, err)
+				return fmt.Errorf("invalid graph %s: %w", node.Name, err)
 			}
 		}
-		if node.Component != nil && node.Component.Inline != nil {
-			if err := validateInlineComponentCatalog(*node.Component.Inline, catalog); err != nil {
-				return fmt.Errorf("invalid inline component %s: %w", node.Name, err)
+		if node.Component != nil {
+			if err := validateInlineComponentCatalog(*node.Component, catalog); err != nil {
+				return fmt.Errorf("invalid component %s: %w", node.Name, err)
 			}
 		}
 	}
@@ -654,12 +632,6 @@ func validateCatalog(catalog Catalog) error {
 	if err := validateDefinitions("actor", catalog.Actors); err != nil {
 		return err
 	}
-	if err := validateDefinitions("graph", catalog.Graphs); err != nil {
-		return err
-	}
-	if err := validateDefinitions("component", catalog.Components); err != nil {
-		return err
-	}
 	if err := validateDefinitions("resource", catalog.Resources); err != nil {
 		return err
 	}
@@ -696,15 +668,7 @@ func resolveNodeContract(node NodeSpec, catalog Catalog) (ContractDefinition, er
 		}
 		contract = definition.Contract
 	case node.Graph != nil:
-		if node.Graph.Inline != nil {
-			contract = node.Graph.Inline.Contract
-		} else {
-			definition, exists := catalog.Graphs[node.Graph.Id]
-			if !exists {
-				return ContractDefinition{}, fmt.Errorf("node %s uses unknown graph: %s", node.Name, node.Graph.Id)
-			}
-			contract = definition.Contract
-		}
+		contract = node.Graph.Contract
 	case node.Resource != nil:
 		definition, exists := catalog.Resources[node.Resource.Id]
 		if !exists {
@@ -712,33 +676,25 @@ func resolveNodeContract(node NodeSpec, catalog Catalog) (ContractDefinition, er
 		}
 		contract = definition.Contract
 	case node.Component != nil:
-		if node.Component.Inline != nil {
-			// 组件对外就是 root。内联组件没有注册契约，外面连到它时按 root 的契约检查。
-			// The component's public face is its root. An inline component has no registered contract, so outside connections use the root contract.
-			var root NodeSpec
-			found := false
-			for _, inner := range node.Component.Inline.Nodes {
-				if inner.Name == node.Component.Inline.Root {
-					root = inner
-					found = true
-					break
-				}
+		// 组件对外就是 root。外面连到它时按 root 的契约检查。
+		// The component's public face is its root, so outside connections use the root contract.
+		var root NodeSpec
+		found := false
+		for _, inner := range node.Component.Nodes {
+			if inner.Name == node.Component.Root {
+				root = inner
+				found = true
+				break
 			}
-			if !found {
-				return ContractDefinition{}, fmt.Errorf("node %s component root not found: %s", node.Name, node.Component.Inline.Root)
-			}
-			resolved, err := resolveNodeContract(root, catalog)
-			if err != nil {
-				return ContractDefinition{}, err
-			}
-			contract = resolved
-		} else {
-			definition, exists := catalog.Components[node.Component.Id]
-			if !exists {
-				return ContractDefinition{}, fmt.Errorf("node %s uses unknown component: %s", node.Name, node.Component.Id)
-			}
-			contract = definition.Contract
 		}
+		if !found {
+			return ContractDefinition{}, fmt.Errorf("node %s component root not found: %s", node.Name, node.Component.Root)
+		}
+		resolved, err := resolveNodeContract(root, catalog)
+		if err != nil {
+			return ContractDefinition{}, err
+		}
+		contract = resolved
 	}
 	return mergeNodeContract(node.Name, contract, node.Contract)
 }

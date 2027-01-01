@@ -89,7 +89,7 @@ func TestValidateRejectsComponentOptions(t *testing.T) {
 		Entry: "component",
 		Exit:  "done",
 		Nodes: []ir.NodeSpec{
-			{Name: "component", Component: &ir.ComponentSpec{Id: "worker"}, Options: &ir.NodeOptionsSpec{Next: []string{"done"}}},
+			{Name: "component", Component: &ir.ComponentSpec{}, Options: &ir.NodeOptionsSpec{Next: []string{"done"}}},
 			{Name: "done", Actor: &ir.ActorSpec{Id: "Pass"}},
 		},
 	}
@@ -106,26 +106,16 @@ func TestValidateRejectsInlineComponentShape(t *testing.T) {
 		want string
 	}{
 		{
-			name: "both",
-			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Id: "worker", Inline: &ir.IslandSpec{Root: "gate", Nodes: []ir.NodeSpec{dock}}}},
-			want: "exactly one of id or inline",
-		},
-		{
-			name: "config",
-			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{Root: "gate", Nodes: []ir.NodeSpec{dock}}, Config: map[string]any{"k": "v"}}},
-			want: "does not accept config",
-		},
-		{
 			name: "root",
-			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{Root: "missing", Nodes: []ir.NodeSpec{dock}}}},
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Root: "missing", Nodes: []ir.NodeSpec{dock}}},
 			want: "component root not found",
 		},
 		{
 			name: "dock",
-			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{Inline: &ir.IslandSpec{
+			node: ir.NodeSpec{Name: "box", Component: &ir.ComponentSpec{
 				Root:  "gate",
 				Nodes: []ir.NodeSpec{{Name: "gate", Actor: &ir.ActorSpec{Id: "Pass"}}},
-			}}},
+			}},
 			want: "component root must be dock",
 		},
 	}

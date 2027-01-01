@@ -1176,7 +1176,7 @@
       "json"
     ],
     "title": "Parse JSON",
-    "description": "ParseJSON parses the string value as JSON. The result may be an object, array, string, number, boolean, or null.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt fails when value is not valid JSON, and the error includes the underlying parse reason. It does not wrap plain text as a string.\n\n可配合 StringifyJSON 使用。\nCan be used with StringifyJSON.",
+    "description": "ParseJSON parses the string value as JSON. The result may be an object, array, string, number, boolean, or null.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt fails when value is not valid JSON, and the error includes the underlying parse reason. It does not wrap plain text as a string.\n\nCan be used with StringifyJSON.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -1191,7 +1191,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "解析 JSON",
-        "/description": "ParseJSON 把字符串 value 按 JSON 解析，结果可以是对象、数组、字符串、数字、布尔或 null。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\nvalue 不是合法 JSON 时失败，错误会带上原始解析原因。它不会把普通文本包成字符串。\n\n可配合 StringifyJSON 使用。\nCan be used with StringifyJSON.",
+        "/description": "ParseJSON 把字符串 value 按 JSON 解析，结果可以是对象、数组、字符串、数字、布尔或 null。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\nvalue 不是合法 JSON 时失败，错误会带上原始解析原因。它不会把普通文本包成字符串。\n\n可配合 StringifyJSON 使用。",
         "/contract/outputs/result/description": "解析后的 JSON 值",
         "/contract/inputs/value/description": "JSON 字符串",
         "/configSchema/description": "没连上该输入时使用的值",
@@ -1954,7 +1954,7 @@
       "mail"
     ],
     "title": "Mail from object",
-    "description": "MailFromObject converts one JSON object to graph. Mail.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt fails when the object shape does not match a mail.\n\n可配合 PostMail 使用。\nCan be used with PostMail.",
+    "description": "MailFromObject converts one JSON object to graph.Mail.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt fails when the object shape does not match a mail.\n\nCan be used with PostMail.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -1969,7 +1969,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "对象转 Mail",
-        "/description": "MailFromObject 把一个 JSON 对象转成 graph.Mail。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n对象形状对不上邮件时失败。\n\n可配合 PostMail 使用。\nCan be used with PostMail.",
+        "/description": "MailFromObject 把一个 JSON 对象转成 graph.Mail。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n对象形状对不上邮件时失败。\n\n可配合 PostMail 使用。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/object/description": "包含 type 和 body 的 Mail 对象",
         "/contract/outputs/mail/description": "graph.Mail",
@@ -2000,7 +2000,7 @@
       "mail"
     ],
     "title": "Object from mail",
-    "description": "ObjectFromMail converts one graph. Mail to a JSON object.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt does not post the mail.",
+    "description": "ObjectFromMail converts one graph.Mail to a JSON object.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nIt does not post the mail.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -2045,7 +2045,7 @@
       "mail"
     ],
     "title": "Mails from objects",
-    "description": "MailsFromObjects converts an array of JSON objects to graph. Mail values.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nAny item with the wrong shape fails the whole node.",
+    "description": "MailsFromObjects converts an array of JSON objects to graph.Mail values.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nAny item with the wrong shape fails the whole node.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -2097,7 +2097,7 @@
       "mail"
     ],
     "title": "Objects from mails",
-    "description": "ObjectsFromMails converts graph. Mail values to JSON objects.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nThe conversion does not change the mail queue.",
+    "description": "ObjectsFromMails converts graph.Mail values to JSON objects.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default.\n\nThe conversion does not change the mail queue.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -2149,7 +2149,7 @@
       "mail"
     ],
     "title": "Post mail",
-    "description": "PostMail delivers mails to the running frame identified by frameId in the runtime identified by runId. An empty runId means the current runtime.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank frameId fails.\n\nmails must be an array of graph. Mail, and every item needs a non-empty type. It fails when the target runtime has been released, or the target frame does not exist or is not running.",
+    "description": "PostMail delivers mails to the running frame identified by frameId in the runtime identified by runId. An empty runId means the current runtime.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. A blank frameId fails.\n\nmails must be an array of graph.Mail, and every item needs a non-empty type. It fails when the target runtime has been released, or the target frame does not exist or is not running.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -2470,7 +2470,7 @@
       "mutex"
     ],
     "title": "Acquire mutex",
-    "description": "同名锁已被占用时，这次调度不会开始，任务留在待执行队列里，直到这把锁被放开。\n\nAcquireMutex takes a runtime lock before the node starts. key is required. A false frameLocal locks the whole run; true limits the lock to the current frame.\n\nThe node does not interpret its input. The output is the input.\n\nApart from the inputs named below, other inputs are named by their wires. The node cannot store a preset for each of them.\n\nkey, frameLocal are written on the node and are not passed through a wire.\n\n可配合 ReleaseMutex 使用。\nCan be used with ReleaseMutex.",
+    "description": "AcquireMutex takes a runtime lock before the node starts. key is required. A false frameLocal locks the whole run; true limits the lock to the current frame.\n\nThe node does not interpret its input. The output is the input.\n\nApart from the inputs named below, other inputs are named by their wires. The node cannot store a preset for each of them.\n\nkey, frameLocal are written on the node and are not passed through a wire.\n\nWhen that lock is already held, this scheduling step does not start and the task stays pending until that lock is released.\n\nCan be used with ReleaseMutex.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -2493,7 +2493,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "获取 mutex",
-        "/description": "AcquireMutex 在进入节点前取得一把运行时锁。key 必填。frameLocal 为 false 时锁属于整个 run，为 true 时只属于当前 frame。\n\n节点不解释输入，输出就是输入。\n\n除了下面点名的输入，其余输入叫什么名字由连线决定，节点上不能为它们逐个准备默认值。\n\nWhen that lock is already held, this scheduling step does not start and the task stays pending until that lock is released.\n\nkey、frameLocal 写在节点上，不通过连线传入。\n\n可配合 ReleaseMutex 使用。\nCan be used with ReleaseMutex.",
+        "/description": "AcquireMutex 在进入节点前取得一把运行时锁。key 必填。frameLocal 为 false 时锁属于整个 run，为 true 时只属于当前 frame。\n\n节点不解释输入，输出就是输入。\n\n除了下面点名的输入，其余输入叫什么名字由连线决定，节点上不能为它们逐个准备默认值。\n\nkey、frameLocal 写在节点上，不通过连线传入。\n\n同名锁已被占用时，这次调度不会开始，任务留在待执行队列里，直到这把锁被放开。\n\n可配合 ReleaseMutex 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/key/description": "mutex key",
         "/configSchema/properties/frameLocal/description": "使用 frame 级 mutex；默认 false 为 run 级 mutex"
@@ -2513,7 +2513,7 @@
       "mutex"
     ],
     "title": "Release mutex",
-    "description": "锁本来就不存在时也算放开成功。\n\nReleaseMutex releases the runtime lock named by key. frameLocal must match the acquire, or a different lock is released.\n\nThe node does not interpret its input. The output is the input.\n\nApart from the inputs named below, other inputs are named by their wires. The node cannot store a preset for each of them.\n\nkey, frameLocal are written on the node and are not passed through a wire.\n\n可配合 AcquireMutex 使用。\nCan be used with AcquireMutex.",
+    "description": "ReleaseMutex releases the runtime lock named by key. frameLocal must match the acquire, or a different lock is released.\n\nA lock that does not exist still counts as released. The node does not interpret its input. The output is the input.\n\nApart from the inputs named below, other inputs are named by their wires. The node cannot store a preset for each of them.\n\nkey, frameLocal are written on the node and are not passed through a wire.\n\nCan be used with AcquireMutex.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -2536,7 +2536,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "释放 mutex",
-        "/description": "ReleaseMutex 放开 key 对应的运行时锁。frameLocal 必须和获取时一致，否则放的是另一把锁。\n\n锁本来就不存在时也算放开成功。节点不解释输入，输出就是输入。\n\n除了下面点名的输入，其余输入叫什么名字由连线决定，节点上不能为它们逐个准备默认值。\n\nkey、frameLocal 写在节点上，不通过连线传入。\n\n可配合 AcquireMutex 使用。\nCan be used with AcquireMutex.",
+        "/description": "ReleaseMutex 放开 key 对应的运行时锁。frameLocal 必须和获取时一致，否则放的是另一把锁。\n\n锁本来就不存在时也算放开成功。节点不解释输入，输出就是输入。\n\n除了下面点名的输入，其余输入叫什么名字由连线决定，节点上不能为它们逐个准备默认值。\n\nkey、frameLocal 写在节点上，不通过连线传入。\n\n可配合 AcquireMutex 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/key/description": "mutex key",
         "/configSchema/properties/frameLocal/description": "使用 frame 级 mutex；默认 false 为 run 级 mutex"
@@ -7611,7 +7611,7 @@
     "id": "FieldsFromMessage",
     "category": ["ai", "message"],
     "title": "Fields from message",
-    "description": "FieldsFromMessage splits one message into id, role, and parts.\n\n可配合 MessageFromFields 使用。\nCan be used with MessageFromFields.",
+    "description": "FieldsFromMessage splits one message into id, role, and parts.\n\nCan be used with MessageFromFields.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -7623,7 +7623,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "拆开消息",
-        "/description": "FieldsFromMessage 把一条消息拆成 id、role 和 parts。\n\n可配合 MessageFromFields 使用。\nCan be used with MessageFromFields.",
+        "/description": "FieldsFromMessage 把一条消息拆成 id、role 和 parts。\n\n可配合 MessageFromFields 使用。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/message/description": "消息",
         "/contract/outputs/id/description": "消息 id",
@@ -8295,7 +8295,7 @@
       "tool"
     ],
     "title": "Tool results collector",
-    "description": "ToolResultsCollector reads the outputs of graph-tool Promises and collects them into one role=tool message.\n\n可配合 ToolRouter 使用。\nCan be used with ToolRouter.",
+    "description": "ToolResultsCollector reads the outputs of graph-tool Promises and collects them into one role=tool message.\n\nCan be used with ToolRouter.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -8310,7 +8310,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "工具结果收集器",
-        "/description": "ToolResultsCollector 读取图工具 Promise 的输出，收成一条 role 为 tool 的消息。\n\n可配合 ToolRouter 使用。\nCan be used with ToolRouter.",
+        "/description": "ToolResultsCollector 读取图工具 Promise 的输出，收成一条 role 为 tool 的消息。\n\n可配合 ToolRouter 使用。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/parts/description": "图工具调用段",
         "/contract/outputs/parts/description": "按调用顺序排好的结果段",
@@ -8343,7 +8343,7 @@
       "tool"
     ],
     "title": "Tavily search tool definition",
-    "description": "TavilySearchToolDef returns the Tavily search toolDef, describing query and topic.\n\nAn empty name uses the node name, so the graph does not need an extra constant.\n\nIt does not run a search. It only provides the definition.\n\nname is written on the node and are not passed through a wire.\n\n可配合 TavilySearch 使用。\nCan be used with TavilySearch.",
+    "description": "TavilySearchToolDef returns the Tavily search toolDef, describing query and topic.\n\nAn empty name uses the node name, so the graph does not need an extra constant.\n\nIt does not run a search. It only provides the definition.\n\nname is written on the node and are not passed through a wire.\n\nCan be used with TavilySearch.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -8358,7 +8358,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "Tavily 搜索工具定义",
-        "/description": "TavilySearchToolDef 返回 Tavily 搜索工具的 toolDef，描述 query 和 topic。\n\nname 为空时用节点名，这样图上不需要再接一条常量。\n\n它不执行搜索，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 TavilySearch 使用。\nCan be used with TavilySearch.",
+        "/description": "TavilySearchToolDef 返回 Tavily 搜索工具的 toolDef，描述 query 和 topic。\n\nname 为空时用节点名，这样图上不需要再接一条常量。\n\n它不执行搜索，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 TavilySearch 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -8382,7 +8382,7 @@
       "tool"
     ],
     "title": "Tavily search",
-    "description": "TavilySearch reads query and topic from arguments, sends them to Tavily search, and puts the hits in parts as one JSON array. A failed search leaves that text as the error.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. An empty apiKey is still placed on the request and usually fails authentication.\n\nThis is a real network call. arguments must be a JSON string that contains query.\n\n可配合 TavilySearchToolDef 使用。\nCan be used with TavilySearchToolDef.",
+    "description": "TavilySearch reads query and topic from arguments, sends them to Tavily search, and puts the hits in parts as one JSON array. A failed search leaves that text as the error.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nAn input that contains the field overrides it, and an explicit zero overrides a non-zero default. An empty apiKey is still placed on the request and usually fails authentication.\n\nThis is a real network call. arguments must be a JSON string that contains query.\n\nCan be used with TavilySearchToolDef.",
     "configSchema": {
       "type": "object",
       "description": "search values used when the same input is not connected",
@@ -8401,7 +8401,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "Tavily 搜索",
-        "/description": "TavilySearch 读取 arguments 里的 query 和 topic，交给 Tavily 搜索，把命中列表作为一段 JSON 数组放进 parts。搜索失败时，这段文本是错误。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空的 apiKey 也会被放进请求，通常会得到鉴权失败。\n\n这是真实的网络调用。arguments 必须是包含 query 的 JSON 字符串。\n\n可配合 TavilySearchToolDef 使用。\nCan be used with TavilySearchToolDef.",
+        "/description": "TavilySearch 读取 arguments 里的 query 和 topic，交给 Tavily 搜索，把命中列表作为一段 JSON 数组放进 parts。搜索失败时，这段文本是错误。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n空的 apiKey 也会被放进请求，通常会得到鉴权失败。\n\n这是真实的网络调用。arguments 必须是包含 query 的 JSON 字符串。\n\n可配合 TavilySearchToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的搜索参数",
         "/contract/inputs/apiKey/description": "Tavily API key",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
@@ -8597,7 +8597,7 @@
       "ai"
     ],
     "title": "Ask Jev",
-    "description": "Jev sends state and jev questions to System One.\n\nInput state, questions, and assets. questions is a jev.Questions. assets is a jev.Assets.\n\nOutput answers, model, and usage. answers is a jev.Answers.\n\nThe request always uses the official System One endpoint and jev-latest. apiKey and longContext are config defaults. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails. An empty apiKey omits Authorization, and the endpoint usually rejects the request. longContext true sends TypeSafe-Danger-Zone-Long-Context: true.\n\nstate, questions, and assets are config defaults, the same as apiKey. An omitted input or a nil value uses the field. A non-nil input overrides the field, and an empty string or an empty table counts as given. state must be a string, an object, or an array. A question id lives inside questions. A request with assets or a box question sends TypeSafe-Danger-Zone-Images: true. At least one question is required.\n\nquestions maps a question id to a jev choice, score, noul, or box. An empty table fails because at least one question is required.\n\nassets maps a placeholder to a jev asset. An empty table sends nothing. type may be omitted, and if present it must be image. data_base64 is standard base64, and format is png, jpg, or jpeg. part is rejected because this request is JSON.\n\nThis is one real network request. A non-200 response, or a response missing model, usage, or one question's answer, fails the node. It does not retry.\n\n可配合 JevQuestionFromQuestions、JevAnswerFromAnswers 使用。\nCan be used with JevQuestionFromQuestions and JevAnswerFromAnswers.",
+    "description": "Jev sends state and jev questions to System One.\n\nInput state, questions, and assets. questions is a jev.Questions. assets is a jev.Assets.\n\nOutput answers, model, and usage. answers is a jev.Answers.\n\nThe request always uses the official System One endpoint and jev-latest. apiKey and longContext are config defaults. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails. An empty apiKey omits Authorization, and the endpoint usually rejects the request. longContext true sends TypeSafe-Danger-Zone-Long-Context: true.\n\nstate, questions, and assets are config defaults, the same as apiKey. An omitted input or a nil value uses the field. A non-nil input overrides the field, and an empty string or an empty table counts as given. state must be a string, an object, or an array. A question id lives inside questions. A request with assets or a box question sends TypeSafe-Danger-Zone-Images: true. At least one question is required.\n\nquestions maps a question id to a jev choice, score, noul, or box. An empty table fails because at least one question is required.\n\nassets maps a placeholder to a jev asset. An empty table sends nothing. type may be omitted, and if present it must be image. data_base64 is standard base64, and format is png, jpg, or jpeg. part is rejected because this request is JSON.\n\nThis is one real network request. A non-200 response, or a response missing model, usage, or one question's answer, fails the node. It does not retry.\n\nCan be used with JevQuestionFromQuestions and JevAnswerFromAnswers.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -8633,7 +8633,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "询问 Jev",
-        "/description": "Jev 把 state 和 jev 问题发给 System One。\n\n输入 state、questions 和 assets。questions 是 jev.Questions。assets 是 jev.Assets。\n\n输出 answers、model 和 usage。answers 是 jev.Answers。\n\n请求固定发到官方 System One 地址，模型固定是 jev-latest。apiKey 和 longContext 是配置默认值。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。空的 apiKey 不写 Authorization，接口通常会拒绝。longContext 为 true 时请求带 TypeSafe-Danger-Zone-Long-Context: true。\n\nstate、questions 和 assets 是 config 默认值，和 apiKey 一样。输入没有这个字段或值是 nil 时用字段值。非 nil 输入覆盖字段，空字符串和空表也算已经给出。state 必须是字符串、对象或数组。题目 id 在 questions 里面。有 assets 或有 box 题时，请求带 TypeSafe-Danger-Zone-Images: true。至少要有一道题。\n\nquestions 是题目 id 到 jev choice、score、noul 或 box 的 map。空表失败，因为至少要有一道题。\n\nassets 是占位符到 jev asset 的 map。空表不发送。每个值的 type 可以不写，写了必须是 image。data_base64 是标准 base64，format 是 png、jpg 或 jpeg。part 不接受，因为这次请求是 JSON。\n\n这是一次真实的网络请求。非 200 响应，或响应里缺少 model、usage 或某道题的答案，都是节点失败。它不重试。\n\n可配合 JevQuestionFromQuestions、JevAnswerFromAnswers 使用。\nCan be used with JevQuestionFromQuestions and JevAnswerFromAnswers.",
+        "/description": "Jev 把 state 和 jev 问题发给 System One。\n\n输入 state、questions 和 assets。questions 是 jev.Questions。assets 是 jev.Assets。\n\n输出 answers、model 和 usage。answers 是 jev.Answers。\n\n请求固定发到官方 System One 地址，模型固定是 jev-latest。apiKey 和 longContext 是配置默认值。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。空的 apiKey 不写 Authorization，接口通常会拒绝。longContext 为 true 时请求带 TypeSafe-Danger-Zone-Long-Context: true。\n\nstate、questions 和 assets 是 config 默认值，和 apiKey 一样。输入没有这个字段或值是 nil 时用字段值。非 nil 输入覆盖字段，空字符串和空表也算已经给出。state 必须是字符串、对象或数组。题目 id 在 questions 里面。有 assets 或有 box 题时，请求带 TypeSafe-Danger-Zone-Images: true。至少要有一道题。\n\nquestions 是题目 id 到 jev choice、score、noul 或 box 的 map。空表失败，因为至少要有一道题。\n\nassets 是占位符到 jev asset 的 map。空表不发送。每个值的 type 可以不写，写了必须是 image。data_base64 是标准 base64，format 是 png、jpg 或 jpeg。part 不接受，因为这次请求是 JSON。\n\n这是一次真实的网络请求。非 200 响应，或响应里缺少 model、usage 或某道题的答案，都是节点失败。它不重试。\n\n可配合 JevQuestionFromQuestions、JevAnswerFromAnswers 使用。",
         "/configSchema/description": "没连上对应输入时使用的连接参数",
         "/configSchema/properties/apiKey/description": "Bearer 令牌，空值不写 Authorization",
         "/configSchema/properties/longContext/description": "为 true 时请求带 TypeSafe-Danger-Zone-Long-Context: true",
@@ -10026,7 +10026,7 @@
       "tool"
     ],
     "title": "Read file tool definition",
-    "description": "ReadFileToolDef returns the toolDef that reads a workspace file. The argument is file_path. Text may also set offset and limit. PDFs use pages.\n\nAn empty name uses the node name.\n\nIt does not read a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\n可配合 ReadFile 使用。\nCan be used with ReadFile.",
+    "description": "ReadFileToolDef returns the toolDef that reads a workspace file. The argument is file_path. Text may also set offset and limit. PDFs use pages.\n\nAn empty name uses the node name.\n\nIt does not read a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\nCan be used with ReadFile.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -10041,7 +10041,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "读取文件工具定义",
-        "/description": "ReadFileToolDef 返回读取工作区文件的 toolDef。参数是 file_path，文本还可以带 offset 和 limit，PDF 用 pages。\n\nname 为空时用节点名。\n\n它不读文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 ReadFile 使用。\nCan be used with ReadFile.",
+        "/description": "ReadFileToolDef 返回读取工作区文件的 toolDef。参数是 file_path，文本还可以带 offset 和 limit，PDF 用 pages。\n\nname 为空时用节点名。\n\n它不读文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 ReadFile 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -10065,7 +10065,7 @@
       "tool"
     ],
     "title": "Read file",
-    "description": "ReadFile reads a file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\narguments is the tool-argument JSON. file_path must be absolute. Text uses offset and limit. PDFs use pages. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\n可配合 ReadFileToolDef 使用。\nCan be used with ReadFileToolDef.",
+    "description": "ReadFile reads a file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\narguments is the tool-argument JSON. file_path must be absolute. Text uses offset and limit. PDFs use pages. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nCan be used with ReadFileToolDef.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -10087,7 +10087,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "读取文件",
-        "/description": "ReadFile 读取文件，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\narguments 是工具参数 JSON。file_path 必须是绝对路径。文本用 offset 和 limit，PDF 用 pages。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 ReadFileToolDef 使用。\nCan be used with ReadFileToolDef.",
+        "/description": "ReadFile 读取文件，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\narguments 是工具参数 JSON。file_path 必须是绝对路径。文本用 offset 和 limit，PDF 用 pages。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 ReadFileToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的值",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
         "/contract/outputs/parts/description": "工具结果",
@@ -10129,7 +10129,7 @@
       "tool"
     ],
     "title": "Write file tool definition",
-    "description": "WriteFileToolDef returns the toolDef that creates or fully replaces a workspace file. The arguments are file_path and content.\n\nAn empty name uses the node name.\n\nIt does not write a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\n可配合 WriteFile 使用。\nCan be used with WriteFile.",
+    "description": "WriteFileToolDef returns the toolDef that creates or fully replaces a workspace file. The arguments are file_path and content.\n\nAn empty name uses the node name.\n\nIt does not write a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\nCan be used with WriteFile.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -10144,7 +10144,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "写入文件工具定义",
-        "/description": "WriteFileToolDef 返回创建或完整替换工作区文件的 toolDef。参数是 file_path 和 content。\n\nname 为空时用节点名。\n\n它不写文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 WriteFile 使用。\nCan be used with WriteFile.",
+        "/description": "WriteFileToolDef 返回创建或完整替换工作区文件的 toolDef。参数是 file_path 和 content。\n\nname 为空时用节点名。\n\n它不写文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 WriteFile 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -10168,7 +10168,7 @@
       "tool"
     ],
     "title": "Write file",
-    "description": "WriteFile creates or fully replaces a file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\narguments is the tool-argument JSON. file_path must be absolute. Missing parent directories are created. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\n可配合 WriteFileToolDef 使用。\nCan be used with WriteFileToolDef.",
+    "description": "WriteFile creates or fully replaces a file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\narguments is the tool-argument JSON. file_path must be absolute. Missing parent directories are created. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nCan be used with WriteFileToolDef.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -10190,7 +10190,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "写入文件",
-        "/description": "WriteFile 创建或完整替换文件，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\narguments 是工具参数 JSON。file_path 必须是绝对路径。缺少的父目录会创建。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 WriteFileToolDef 使用。\nCan be used with WriteFileToolDef.",
+        "/description": "WriteFile 创建或完整替换文件，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\narguments 是工具参数 JSON。file_path 必须是绝对路径。缺少的父目录会创建。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 WriteFileToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的值",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
         "/contract/outputs/parts/description": "工具结果",
@@ -10232,7 +10232,7 @@
       "tool"
     ],
     "title": "Edit file tool definition",
-    "description": "EditFileToolDef returns the toolDef that replaces exact text in a workspace file. The arguments are file_path, old_string, and new_string, with optional replace_all.\n\nAn empty name uses the node name.\n\nIt does not change a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\n可配合 EditFile 使用。\nCan be used with EditFile.",
+    "description": "EditFileToolDef returns the toolDef that replaces exact text in a workspace file. The arguments are file_path, old_string, and new_string, with optional replace_all.\n\nAn empty name uses the node name.\n\nIt does not change a file. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\nCan be used with EditFile.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -10247,7 +10247,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "编辑文件工具定义",
-        "/description": "EditFileToolDef 返回精确替换工作区文件文本的 toolDef。参数是 file_path、old_string 和 new_string，可以带 replace_all。\n\nname 为空时用节点名。\n\n它不改文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 EditFile 使用。\nCan be used with EditFile.",
+        "/description": "EditFileToolDef 返回精确替换工作区文件文本的 toolDef。参数是 file_path、old_string 和 new_string，可以带 replace_all。\n\nname 为空时用节点名。\n\n它不改文件，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 EditFile 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -10271,7 +10271,7 @@
       "tool"
     ],
     "title": "Edit file",
-    "description": "EditFile replaces a span in an existing text file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\nold_string must match the file exactly. When replace_all is false it must occur exactly once, or the call fails and the file stays unchanged. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\n可配合 EditFileToolDef 使用。\nCan be used with EditFileToolDef.",
+    "description": "EditFile replaces a span in an existing text file and returns the result in parts. Roots lists the allowed directories. An empty list does not restrict paths. A path must stay inside one of them.\n\nold_string must match the file exactly. When replace_all is false it must occur exactly once, or the call fails and the file stays unchanged. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nCan be used with EditFileToolDef.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -10293,7 +10293,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "编辑文件",
-        "/description": "EditFile 替换现有文本文件的一段原文，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\nold_string 必须和文件里的文本完全一致。replace_all 为 false 时必须恰好出现一次，否则失败且文件不变。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 EditFileToolDef 使用。\nCan be used with EditFileToolDef.",
+        "/description": "EditFile 替换现有文本文件的一段原文，把结果放进 parts。Roots 是允许的目录。为空时不限制路径。路径必须落在其中一个目录里。\n\nold_string 必须和文件里的文本完全一致。replace_all 为 false 时必须恰好出现一次，否则失败且文件不变。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 EditFileToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的值",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
         "/contract/outputs/parts/description": "工具结果",
@@ -10335,7 +10335,7 @@
       "tool"
     ],
     "title": "Local bash tool definition",
-    "description": "LocalBashToolDef returns the toolDef that runs one bash command. The argument is command, with optional timeout and run_in_background.\n\nAn empty name uses the node name.\n\nIt does not run a command. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\n可配合 LocalBash 使用。\nCan be used with LocalBash.",
+    "description": "LocalBashToolDef returns the toolDef that runs one bash command. The argument is command, with optional timeout and run_in_background.\n\nAn empty name uses the node name.\n\nIt does not run a command. It only provides the definition.\n\nname is written on the node and is not passed through a wire.\n\nCan be used with LocalBash.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -10350,7 +10350,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "本地命令工具定义",
-        "/description": "LocalBashToolDef 返回执行一条 bash 命令的 toolDef。参数是 command，可以带 timeout 和 run_in_background。\n\nname 为空时用节点名。\n\n它不执行命令，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 LocalBash 使用。\nCan be used with LocalBash.",
+        "/description": "LocalBashToolDef 返回执行一条 bash 命令的 toolDef。参数是 command，可以带 timeout 和 run_in_background。\n\nname 为空时用节点名。\n\n它不执行命令，只提供定义。\n\nname 写在节点上，不通过连线传入。\n\n可配合 LocalBash 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -10374,7 +10374,7 @@
       "tool"
     ],
     "title": "Local bash",
-    "description": "LocalBash runs bash -c and returns the command output in parts. Dir is the start directory. An empty Dir starts in the process working directory. Each call does not keep the previous working directory. Dir does not restrict paths.\n\ntimeout is milliseconds. Omitting it or passing a non-positive value does not apply a time limit. The result is one text: exit:<code>, stdout:<bytes>, and stderr:<bytes>. Each label starts a line and the bytes follow the colon. Both 0 and a non-zero exit stay in that text. Cancel or timeout kills the command and its child processes. A failure is written into the returned text and is not a node error. It does not retry, and it is not a sandbox. Windows runs the same bash -c and needs bash.exe on PATH.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\n可配合 LocalBashToolDef 使用。\nCan be used with LocalBashToolDef.",
+    "description": "LocalBash runs bash -c and returns the command output in parts. Dir is the start directory. An empty Dir starts in the process working directory. Each call does not keep the previous working directory. Dir does not restrict paths.\n\ntimeout is milliseconds. Omitting it or passing a non-positive value does not apply a time limit. The result is one text: exit:<code>, stdout:<bytes>, and stderr:<bytes>. Each label starts a line and the bytes follow the colon. Both 0 and a non-zero exit stay in that text. Cancel or timeout kills the command and its child processes. A failure is written into the returned text and is not a node error. It does not retry, and it is not a sandbox. Windows runs the same bash -c and needs bash.exe on PATH.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nCan be used with LocalBashToolDef.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -10393,7 +10393,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "本地命令",
-        "/description": "LocalBash 执行 bash -c，把命令输出放进 parts。Dir 是启动目录。为空时从进程工作目录启动。每次调用都不保留上一次的工作目录。Dir 不限制路径。\n\ntimeout 是毫秒，不传或不是正数就不限时。结果是一段文本：exit:<code>、stdout:<内容>、stderr:<内容>。每个标签单独起一行，内容紧跟冒号。0 和非零退出码都写在这段文本里。取消或超时会杀掉命令及其子进程。失败写在返回文本里，不成为节点错误。它不重试，也不是 sandbox。Windows 上同样是 bash -c，PATH 里需要有 bash.exe。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 LocalBashToolDef 使用。\nCan be used with LocalBashToolDef.",
+        "/description": "LocalBash 执行 bash -c，把命令输出放进 parts。Dir 是启动目录。为空时从进程工作目录启动。每次调用都不保留上一次的工作目录。Dir 不限制路径。\n\ntimeout 是毫秒，不传或不是正数就不限时。结果是一段文本：exit:<code>、stdout:<内容>、stderr:<内容>。每个标签单独起一行，内容紧跟冒号。0 和非零退出码都写在这段文本里。取消或超时会杀掉命令及其子进程。失败写在返回文本里，不成为节点错误。它不重试，也不是 sandbox。Windows 上同样是 bash -c，PATH 里需要有 bash.exe。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 LocalBashToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的值",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
         "/contract/outputs/parts/description": "工具结果",
@@ -10432,7 +10432,7 @@
     "id": "SkillToolDef",
     "category": ["ai", "tool"],
     "title": "Skill tool definition",
-    "description": "SkillToolDef returns the toolDef that loads a skill by name. The argument is name.\n\nAn empty name uses the node name.\n\nIt does not read a skill. It only provides the definition. The tool description has no catalog.\n\nname is written on the node and is not passed through a wire.\n\n可配合 Skill 使用。\nCan be used with Skill.",
+    "description": "SkillToolDef returns the toolDef that loads a skill by name. The argument is name.\n\nAn empty name uses the node name.\n\nIt does not read a skill. It only provides the definition. The tool description has no catalog.\n\nname is written on the node and is not passed through a wire.\n\nCan be used with Skill.",
     "configSchema": {
       "type": "object",
       "description": "values written on the node",
@@ -10447,7 +10447,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "加载 skill 工具定义",
-        "/description": "SkillToolDef 返回按名字加载 skill 的 toolDef。参数是 name。\n\nname 为空时用节点名。\n\n它不读 skill，只提供定义。工具说明里没有目录。\n\nname 写在节点上，不通过连线传入。\n\n可配合 Skill 使用。\nCan be used with Skill.",
+        "/description": "SkillToolDef 返回按名字加载 skill 的 toolDef。参数是 name。\n\nname 为空时用节点名。\n\n它不读 skill，只提供定义。工具说明里没有目录。\n\nname 写在节点上，不通过连线传入。\n\n可配合 Skill 使用。",
         "/configSchema/description": "写在节点上的值",
         "/configSchema/properties/name/description": "工具名称；默认使用节点名",
         "/contract/outputs/toolDef/description": "工具定义"
@@ -10468,7 +10468,7 @@
     "id": "Skill",
     "category": ["ai", "tool"],
     "title": "Load skill",
-    "description": "Skill loads a skill by name and returns the result in parts. Roots lists root directories that contain skills. Each subdirectory of each root is one skill. The tool skips an empty root.\n\narguments is the tool-argument JSON. Its name field is the skill to load. The first line is \"Base directory for this skill: \" followed by the directory path, then the SKILL.md body without its frontmatter. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\n可配合 SkillToolDef 使用。\nCan be used with SkillToolDef.",
+    "description": "Skill loads a skill by name and returns the result in parts. Roots lists root directories that contain skills. Each subdirectory of each root is one skill. The tool skips an empty root.\n\narguments is the tool-argument JSON. Its name field is the skill to load. The first line is \"Base directory for this skill: \" followed by the directory path, then the SKILL.md body without its frontmatter. A failure is written into the returned text and is not a node error. It does not retry.\n\nThese inputs can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails.\n\nCan be used with SkillToolDef.",
     "configSchema": {
       "type": "object",
       "description": "values used when the same input is not connected",
@@ -10488,7 +10488,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "加载 skill",
-        "/description": "Skill 按名字加载 skill，把结果放进 parts。Roots 是存放 skill 的根目录。每个目录下的每个子目录是一份 skill。空字符串的根目录由工具跳过。\n\narguments 是工具参数 JSON，字段 name 是要加载的名字。结果第一行是 Base directory for this skill: 加上目录路径，后面是 SKILL.md 去掉 frontmatter 的正文。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 SkillToolDef 使用。\nCan be used with SkillToolDef.",
+        "/description": "Skill 按名字加载 skill，把结果放进 parts。Roots 是存放 skill 的根目录。每个目录下的每个子目录是一份 skill。空字符串的根目录由工具跳过。\n\narguments 是工具参数 JSON，字段 name 是要加载的名字。结果第一行是 Base directory for this skill: 加上目录路径，后面是 SKILL.md 去掉 frontmatter 的正文。失败写在返回文本里，不成为节点错误。它不重试。\n\n这些输入可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。\n\n可配合 SkillToolDef 使用。",
         "/configSchema/description": "没连上对应输入时使用的值",
         "/contract/inputs/arguments/description": "工具调用参数 JSON 字符串",
         "/contract/inputs/roots/description": "存放 skill 的根目录。空字符串跳过",
