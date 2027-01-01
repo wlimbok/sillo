@@ -233,13 +233,11 @@ const (
 	taskSubGraphRuntimeFailedCode = 502
 )
 
-const defaultTaskDuration = 5 * time.Minute
-
 var minimumTaskDuration = 30 * time.Second
 
 func taskDuration(configured time.Duration) time.Duration {
 	if configured == 0 {
-		return defaultTaskDuration
+		return 0
 	}
 	if configured < minimumTaskDuration {
 		return minimumTaskDuration

@@ -318,6 +318,11 @@ func buildNodeOptions(spec *NodeOptionsSpec) *graph.NodeOptions {
 	}
 	if spec.Policy != nil {
 		policy := &graph.NodePolicy{}
+		if spec.Policy.MaxDuration != "" {
+			if duration, err := time.ParseDuration(spec.Policy.MaxDuration); err == nil && duration >= 0 {
+				policy.MaxDuration = &duration
+			}
+		}
 		switch retry := spec.Policy.Retry.(type) {
 		case bool:
 			policy.Retry = retry

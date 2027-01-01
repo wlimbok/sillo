@@ -487,6 +487,10 @@ func (b *Builder) applyNodeOptions(name string, options *NodeOptions) *Builder {
 		return b
 	}
 	policy := *options.Policy
+	if policy.MaxDuration != nil {
+		duration := *policy.MaxDuration
+		policy.MaxDuration = &duration
+	}
 	switch retry := policy.Retry.(type) {
 	case nil, bool:
 	case RetryPolicy:

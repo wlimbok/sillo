@@ -29,12 +29,14 @@ func DecodeJSON(data []byte) (Spec, error) {
 
 func (policy *NodePolicySpec) UnmarshalJSON(data []byte) error {
 	var raw struct {
-		Retry json.RawMessage `json:"retry,omitempty"`
+		Retry       json.RawMessage `json:"retry,omitempty"`
+		MaxDuration string          `json:"maxDuration,omitempty"`
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	if err := decoder.Decode(&raw); err != nil {
 		return err
 	}
+	policy.MaxDuration = strings.TrimSpace(raw.MaxDuration)
 	retryData := bytes.TrimSpace(raw.Retry)
 	if len(retryData) == 0 || bytes.Equal(retryData, []byte("null")) {
 		policy.Retry = nil
@@ -1025,9 +1027,15 @@ func validateNodePolicy(policy *NodePolicySpec, hasGraphRetry bool) error {
 	if policy == nil {
 		return nil
 	}
+	if err := validateMaxDuration(policy.MaxDuration); err != nil {
+		return err
+	}
 	switch retry := policy.Retry.(type) {
 	case nil:
-		return fmt.Errorf("node policy is empty")
+		if policy.MaxDuration == "" {
+			return fmt.Errorf("node policy is empty")
+		}
+		return nil
 	case bool:
 		if retry && !hasGraphRetry {
 			return fmt.Errorf("graph retry policy is required")
@@ -1041,6 +1049,17 @@ func validateNodePolicy(policy *NodePolicySpec, hasGraphRetry bool) error {
 	default:
 		return fmt.Errorf("retry must be boolean or policy")
 	}
+}
+
+func validateMaxDuration(value string) error {
+	if value == "" {
+		return nil
+	}
+	duration, err := time.ParseDuration(value)
+	if err != nil || duration < 0 {
+		return fmt.Errorf("invalid maxDuration: %s", value)
+	}
+	return nil
 }
 
 func validateRetry(retry *RetrySpec) error {

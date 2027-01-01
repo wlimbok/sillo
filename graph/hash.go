@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"time"
 )
 
 type graphShape struct {
@@ -13,15 +14,16 @@ type graphShape struct {
 }
 
 type graphNodeShape struct {
-	Name      string
-	Local     string
-	Actor     string
-	Dock      bool
-	Router    bool
-	Edges     []graphEdgeShape
-	Keymaps   []graphKeymapShape
-	Retry     *RetryPolicy
-	ChildHash string
+	Name        string
+	Local       string
+	Actor       string
+	Dock        bool
+	Router      bool
+	Edges       []graphEdgeShape
+	Keymaps     []graphKeymapShape
+	Retry       *RetryPolicy
+	MaxDuration *time.Duration
+	ChildHash   string
 }
 
 type graphEdgeShape struct {
@@ -54,12 +56,13 @@ func buildGraphHash(graph *Graph) (string, error) {
 	for _, name := range sortedKeys(graph.nodes) {
 		node := graph.nodes[name]
 		nodeShape := graphNodeShape{
-			Name:   name,
-			Local:  node.local,
-			Actor:  fmt.Sprintf("%T", node.actor),
-			Dock:   node.dock,
-			Router: node.router != nil,
-			Retry:  graph.retryPolicy(name),
+			Name:        name,
+			Local:       node.local,
+			Actor:       fmt.Sprintf("%T", node.actor),
+			Dock:        node.dock,
+			Router:      node.router != nil,
+			Retry:       graph.retryPolicy(name),
+			MaxDuration: graph.policies[name].MaxDuration,
 		}
 		if child, ok := node.actor.(*Graph); ok && child != nil {
 			nodeShape.ChildHash = child.hash

@@ -73,7 +73,8 @@ type NodeOptionsSpec struct {
 }
 
 type NodePolicySpec struct {
-	Retry any `json:"retry,omitempty"`
+	Retry       any    `json:"retry,omitempty"`
+	MaxDuration string `json:"maxDuration,omitempty"`
 }
 
 type RetrySpec struct {

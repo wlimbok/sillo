@@ -188,3 +188,38 @@ func TestValidateAllowsPromiseRebinding(t *testing.T) {
 		t.Fatalf("promise rebinding rejected: %v", err)
 	}
 }
+
+func TestDecodeJSONAcceptsNodeMaxDuration(t *testing.T) {
+	spec, err := ir.DecodeJSON([]byte(`{
+		"entry":"work",
+		"exit":"work",
+		"nodes":[{"name":"work","actor":{"id":"Pass"},"options":{"policy":{"maxDuration":"30m"}}}]
+	}`))
+	if err != nil {
+		t.Fatalf("decode maxDuration: %v", err)
+	}
+	if spec.Nodes[0].Options == nil || spec.Nodes[0].Options.Policy == nil || spec.Nodes[0].Options.Policy.MaxDuration != "30m" {
+		t.Fatalf("maxDuration dropped: %#v", spec.Nodes[0].Options)
+	}
+	spec, err = ir.DecodeJSON([]byte(`{
+		"entry":"work",
+		"exit":"work",
+		"nodes":[{"name":"work","actor":{"id":"Pass"},"options":{"policy":{"maxDuration":"0s"}}}]
+	}`))
+	if err != nil {
+		t.Fatalf("zero maxDuration rejected: %v", err)
+	}
+	if spec.Nodes[0].Options.Policy.MaxDuration != "0s" {
+		t.Fatalf("zero maxDuration dropped: %#v", spec.Nodes[0].Options.Policy)
+	}
+	for _, value := range []string{"-1s", "later"} {
+		_, err := ir.DecodeJSON([]byte(`{
+			"entry":"work",
+			"exit":"work",
+			"nodes":[{"name":"work","actor":{"id":"Pass"},"options":{"policy":{"maxDuration":"` + value + `"}}}]
+		}`))
+		if err == nil || !strings.Contains(err.Error(), "invalid maxDuration") {
+			t.Fatalf("maxDuration %s accepted: %v", value, err)
+		}
+	}
+}

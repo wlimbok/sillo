@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"time"
 
 	"github.com/wlimbok/sillo/objects"
 )
@@ -64,18 +65,25 @@ func (b *Builder) buildExecutor(atr any, rtr any) func(context.Context, *spirit)
 		}
 
 		sysCfg, _ := sp.rt.getSlot()[SysName].(SysConfig)
-		policy := sysCfg.ExecutionPolicy
-		duration := taskDuration(0)
-		if policy != nil {
-			duration = taskDuration(policy.MaxDuration)
+		var configured time.Duration
+		if sysCfg.ExecutionPolicy != nil {
+			configured = sysCfg.ExecutionPolicy.MaxDuration
 		}
+		if sp.task != nil && sp.task.Request != nil && sp.rt.graph != nil {
+			if nodeDuration := sp.rt.graph.policies[sp.task.Request.Target].MaxDuration; nodeDuration != nil {
+				configured = *nodeDuration
+			}
+		}
+		duration := taskDuration(configured)
 		taskCtx := frameCtx
-		// Graph只是子runtime容器，不占节点timeout；内部实际节点各自执行自己的ExecutionPolicy.MaxDuration。
-		// A Graph node is only a nested-runtime container and does not consume the node timeout. Each inner node uses its own ExecutionPolicy.MaxDuration.
-		if _, isSubGraph := atr.(*Graph); !isSubGraph {
-			var cancel context.CancelFunc
-			taskCtx, cancel = context.WithTimeout(frameCtx, duration)
-			defer cancel()
+		// Graph只是子runtime容器，不占节点timeout；内部节点使用子图自己的节点策略，没有则用这次运行的执行时间。0 表示不限时。
+		// A Graph node is only a nested-runtime container and does not consume the node timeout. Inner nodes use the subgraph's node policy, or the run's execution time when that policy is unset. Zero means no timeout.
+		if duration > 0 {
+			if _, isSubGraph := atr.(*Graph); !isSubGraph {
+				var cancel context.CancelFunc
+				taskCtx, cancel = context.WithTimeout(frameCtx, duration)
+				defer cancel()
+			}
 		}
 		sp.task.ctx = taskCtx
 

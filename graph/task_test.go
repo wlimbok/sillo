@@ -18,8 +18,8 @@ func useMinimumTaskDuration(t *testing.T, duration time.Duration) {
 }
 
 func TestTaskDurationEnforcesMinimum(t *testing.T) {
-	if got := taskDuration(0); got != 5*time.Minute {
-		t.Fatalf("unexpected default task duration: %s", got)
+	if got := taskDuration(0); got != 0 {
+		t.Fatalf("zero task duration was limited: %s", got)
 	}
 	if got := taskDuration(time.Millisecond); got != 30*time.Second {
 		t.Fatalf("short task duration was not raised: %s", got)
@@ -280,6 +280,52 @@ func TestLaunchCancelsTimedOutNode(t *testing.T) {
 	}
 	if got := objects.ValueTo[string](eof.Data["reason"]); got != "some nodes raise error" {
 		t.Fatalf("unexpected reason: %q", got)
+	}
+}
+
+func TestNodeMaxDurationOverridesRunTimeout(t *testing.T) {
+	useMinimumTaskDuration(t, time.Millisecond)
+	duration := 200 * time.Millisecond
+	g, err := (&Builder{}).
+		AddFuncActor("slow", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(80 * time.Millisecond):
+				return map[string]*objects.Value{"done": objects.NewValue(true)}, nil
+			}
+		}, &NodeOptions{Policy: &NodePolicy{MaxDuration: &duration}}).
+		SetEntry("slow", nil).
+		SetExit("slow", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("compile graph: %v", err)
+	}
+	if status := runStatus(g.Launch(Config{SysConfig: SysConfig{ExecutionPolicy: &ExecutionPolicy{MaxDuration: 20 * time.Millisecond}}})); status != RuntimeStatusCompleted {
+		t.Fatalf("node duration did not replace the run duration: %q", status)
+	}
+}
+
+func TestNodeZeroMaxDurationDisablesRunTimeout(t *testing.T) {
+	useMinimumTaskDuration(t, time.Millisecond)
+	unlimited := time.Duration(0)
+	g, err := (&Builder{}).
+		AddFuncActor("slow", func(ctx context.Context, _ map[string]*objects.Value) (map[string]*objects.Value, error) {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(80 * time.Millisecond):
+				return map[string]*objects.Value{"done": objects.NewValue(true)}, nil
+			}
+		}, &NodeOptions{Policy: &NodePolicy{MaxDuration: &unlimited}}).
+		SetEntry("slow", nil).
+		SetExit("slow", nil).
+		Build()
+	if err != nil {
+		t.Fatalf("compile graph: %v", err)
+	}
+	if status := runStatus(g.Launch(Config{SysConfig: SysConfig{ExecutionPolicy: &ExecutionPolicy{MaxDuration: 20 * time.Millisecond}}})); status != RuntimeStatusCompleted {
+		t.Fatalf("explicit zero node duration still timed out: %q", status)
 	}
 }
 

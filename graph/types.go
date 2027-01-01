@@ -143,8 +143,11 @@ type Policy struct {
 
 // NodePolicy 覆盖节点执行策略；Retry为nil或true时继承图级策略，false时关闭，具体策略完整替换图级策略。
 // NodePolicy overrides one node's execution policy. A nil or true Retry inherits the graph policy, false disables retry, and a concrete policy replaces the graph policy.
+// MaxDuration 非 nil 时替换这次运行的单节点执行时间。指向 0 表示这个节点不限时；正值少于 30 秒时按 30 秒执行。nil 沿用运行配置。
+// A non-nil MaxDuration replaces the run's per-node execution time. A pointer to zero means this node has no timeout. A positive value below 30 seconds runs as 30 seconds. Nil uses the run setting.
 type NodePolicy struct {
-	Retry any
+	Retry       any
+	MaxDuration *time.Duration
 }
 
 // RetryPolicy 定义失败后的重试次数和退避规则。
@@ -207,8 +210,8 @@ type ExecutionPolicy struct {
 	// 同一Run中全部frame和nested runtime共享的最大执行task数；Graph容器不占额度，默认不限。
 	// Maximum executing tasks shared by every frame and nested runtime in one Run. A Graph container does not consume a slot. The default is unlimited.
 	MaxParallelCount uint
-	// 单个节点最大执行时间；0默认5分钟，非零值最少按30秒执行。
-	// Maximum execution time of one node. Zero means the 5-minute default, and a non-zero value is raised to at least 30 seconds.
+	// 单个节点最大执行时间。0 表示不限时。正值少于 30 秒时按 30 秒执行。节点显式设置 MaxDuration 时替换这一档，包括设为 0。
+	// Maximum execution time of one node. Zero means no timeout. A positive value below 30 seconds runs as 30 seconds. An explicit node MaxDuration replaces this value, including zero.
 	MaxDuration time.Duration
 }
 
@@ -222,8 +225,8 @@ type CheckpointPolicy struct {
 }
 
 type SysConfig struct {
-	// nil时并发不限，单节点使用默认执行时间。
-	// Nil means unlimited parallelism and the default per-node execution time.
+	// nil时并发不限，单节点不限时。
+	// Nil means unlimited parallelism and no per-node timeout.
 	ExecutionPolicy *ExecutionPolicy
 	// nil时每个稳定调度step保存，写入失败按bestEffort处理。
 	// Nil stores a checkpoint on every stable scheduling step and treats write failures as bestEffort.
