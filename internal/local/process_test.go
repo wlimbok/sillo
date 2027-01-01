@@ -170,3 +170,19 @@ func TestRunKillsChildWhenLeaderExits(t *testing.T) {
 	t.Cleanup(func() { _ = syscall.Kill(pid, syscall.SIGKILL) })
 	waitUntilGone(t, pid)
 }
+
+func TestCommandEmitsLastLineWithoutNewline(t *testing.T) {
+	var lines []string
+	stdout, _, code, err := Command(context.Background(), []string{"bash", "-c", "printf 'one\ntwo'"}, t.TempDir(), func(line string) {
+		lines = append(lines, line)
+	})
+	if err != nil || code != 0 {
+		t.Fatalf("err=%v code=%d", err, code)
+	}
+	if stdout != "one\ntwo" {
+		t.Fatalf("stdout=%q", stdout)
+	}
+	if strings.Join(lines, ",") != "one,two" {
+		t.Fatalf("lines=%q", lines)
+	}
+}

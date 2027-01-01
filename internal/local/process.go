@@ -1,17 +1,14 @@
 package local
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/wlimbok/sillo/internal/cmdtree"
@@ -63,14 +60,10 @@ func Command(ctx context.Context, argv []string, dir string, onLine func(string)
 		return "", "", 0, fmt.Errorf("start %s: %w", name, err)
 	}
 	defer tree.Release()
-	stdoutPipe, err := cmd.StdoutPipe()
-	if err != nil {
-		return "", "", 0, fmt.Errorf("start %s: %w", name, err)
-	}
-	stderrPipe, err := cmd.StderrPipe()
-	if err != nil {
-		return "", "", 0, fmt.Errorf("start %s: %w", name, err)
-	}
+	var stderr bytes.Buffer
+	stdout := &lineWriter{onLine: onLine}
+	cmd.Stdout = stdout
+	cmd.Stderr = &stderr
 	if err = cmd.Start(); err != nil {
 		if ctx.Err() != nil {
 			return "", "", 0, ctx.Err()
@@ -88,19 +81,6 @@ func Command(ctx context.Context, argv []string, dir string, onLine func(string)
 		}
 		return "", "", 0, fmt.Errorf("start %s: %w", name, err)
 	}
-	var stderr bytes.Buffer
-	var stdout string
-	var stdoutErr, stderrErr error
-	var readers sync.WaitGroup
-	readers.Add(2)
-	go func() {
-		defer readers.Done()
-		_, stderrErr = io.Copy(&stderr, stderrPipe)
-	}()
-	go func() {
-		defer readers.Done()
-		stdout, stdoutErr = readStdoutLines(stdoutPipe, onLine)
-	}()
 	waitDone := make(chan struct{})
 	go tree.KillWhenDone(ctx, waitDone)
 	waitErr := cmd.Wait()
@@ -108,7 +88,7 @@ func Command(ctx context.Context, argv []string, dir string, onLine func(string)
 	// 主进程已经结束。杀掉它所在的进程组。
 	// The leader has exited. Kill its process group.
 	_ = tree.Kill()
-	readers.Wait()
+	stdout.finish()
 	if ctx.Err() != nil {
 		return "", "", 0, ctx.Err()
 	}
@@ -116,12 +96,6 @@ func Command(ctx context.Context, argv []string, dir string, onLine func(string)
 	// When the leader has exited and a background process still holds the pipes, Wait closes them after WaitDelay. That is not a command failure.
 	if errors.Is(waitErr, exec.ErrWaitDelay) {
 		waitErr = nil
-	}
-	if stdoutErr != nil {
-		return "", "", 0, stdoutErr
-	}
-	if stderrErr != nil {
-		return "", "", 0, stderrErr
 	}
 	code := 0
 	if waitErr != nil {
@@ -131,29 +105,44 @@ func Command(ctx context.Context, argv []string, dir string, onLine func(string)
 		}
 		code = exitErr.ExitCode()
 	}
-	return stdout, stderr.String(), code, nil
+	return stdout.buf.String(), stderr.String(), code, nil
 }
 
-func readStdoutLines(r io.Reader, onLine func(string)) (string, error) {
-	var buf bytes.Buffer
-	reader := bufio.NewReader(r)
+// lineWriter 收下 stdout。onLine 不是 nil 时，每收完一行就调用一次，参数不含行尾换行，空行不调用。进程结束时，末尾没有换行的剩余内容也调用一次。
+// lineWriter collects stdout. When onLine is not nil, it is called for each completed line, without the trailing newline. Empty lines are not passed. When the process ends, the remaining text with no trailing newline is passed once too.
+type lineWriter struct {
+	buf     bytes.Buffer
+	pending []byte
+	onLine  func(string)
+}
+
+func (w *lineWriter) Write(p []byte) (int, error) {
+	w.buf.Write(p)
+	if w.onLine == nil {
+		return len(p), nil
+	}
+	w.pending = append(w.pending, p...)
 	for {
-		line, err := reader.ReadString('\n')
-		if len(line) > 0 {
-			buf.WriteString(line)
-			if onLine != nil {
-				eventLine := strings.TrimRight(line, "\r\n")
-				if eventLine != "" {
-					onLine(eventLine)
-				}
-			}
+		i := bytes.IndexByte(w.pending, '\n')
+		if i < 0 {
+			return len(p), nil
 		}
-		if err == io.EOF {
-			return buf.String(), nil
+		line := strings.TrimRight(string(w.pending[:i]), "\r")
+		w.pending = w.pending[i+1:]
+		if line != "" {
+			w.onLine(line)
 		}
-		if err != nil {
-			return "", err
-		}
+	}
+}
+
+func (w *lineWriter) finish() {
+	if w.onLine == nil || len(w.pending) == 0 {
+		return
+	}
+	line := strings.TrimRight(string(w.pending), "\r\n")
+	w.pending = nil
+	if line != "" {
+		w.onLine(line)
 	}
 }
 
@@ -241,7 +230,7 @@ func writeScriptFile(suffix, source string) (string, error) {
 		return "", fmt.Errorf("start script: %w", err)
 	}
 	path := file.Name()
-	_, writeErr := io.WriteString(file, source)
+	_, writeErr := file.WriteString(source)
 	closeErr := file.Close()
 	if writeErr != nil || closeErr != nil {
 		os.Remove(path)
