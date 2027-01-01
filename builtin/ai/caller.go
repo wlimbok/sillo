@@ -94,8 +94,8 @@ func (tc ToolCaller) Perform(ctx context.Context, input map[string]*objects.Valu
 // LLM 不是 nil 时每次调用都执行它，不读 llmKey。它返回 nil 是节点错误。LLM 为 nil 时，用合并后的 llmKey 取资源，资源值是 spec.LLMGetter，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。
 // When LLM is not nil, each call runs it and llmKey is not read. A nil model is a node error. When LLM is nil, the merged llmKey selects a resource whose value is spec.LLMGetter. Each call runs that function. A nil function or a nil model is a node error.
 //
-// model、stream、prompt、format、maxTokens、topP、temperature、tools、allowedTools 也可以写在节点上。指针或切片为 nil 表示没写，不覆盖已经拿到的模型。空字符串、false、0 和空切片是这次的值。键不存在或显式 nil 都是没传，用字段；字段也是 nil 时不覆盖模型。非 nil 的输入只替换这一次，不写回已经拿到的模型。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。
-// model, stream, prompt, format, maxTokens, topP, temperature, tools, and allowedTools can also be written on the node. A nil pointer or slice is unset and does not replace the model already obtained. An empty string, false, 0, or empty slice is a value for this call. A missing key and an explicit nil both count as omitted and use the field. A nil field does not replace the model. A present non-nil value replaces that field for this call only and is not written back. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list.
+// model、stream、prompt、format、maxTokens、topP、temperature、thinking、tools、allowedTools 也可以写在节点上。指针或切片为 nil 表示没写，不覆盖已经拿到的模型。空字符串、false、0 和空切片是这次的值。键不存在或显式 nil 都是没传，用字段；字段也是 nil 时不覆盖模型。非 nil 的输入只替换这一次，不写回已经拿到的模型。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。
+// model, stream, prompt, format, maxTokens, topP, temperature, thinking, tools, and allowedTools can also be written on the node. A nil pointer or slice is unset and does not replace the model already obtained. An empty string, false, 0, or empty slice is a value for this call. A missing key and an explicit nil both count as omitted and use the field. A nil field does not replace the model. A present non-nil value replaces that field for this call only and is not written back. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list.
 //
 // 合并后的 toolDefsKey 为空时不取资源。非空时取资源，资源值是 spec.ToolDefsGetter，每次调用都执行它。函数是 nil 是节点错误。返回空列表时不附加。取到的定义附在模型工具后面、这次的 tools 前面。资源取不到，或资源值不是 spec.ToolDefsGetter，是节点错误。
 // An empty merged toolDefsKey does not select a resource. A non-empty key selects a resource whose value is spec.ToolDefsGetter. Each call runs that function. A nil function is a node error. An empty list adds nothing. Definitions it returns are appended after the model's tools and before this call's tools. A resource that cannot be fetched, or a value that is not spec.ToolDefsGetter, is a node error.
@@ -117,6 +117,7 @@ type LLMCaller struct {
 	MaxTokens    *int             `json:"maxTokens,omitempty"`
 	TopP         *float64         `json:"topP,omitempty"`
 	Temperature  *float64         `json:"temperature,omitempty"`
+	Thinking     *string          `json:"thinking,omitempty"`
 }
 
 func (node LLMCaller) Perform(ctx context.Context, input map[string]*objects.Value) (output map[string]*objects.Value, err error) {
@@ -132,6 +133,7 @@ func (node LLMCaller) Perform(ctx context.Context, input map[string]*objects.Val
 		"maxTokens":    objects.NewValue(node.MaxTokens),
 		"topP":         objects.NewValue(node.TopP),
 		"temperature":  objects.NewValue(node.Temperature),
+		"thinking":     objects.NewValue(node.Thinking),
 		"tools":        objects.NewValue(node.Tools),
 		"allowedTools": objects.NewValue(node.AllowedTools),
 	})
@@ -224,6 +226,8 @@ type llmSettings struct {
 	setTemperature bool
 	maxTokens      *int
 	setMaxTokens   bool
+	thinking       string
+	setThinking    bool
 	tools          []spec.ToolDef
 	setTools       bool
 }
@@ -294,6 +298,16 @@ func readSettings(input map[string]*objects.Value, baseTools []spec.ToolDef, key
 		settings.setMaxTokens = true
 		settings.maxTokens = maxTokens
 	}
+	thinking, hasThinking, err := providedLLMValue[string](input, "thinking", "string")
+	if err != nil {
+		return settings, err
+	}
+	if hasThinking {
+		settings.setThinking = true
+		if thinking != nil {
+			settings.thinking = *thinking
+		}
+	}
 	tools, hasTools, err := providedLLMValue[[]spec.ToolDef](input, "tools", "[]spec.ToolDef")
 	if err != nil {
 		return settings, err
@@ -347,6 +361,9 @@ func (settings llmSettings) apply(llm spec.LLM) spec.LLM {
 	}
 	if settings.setMaxTokens {
 		llm = llm.WithMaxTokens(settings.maxTokens)
+	}
+	if settings.setThinking {
+		llm = llm.WithThinking(settings.thinking)
 	}
 	if settings.setTools {
 		llm = llm.WithTools(settings.tools)

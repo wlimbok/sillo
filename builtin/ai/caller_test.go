@@ -41,6 +41,8 @@ func (llm compactorLLM) WithTopP(*float64) spec.LLM { return llm }
 
 func (llm compactorLLM) WithTemperature(*float64) spec.LLM { return llm }
 
+func (llm compactorLLM) WithThinking(string) spec.LLM { return llm }
+
 func (llm compactorLLM) Prompt() string { return "" }
 
 func (llm compactorLLM) Model() string { return "" }
@@ -54,6 +56,8 @@ func (llm compactorLLM) MaxTokens() *int { return nil }
 func (llm compactorLLM) TopP() *float64 { return nil }
 
 func (llm compactorLLM) Temperature() *float64 { return nil }
+
+func (llm compactorLLM) Thinking() string { return "" }
 
 func (llm compactorLLM) Tools() []spec.ToolDef { return nil }
 
@@ -154,6 +158,7 @@ type recordingLLM struct {
 	maxTokens   *int
 	topP        *float64
 	temperature *float64
+	thinking    string
 	format      jsonschema.Value
 	seen        *recordingLLM
 }
@@ -212,6 +217,12 @@ func (llm *recordingLLM) WithTemperature(temperature *float64) spec.LLM {
 	return next
 }
 
+func (llm *recordingLLM) WithThinking(thinking string) spec.LLM {
+	next := llm.clone()
+	next.thinking = thinking
+	return next
+}
+
 func (llm *recordingLLM) Prompt() string           { return llm.prompt }
 func (llm *recordingLLM) Model() string            { return llm.model }
 func (llm *recordingLLM) Stream() bool             { return llm.stream }
@@ -219,6 +230,7 @@ func (llm *recordingLLM) Format() jsonschema.Value { return llm.format }
 func (llm *recordingLLM) MaxTokens() *int          { return llm.maxTokens }
 func (llm *recordingLLM) TopP() *float64           { return llm.topP }
 func (llm *recordingLLM) Temperature() *float64    { return llm.temperature }
+func (llm *recordingLLM) Thinking() string         { return llm.thinking }
 func (llm *recordingLLM) Tools() []spec.ToolDef    { return append([]spec.ToolDef(nil), llm.tools...) }
 
 func (llm *recordingLLM) Call(context.Context, []spec.Message, spec.StreamEmitter) (spec.Message, spec.Usage, map[string]any, error) {

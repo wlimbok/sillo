@@ -33,6 +33,7 @@ type Anthropic struct {
 	topP        *float64
 	temperature *float64
 	maxTokens   *int
+	thinking    string
 }
 
 func (llm Anthropic) Tools() []spec.ToolDef { return slices.Clone(llm.tools) }
@@ -77,6 +78,11 @@ func (llm Anthropic) WithTemperature(temperature *float64) spec.LLM {
 	return llm
 }
 
+func (llm Anthropic) WithThinking(thinking string) spec.LLM {
+	llm.thinking = thinking
+	return llm
+}
+
 func (llm Anthropic) Prompt() string { return llm.system }
 
 func (llm Anthropic) Model() string { return llm.model }
@@ -113,6 +119,8 @@ func (llm Anthropic) Temperature() *float64 {
 	value := *llm.temperature
 	return &value
 }
+
+func (llm Anthropic) Thinking() string { return llm.thinking }
 
 func (llm Anthropic) Call(ctx context.Context, inputMessages []spec.Message, emitter spec.StreamEmitter) (message spec.Message, usage spec.Usage, meta map[string]any, err error) {
 	if err = utils.Require(llm.Addr != "", "empty address"); err != nil {
@@ -394,10 +402,15 @@ func (llm Anthropic) buildBody(messages []spec.Message) (body map[string]any, er
 	if llm.temperature != nil {
 		body["temperature"] = *llm.temperature
 	}
+	outputConfig := map[string]any{}
 	if llm.format != nil {
-		body["output_config"] = map[string]any{
-			"format": llm.format,
-		}
+		outputConfig["format"] = llm.format
+	}
+	if llm.thinking != "" {
+		outputConfig["effort"] = llm.thinking
+	}
+	if len(outputConfig) != 0 {
+		body["output_config"] = outputConfig
 	}
 	return
 }

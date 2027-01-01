@@ -2,10 +2,6 @@ package action
 
 import (
 	"context"
-	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/wlimbok/sillo/builtin/validation"
 	"github.com/wlimbok/sillo/internal/local"
@@ -44,32 +40,11 @@ func (node Bash) Perform(ctx context.Context, input map[string]*objects.Value) (
 	if err != nil {
 		return nil, err
 	}
-	dir, err = commandDir(dir)
+	dir, err = local.StartDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	return runBash(ctx, command, dir)
-}
-
-func commandDir(dir string) (string, error) {
-	dir = strings.TrimSpace(dir)
-	var err error
-	if dir == "" {
-		dir, err = os.Getwd()
-	} else {
-		dir, err = filepath.Abs(dir)
-	}
-	if err != nil {
-		return "", err
-	}
-	info, err := os.Stat(dir)
-	if err != nil {
-		return "", err
-	}
-	if !info.IsDir() {
-		return "", fmt.Errorf("dir is not a directory")
-	}
-	return dir, nil
 }
 
 func runBash(ctx context.Context, command, dir string) (map[string]*objects.Value, error) {

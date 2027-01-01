@@ -56,6 +56,8 @@ func (llm *reusableAgentLLM) WithTopP(*float64) spec.LLM { return llm }
 
 func (llm *reusableAgentLLM) WithTemperature(*float64) spec.LLM { return llm }
 
+func (llm *reusableAgentLLM) WithThinking(string) spec.LLM { return llm }
+
 func (llm *reusableAgentLLM) Prompt() string { return llm.prompt }
 
 func (llm *reusableAgentLLM) Model() string { return "" }
@@ -69,6 +71,8 @@ func (llm *reusableAgentLLM) MaxTokens() *int { return nil }
 func (llm *reusableAgentLLM) TopP() *float64 { return nil }
 
 func (llm *reusableAgentLLM) Temperature() *float64 { return nil }
+
+func (llm *reusableAgentLLM) Thinking() string { return "" }
 
 func (llm *reusableAgentLLM) Call(ctx context.Context, messages []spec.Message, emitter spec.StreamEmitter) (spec.Message, spec.Usage, map[string]any, error) {
 	llm.count.Add(1)

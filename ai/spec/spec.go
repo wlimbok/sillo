@@ -65,6 +65,9 @@ type LLM interface {
 	// WithTemperature 返回使用这个 temperature 的值，不修改原来的值。nil 表示不传。
 	// WithTemperature returns a value that uses this temperature, without changing the original value. nil omits it.
 	WithTemperature(temperature *float64) LLM
+	// WithThinking 返回使用这个思考强度的值，不修改原来的值。空字符串表示不传。
+	// WithThinking returns a value that uses this thinking level, without changing the original value. An empty string omits it.
+	WithThinking(thinking string) LLM
 	// Tools 返回当前这份模型使用的工具定义，不修改原来的值。
 	// Tools returns the tool definitions this model value uses, without changing the original value.
 	Tools() []ToolDef
@@ -89,6 +92,9 @@ type LLM interface {
 	// Temperature 返回当前这份模型使用的 temperature，不修改原来的值。nil 表示不传。
 	// Temperature returns the temperature this model value uses, without changing the original value. nil means it is omitted.
 	Temperature() *float64
+	// Thinking 返回当前这份模型使用的思考强度，不修改原来的值。空字符串表示不传。
+	// Thinking returns the thinking level this model value uses, without changing the original value. An empty string means it is omitted.
+	Thinking() string
 }
 
 // Tool 实例可能被同一 Agent 图的多个 frame 或多个 Run 并发调用；有状态实现必须自行保证并发安全。

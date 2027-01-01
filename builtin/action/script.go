@@ -45,7 +45,7 @@ func (n Script) Perform(ctx context.Context, input map[string]*objects.Value) (m
 	if input == nil {
 		input = map[string]*objects.Value{}
 	}
-	dir, err := commandDir(n.Dir)
+	dir, err := local.StartDir(n.Dir)
 	if err != nil {
 		return nil, err
 	}

@@ -403,6 +403,7 @@ func (llm slotModel) WithFormat(jsonschema.Value) spec.LLM { return llm }
 func (llm slotModel) WithMaxTokens(*int) spec.LLM          { return llm }
 func (llm slotModel) WithTopP(*float64) spec.LLM           { return llm }
 func (llm slotModel) WithTemperature(*float64) spec.LLM    { return llm }
+func (llm slotModel) WithThinking(string) spec.LLM         { return llm }
 func (llm slotModel) Tools() []spec.ToolDef                { return nil }
 func (llm slotModel) Prompt() string                       { return "" }
 func (llm slotModel) Model() string                        { return llm.model }
@@ -411,3 +412,4 @@ func (llm slotModel) Format() jsonschema.Value             { return nil }
 func (llm slotModel) MaxTokens() *int                      { return nil }
 func (llm slotModel) TopP() *float64                       { return nil }
 func (llm slotModel) Temperature() *float64                { return nil }
+func (llm slotModel) Thinking() string                     { return "" }

@@ -190,6 +190,30 @@ func TestAnthropicBuildBodySetsOutputFormat(t *testing.T) {
 	}
 }
 
+func TestAnthropicBuildBodySetsThinking(t *testing.T) {
+	format := jsonschema.Value{"type": "json_schema", "schema": map[string]any{"type": "object"}}
+	body, err := (Anthropic{format: format, thinking: "high"}).buildBody([]spec.Message{
+		{Role: spec.RoleUser, Parts: []spec.Part{textPart("hello")}},
+	})
+	if err != nil {
+		t.Fatalf("build body: %v", err)
+	}
+	outputConfig, _ := body["output_config"].(map[string]any)
+	if outputConfig["effort"] != "high" || outputConfig["format"] == nil {
+		t.Fatalf("thinking was not merged: %#v", outputConfig)
+	}
+	only, err := (Anthropic{thinking: "low"}).buildBody([]spec.Message{
+		{Role: spec.RoleUser, Parts: []spec.Part{textPart("hello")}},
+	})
+	if err != nil {
+		t.Fatalf("build thinking body: %v", err)
+	}
+	outputConfig, _ = only["output_config"].(map[string]any)
+	if outputConfig["effort"] != "low" || outputConfig["format"] != nil {
+		t.Fatalf("thinking-only config: %#v", outputConfig)
+	}
+}
+
 func TestAnthropicBuildBodyAllowsAssistantFinalTurn(t *testing.T) {
 	_, err := (Anthropic{}).buildBody([]spec.Message{
 		{Role: spec.RoleSystem, Parts: []spec.Part{textPart("follow policy")}},

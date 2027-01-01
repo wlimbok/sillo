@@ -6,9 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -256,22 +254,9 @@ func (tool LocalBash) Call(ctx context.Context, input string) []spec.Part {
 	if strings.TrimSpace(args.Command) == "" {
 		return toolError(fmt.Errorf("command is required"))
 	}
-	dir := strings.TrimSpace(tool.Dir)
-	var err error
-	if dir == "" {
-		dir, err = os.Getwd()
-	} else {
-		dir, err = filepath.Abs(dir)
-	}
+	dir, err := local.StartDir(tool.Dir)
 	if err != nil {
 		return toolError(err)
-	}
-	info, err := os.Stat(dir)
-	if err != nil {
-		return toolError(err)
-	}
-	if !info.IsDir() {
-		return toolError(fmt.Errorf("workspace is not a directory"))
 	}
 	parent := ctx
 	if args.RunInBackground {

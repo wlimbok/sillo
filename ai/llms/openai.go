@@ -39,6 +39,7 @@ type OpenAI struct {
 	topP         *float64
 	temperature  *float64
 	maxTokens    *int
+	thinking     string
 }
 
 func (llm OpenAI) Tools() []spec.ToolDef { return slices.Clone(llm.tools) }
@@ -83,6 +84,11 @@ func (llm OpenAI) WithTemperature(temperature *float64) spec.LLM {
 	return llm
 }
 
+func (llm OpenAI) WithThinking(thinking string) spec.LLM {
+	llm.thinking = thinking
+	return llm
+}
+
 func (llm OpenAI) Prompt() string { return llm.instructions }
 
 func (llm OpenAI) Model() string { return llm.model }
@@ -119,6 +125,8 @@ func (llm OpenAI) Temperature() *float64 {
 	value := *llm.temperature
 	return &value
 }
+
+func (llm OpenAI) Thinking() string { return llm.thinking }
 
 func (llm OpenAI) Call(ctx context.Context, inputMessages []spec.Message, emitter spec.StreamEmitter) (message spec.Message, usage spec.Usage, meta map[string]any, err error) {
 	var _llm spec.LLM
@@ -461,6 +469,9 @@ func (llm response) buildBody(messages []spec.Message) (body map[string]any, err
 	}
 	if llm.maxTokens != nil {
 		body["max_output_tokens"] = *llm.maxTokens
+	}
+	if llm.thinking != "" {
+		body["reasoning"] = map[string]any{"effort": llm.thinking}
 	}
 	return
 }
@@ -999,6 +1010,9 @@ func (llm completion) buildBody(messages []spec.Message) (body map[string]any, e
 	}
 	if llm.maxTokens != nil {
 		body["max_completion_tokens"] = *llm.maxTokens
+	}
+	if llm.thinking != "" {
+		body["reasoning_effort"] = llm.thinking
 	}
 	return
 }

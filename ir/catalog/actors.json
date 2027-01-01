@@ -7117,6 +7117,694 @@
       }
     }
   },
+  "Claude": {
+    "id": "Claude",
+    "category": [
+      "ai",
+      "claude"
+    ],
+    "title": "Claude",
+    "description": "Claude completes one task with the local claude -p. On success the output is that task's result. A failed task fails the node.\n\ntask, dir, outputFormat, includePartialMessages, allowedTools, permissionMode, resume, continue, and eventName can be left unconnected. An unconnected input uses the value written on the node. 0, false, an empty string, and nil all count as written. A connected value wins, including an explicit zero. A merged task that is still blank fails. A value of the wrong type fails.\n\ntask is the prompt passed to claude -p. A merged value that is still blank fails.\n\noutputFormat is --output-format. It must be text, json, or stream-json. A blank value omits the flag, and the CLI uses text. It also selects the format of result on success.\n\nWhen includePartialMessages is true, --verbose and --include-partial-messages are added, so stream-json also emits increments before a message is finished. outputFormat must be stream-json or the node fails.\n\nallowedTools lists tool names Claude may use without a prompt. Blank names are dropped and the rest are joined with commas into one --allowedTools value. No remaining names omits the flag.\n\npermissionMode is the value of --permission-mode. A blank value omits the flag, and claude -p uses default. The values are default, acceptEdits, plan, auto, dontAsk, and bypassPermissions. default's alias is manual: reads inside the working directories and a few actions pass, while edits, commands, and network use still need approval. acceptEdits also passes edits and in-scope filesystem commands such as mkdir, touch, mv, and cp. plan allows reads, lets the classifier judge explored commands, and blocks edits until a plan is approved. auto skips routine prompts and the classifier blocks actions it judges risky. dontAsk allows only what would not prompt plus already allowed tools, and denies the rest. bypassPermissions runs almost every tool call immediately. The node does not check the value. A value the CLI rejects fails the task.\n\nresume is the session id passed to --resume. A blank value omits the flag. When continue is true, --continue continues the most recent session in the current directory. Setting both fails. Setting neither starts a new session.\n\neventName is the event name used for each stream-json line. A blank value uses claude. It is not passed to claude.\n\ntext judges the task by the exit code. When the code is 0, result is stdout without trailing newlines and sessionId is empty. A non-zero code fails the node. The error text uses stderr, then stdout. json and stream-json judge the task by is_error and the exit code. On success, result keeps that format: json is the whole object text, and stream-json is the last line whose type is result. sessionId is session_id from that JSON. A missing result message, or a json value that is not an object, fails the node. A missing claude, a failed start, and cancellation also fail.\n\nWhen outputFormat is stream-json and the node runs inside the runtime, each stdout line is emitted as-is under eventName. The data field is line. The line has no trailing newline and is not parsed. A blank eventName uses claude. The runtime event name is __CUSTOM__ followed by that name. Without a runtime, no event is emitted. Those lines are not a node output.\n\ndir is the start directory. After trimming, an empty value uses the process working directory when the node runs. A non-empty value is made absolute first. The result must be a directory, or the node fails. It is not resolved when the graph is built.\n\nCancel and timeout use the task context and stop claude and the processes it started. A checkpoint keeps the task input and these fields only. Resume runs the node again. The command runs as the current user. This is not a sandbox. claude must be on PATH.",
+    "configSchema": {
+      "description": "values written on the node",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to claude -p"
+        },
+        "dir": {
+          "type": "string",
+          "description": "start directory; empty uses the process working directory when the node runs"
+        },
+        "outputFormat": {
+          "type": "string",
+          "description": "text, json, or stream-json; empty omits the flag"
+        },
+        "includePartialMessages": {
+          "type": "boolean",
+          "description": "add --verbose and --include-partial-messages; requires stream-json"
+        },
+        "allowedTools": {
+          "type": "array",
+          "description": "tool names joined into one --allowedTools value",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permissionMode": {
+          "type": "string",
+          "description": "default, acceptEdits, plan, auto, dontAsk, or bypassPermissions; empty omits the flag and claude -p uses default"
+        },
+        "resume": {
+          "type": "string",
+          "description": "session id for --resume; empty omits the flag and starts a new session unless continue is true"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with resume"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "stream-json event name; empty uses claude"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "Claude",
+        "/description": "Claude 用本机 claude -p 完成一次任务。成功时输出这次任务的 result。任务失败则节点失败。\n\ntask、dir、outputFormat、includePartialMessages、allowedTools、permissionMode、resume、continue 和 eventName 可以不连线。没连线时使用节点上写下的值，0、false、空字符串和 nil 都算写下了。连线上的值优先，显式零值也会盖过节点上的值。合并后 task 仍然是空白就失败。类型不对会失败。\n\ntask 是交给 claude -p 的任务提示。合并后仍然空白就失败。\n\noutputFormat 是 --output-format，只能是 text、json 或 stream-json。空白则不传，CLI 自己用 text。它同时决定成功时 result 的格式。\n\nincludePartialMessages 为 true 时加上 --verbose 和 --include-partial-messages，让 stream-json 在一条消息完成前也输出增量。outputFormat 必须是 stream-json，否则失败。\n\nallowedTools 是允许 Claude 不经批准直接使用的工具名。去掉空白项后用逗号拼成一个 --allowedTools。没有剩余项就不传。\n\npermissionMode 是 --permission-mode 的值。去掉空白后为空则不传，claude -p 使用 default。可取 default、acceptEdits、plan、auto、dontAsk、bypassPermissions。default 的别名是 manual：工作目录里的读取和少数动作自动通过，改文件、执行命令和访问网络仍要批准。acceptEdits 自动通过读取、编辑，以及 mkdir、touch、mv、cp 这类范围内的文件系统命令。plan 可以读，探索命令由分类器决定，改动先被挡住。auto 平时不再询问，分类器拦住它认为有风险的动作。dontAsk 只放行本来不用问的动作和已经允许的工具，其余拒绝。bypassPermissions 几乎所有工具调用直接执行。节点不检查这个值，CLI 拒绝时这次任务失败。\n\nresume 是 --resume 的会话 id。去掉空白后为空则不传。continue 为 true 时改为 --continue，接当前目录最近一次会话。两者都设置则失败。都没有则开始新会话。\n\neventName 是 stream-json 每一行使用的事件名。去掉空白后为空则用 claude。它不传给 claude。\n\ntext 以退出码判断任务。退出码是 0 时，result 是 stdout 去掉末尾换行后的文本，sessionId 为空。退出码不是 0 时节点失败，错误文本优先用 stderr，其次 stdout。json 和 stream-json 用 is_error 和退出码判断任务。成功时 result 保留这个格式本身：json 是整份对象文本，stream-json 是最后一条 type 为 result 的那一行。sessionId 从这份 JSON 的 session_id 取出。没有这条消息，或 json 不是对象，节点失败。找不到 claude、启动失败和取消也失败。\n\noutputFormat 为 stream-json 且节点在 runtime 里执行时，stdout 的每一行去掉行尾换行后，用 eventName 原样发出，数据字段是 line，不解析。eventName 去掉空白后为空则用 claude。runtime 实际事件名是 __CUSTOM__ 加上这个名字。没有 runtime 时不发事件。这些行不作为节点输出。\n\ndir 是启动目录。去掉空白后为空时，用节点执行时的进程工作目录。非空时先做成绝对路径。结果必须是目录，否则失败。它不在构图时解析。\n\n取消和 timeout 使用 task context，并结束 claude 及其子进程。checkpoint 只保留 task 输入和这些字段。恢复后重新执行。命令以当前用户权限运行，不是 sandbox。PATH 里需要有 claude。",
+        "/configSchema/description": "写在节点上的值",
+        "/configSchema/properties/task/description": "交给 claude -p 的提示",
+        "/configSchema/properties/dir/description": "启动目录；空字符串在节点执行时使用进程工作目录",
+        "/configSchema/properties/outputFormat/description": "text、json 或 stream-json；空字符串不传这个参数",
+        "/configSchema/properties/includePartialMessages/description": "加上 --verbose 和 --include-partial-messages；必须是 stream-json",
+        "/configSchema/properties/allowedTools/description": "拼成一个 --allowedTools 的工具名",
+        "/configSchema/properties/permissionMode/description": "default、acceptEdits、plan、auto、dontAsk 或 bypassPermissions；空字符串不传，claude -p 使用 default",
+        "/configSchema/properties/resume/description": "--resume 的会话 id；空字符串不传",
+        "/configSchema/properties/continue/description": "为 true 时加上 --continue；不能和 resume 一起设置",
+        "/contract/inputs/task/description": "交给 claude -p 的提示；存在时覆盖节点上的 task",
+        "/contract/inputs/dir/description": "启动目录；空字符串在节点执行时使用进程工作目录",
+        "/contract/inputs/outputFormat/description": "text、json 或 stream-json；空字符串不传这个参数",
+        "/contract/inputs/includePartialMessages/description": "加上 --verbose 和 --include-partial-messages；必须是 stream-json",
+        "/contract/inputs/allowedTools/description": "拼成一个 --allowedTools 的工具名",
+        "/contract/inputs/permissionMode/description": "default、acceptEdits、plan、auto、dontAsk 或 bypassPermissions；空字符串不传，claude -p 使用 default",
+        "/contract/inputs/resume/description": "--resume 的会话 id；空字符串不传",
+        "/contract/inputs/continue/description": "为 true 时加上 --continue；不能和 resume 一起设置",
+        "/configSchema/properties/eventName/description": "stream-json 的事件名；空字符串用 claude",
+        "/contract/inputs/eventName/description": "stream-json 的事件名；空字符串用 claude",
+        "/contract/outputs/result/description": "text 是纯文本；json 是整份对象文本；stream-json 是最后一条 result 行",
+        "/contract/outputs/sessionId/description": "json 或 stream-json 的会话 id；text 为空"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to claude -p; overrides the task written on the node"
+        },
+        "dir": {
+          "type": "string",
+          "description": "start directory; empty uses the process working directory when the node runs"
+        },
+        "outputFormat": {
+          "type": "string",
+          "description": "text, json, or stream-json; empty omits the flag"
+        },
+        "includePartialMessages": {
+          "type": "boolean",
+          "description": "add --verbose and --include-partial-messages; requires stream-json"
+        },
+        "allowedTools": {
+          "type": "array",
+          "description": "tool names joined into one --allowedTools value",
+          "element": {
+            "type": "string"
+          }
+        },
+        "permissionMode": {
+          "type": "string",
+          "description": "default, acceptEdits, plan, auto, dontAsk, or bypassPermissions; empty omits the flag and claude -p uses default"
+        },
+        "resume": {
+          "type": "string",
+          "description": "session id for --resume; empty omits the flag and starts a new session unless continue is true"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with resume"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "stream-json event name; empty uses claude"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "string",
+          "description": "text is plain text; json is the object text; stream-json is the last result line",
+          "required": true
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "session id from json or stream-json; empty for text",
+          "required": true
+        }
+      }
+    }
+  },
+  "Codex": {
+    "id": "Codex",
+    "category": [
+      "ai",
+      "codex"
+    ],
+    "title": "Codex",
+    "description": "Codex completes one task with the local codex exec. On success the output is that task's result. When json is true it also returns sessionId. A failed task fails the node.\n\ntask, dir, json, sandbox, approveForMe, resume, resumeLast, skipGitRepoCheck, ephemeral, and eventName can be left unconnected. An unconnected input uses the value written on the node. 0, false, an empty string, and nil all count as written. A connected value wins, including an explicit zero. A merged task that is still blank fails. A value of the wrong type fails.\n\ntask is the prompt passed to codex exec.\n\nWhen json is true, --json is added and stdout is one JSON event per line. This selects the format of result on success. false omits the flag. The CLI then prints only the final reply on stdout and writes progress to stderr.\n\nsandbox is the value of --sandbox. A blank value omits the flag, and the CLI uses read-only. The values are read-only, workspace-write, and danger-full-access. read-only does not write. workspace-write allows edits in the working directory. danger-full-access is broader and is for an isolated runner. The node does not check the value. A value the CLI rejects fails the task.\n\nWhen approveForMe is true, --approve-for-me is added. Approval requests go through automatic review, and the sandbox is workspace-write. false omits the flag.\n\nresume is the session id to continue, and the command becomes codex exec resume <id>. When resumeLast is true, the command is codex exec resume --last and continues the most recent session. Setting both fails. Setting neither starts a new session.\n\nWhen skipGitRepoCheck is true, --skip-git-repo-check is added and the directory does not have to be a Git repository. false omits the flag, and the CLI fails the task outside a repository.\n\nWhen ephemeral is true, --ephemeral is added and this session is not written to the local record. false omits the flag.\n\neventName is the event name used for each line when json is true. A blank value uses codex. It is not passed to codex.\n\nWhen json is false, the exit code judges the task. When the code is 0, result is stdout without trailing newlines and sessionId is empty. A non-zero code fails the node. The error text uses stderr, then stdout. When json is true, a non-zero exit or a turn.failed or error event fails the node. The error text prefers the message in those events. On success, result is the raw last item.completed line whose item.type is agent_message, and sessionId is thread_id from the last thread.started line. A missing answer fails. A missing codex, a failed start, and cancellation also fail.\n\nWhen json is true and the node runs inside the runtime, each stdout line is emitted as-is under eventName. The data field is line. The line has no trailing newline and is not parsed. The runtime event name is __CUSTOM__ followed by that name. Without a runtime, no event is emitted. Those lines are not a node output. The final answer line is one of the events.\n\ndir is the start directory, passed as -C and used as the process working directory. -C is placed before resume so it overrides the directory saved with that session. After trimming, an empty value uses the process working directory when the node runs. A non-empty value is made absolute first. The result must be a directory, or the node fails. It is not resolved when the graph is built.\n\nCancel and timeout use the task context and stop codex and the processes it started. A checkpoint keeps the task input and these fields only. Resume runs the node again. The command runs as the current user. This is not a sandbox. codex must be on PATH.",
+    "configSchema": {
+      "description": "values written on the node",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to codex exec"
+        },
+        "dir": {
+          "type": "string",
+          "description": "start directory passed as -C; empty uses the process working directory when the node runs"
+        },
+        "json": {
+          "type": "boolean",
+          "description": "add --json; stdout is one JSON event per line"
+        },
+        "sandbox": {
+          "type": "string",
+          "description": "read-only, workspace-write, or danger-full-access; empty omits the flag and the CLI uses read-only"
+        },
+        "approveForMe": {
+          "type": "boolean",
+          "description": "add --approve-for-me when true"
+        },
+        "resume": {
+          "type": "string",
+          "description": "session id for codex exec resume; empty starts a new session unless resumeLast is true"
+        },
+        "resumeLast": {
+          "type": "boolean",
+          "description": "use codex exec resume --last when true; cannot be combined with resume"
+        },
+        "skipGitRepoCheck": {
+          "type": "boolean",
+          "description": "add --skip-git-repo-check when true"
+        },
+        "ephemeral": {
+          "type": "boolean",
+          "description": "add --ephemeral when true"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses codex"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "Codex",
+        "/description": "Codex 用本机 codex exec 完成一次任务。成功时输出这次任务的 result。json 为 true 时还有 sessionId。任务失败则节点失败。\n\ntask、dir、json、sandbox、approveForMe、resume、resumeLast、skipGitRepoCheck、ephemeral 和 eventName 可以不连线。没连线时使用节点上写下的值，0、false、空字符串和 nil 都算写下了。连线上的值优先，显式零值也会盖过节点上的值。合并后 task 仍然是空白就失败。类型不对会失败。\n\ntask 是交给 codex exec 的任务提示。\n\njson 为 true 时加上 --json，stdout 变成一行一个 JSON 事件，并决定成功时 result 的格式。false 不传，CLI 只把最后的回复打到 stdout，过程在 stderr。\n\nsandbox 是 --sandbox 的值。去掉空白后为空则不传，CLI 使用 read-only。可取 read-only、workspace-write、danger-full-access。read-only 只读。workspace-write 允许在工作目录里改文件。danger-full-access 权限更宽，只适合隔离环境。节点不检查这个值，CLI 拒绝时这次任务失败。\n\napproveForMe 为 true 时加上 --approve-for-me，批准请求走自动审查，并且沙箱是 workspace-write。false 不传。\n\nresume 是要接上的会话 id，命令变成 codex exec resume <id>。resumeLast 为 true 时改成 codex exec resume --last，接最近一次会话。两者都设置则失败。都没有则表示新会话。\n\nskipGitRepoCheck 为 true 时加上 --skip-git-repo-check，不要求当前目录是 Git 仓库。false 不传，仓库外执行时 CLI 会让这次任务失败。\n\nephemeral 为 true 时加上 --ephemeral，不把这次会话写进本地记录。false 不传。\n\neventName 是 json 为 true 时每一行使用的事件名。去掉空白后为空则用 codex。它不传给 codex。\n\njson 为 false 时用退出码判断任务。退出码是 0 时，result 是 stdout 去掉末尾换行后的文本，sessionId 为空。退出码不是 0 时节点失败，错误文本优先用 stderr，其次 stdout。json 为 true 时，退出码不是 0，或事件里出现 turn.failed 或 error，节点失败。错误文本优先用这些事件里的 message。成功时 result 是最后一条 item.type 为 agent_message 的 item.completed 原文，sessionId 是最后一条 thread.started 的 thread_id。没有这条回答则失败。找不到 codex、启动失败和取消也失败。\n\njson 为 true 且节点在 runtime 里执行时，stdout 的每一行去掉行尾换行后，用 eventName 原样发出，数据字段是 line，不解析。runtime 实际事件名是 __CUSTOM__ 加上这个名字。没有 runtime 时不发事件。这些行不作为节点输出。最后那条回答也在事件里。\n\ndir 是启动目录，传给 -C，并且是进程的工作目录。-C 写在 resume 前面，用来盖过被接上的会话原来的目录。去掉空白后为空时，用节点执行时的进程工作目录。非空时先做成绝对路径。结果必须是目录，否则失败。它不在构图时解析。\n\n取消和 timeout 使用 task context，并结束 codex 及其子进程。checkpoint 只保留 task 输入和这些字段。恢复后重新执行。命令以当前用户权限运行，不是 sandbox。PATH 里需要有 codex。",
+        "/configSchema/description": "写在节点上的值",
+        "/configSchema/properties/task/description": "交给 codex exec 的任务提示",
+        "/configSchema/properties/dir/description": "启动目录，传给 -C；空字符串在节点执行时使用进程工作目录",
+        "/configSchema/properties/json/description": "为 true 时加上 --json",
+        "/configSchema/properties/sandbox/description": "read-only、workspace-write 或 danger-full-access；空字符串不传，CLI 使用 read-only",
+        "/configSchema/properties/approveForMe/description": "为 true 时加上 --approve-for-me",
+        "/configSchema/properties/resume/description": "codex exec resume 的会话 id；空字符串表示新会话，除非 resumeLast 为 true",
+        "/configSchema/properties/resumeLast/description": "为 true 时使用 codex exec resume --last；不能和 resume 同时设置",
+        "/configSchema/properties/skipGitRepoCheck/description": "为 true 时加上 --skip-git-repo-check",
+        "/configSchema/properties/ephemeral/description": "为 true 时加上 --ephemeral",
+        "/configSchema/properties/eventName/description": "json 事件名；空字符串用 codex",
+        "/contract/inputs/task/description": "交给 codex exec 的任务提示；存在时覆盖节点上的 task",
+        "/contract/inputs/dir/description": "启动目录，传给 -C；空字符串在节点执行时使用进程工作目录",
+        "/contract/inputs/json/description": "为 true 时加上 --json",
+        "/contract/inputs/sandbox/description": "read-only、workspace-write 或 danger-full-access；空字符串不传，CLI 使用 read-only",
+        "/contract/inputs/approveForMe/description": "为 true 时加上 --approve-for-me",
+        "/contract/inputs/resume/description": "codex exec resume 的会话 id；空字符串表示新会话，除非 resumeLast 为 true",
+        "/contract/inputs/resumeLast/description": "为 true 时使用 codex exec resume --last；不能和 resume 同时设置",
+        "/contract/inputs/skipGitRepoCheck/description": "为 true 时加上 --skip-git-repo-check",
+        "/contract/inputs/ephemeral/description": "为 true 时加上 --ephemeral",
+        "/contract/inputs/eventName/description": "json 事件名；空字符串用 codex",
+        "/contract/outputs/result/description": "json 为 false 时是最后回复的纯文本；为 true 时是最后一条 agent_message 的 item.completed 原文",
+        "/contract/outputs/sessionId/description": "最后一条 thread.started 的 thread_id；json 为 false 时为空"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to codex exec; overrides the task written on the node"
+        },
+        "dir": {
+          "type": "string",
+          "description": "start directory passed as -C; empty uses the process working directory when the node runs"
+        },
+        "json": {
+          "type": "boolean",
+          "description": "add --json; stdout is one JSON event per line"
+        },
+        "sandbox": {
+          "type": "string",
+          "description": "read-only, workspace-write, or danger-full-access; empty omits the flag and the CLI uses read-only"
+        },
+        "approveForMe": {
+          "type": "boolean",
+          "description": "add --approve-for-me when true"
+        },
+        "resume": {
+          "type": "string",
+          "description": "session id for codex exec resume; empty starts a new session unless resumeLast is true"
+        },
+        "resumeLast": {
+          "type": "boolean",
+          "description": "use codex exec resume --last when true; cannot be combined with resume"
+        },
+        "skipGitRepoCheck": {
+          "type": "boolean",
+          "description": "add --skip-git-repo-check when true"
+        },
+        "ephemeral": {
+          "type": "boolean",
+          "description": "add --ephemeral when true"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses codex"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "string",
+          "description": "plain final reply when json is false; otherwise the raw last agent_message item.completed line",
+          "required": true
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "thread_id from the last thread.started line; empty when json is false",
+          "required": true
+        }
+      }
+    }
+  },
+  "OpenCode": {
+    "id": "OpenCode",
+    "category": [
+      "ai",
+      "opencode"
+    ],
+    "title": "OpenCode",
+    "description": "OpenCode completes one task with the local opencode run. On success the output is that task's result. When format is json it also returns sessionId. A failed task fails the node.\n\ntask, dir, format, model, agent, continue, session, fork, worktree, worktreeName, file, title, archived, thinking, auto, and eventName can be left unconnected. An unconnected input uses the value written on the node. 0, false, an empty string, and nil all count as written. A connected value wins, including an explicit zero. A merged task that is still blank fails. A value of the wrong type fails.\n\ntask is the message passed to opencode run. A merged value that is still blank fails.\n\nformat must be default or json. A blank value and default both omit --format, and the CLI uses default. json adds --format json and stdout is one JSON event per line. This selects the format of result on success.\n\nmodel is --model, in the form provider/model#variant. A blank value omits the flag. agent is --agent. A blank value omits the flag. The node does not check either value. A value the CLI rejects fails the task.\n\nWhen continue is true, --continue is added and the latest session in the current directory is continued. session is the session id for --session. A blank value omits the flag. Setting both fails, because the CLI uses session and ignores continue. Setting neither starts a new session.\n\nWhen fork is true, --fork is added. The selected session is copied and the copy is continued. It must be set with continue or session, or the node fails.\n\nWhen worktree is true, --worktree is added and a new session starts in a new git worktree. A non-blank worktreeName uses --worktree=name instead. worktree cannot be combined with continue or session.\n\nfile lists paths attached to the message. Blank paths are dropped, and each remaining path is one --file. No remaining paths omits the flag. The CLI resolves a path against the start directory.\n\ntitle is --title. A blank value omits the flag. When archived is true, --archived is added so a new session stays out of the session list. When thinking is true, --thinking is added and reasoning blocks are included. When auto is true, --auto is added and permissions that are not explicitly denied are approved. false omits the flag.\n\neventName is the event name used for each line when format is json. A blank value uses opencode. It is not passed to opencode.\n\nWhen format is default, the exit code judges the task. When the code is 0, result is stdout without trailing newlines and sessionId is empty. That text is what the CLI prints, not only the final answer. A non-zero code fails the node. The error text uses stderr, then stdout. When format is json, a non-zero exit, or an event whose type is error, fails the node. The error text prefers error.message. On success, result is the JSON object {\"type\":\"text\",\"sessionID\":session,\"text\":joined}. Its text is the text after the last tool_use, made by joining part.text from each text event in order. part.text is the fragment added by that event. When there is no tool_use, every text event is included. reasoning is not included. sessionId is the last non-empty sessionID. An empty join fails. A missing opencode, a failed start, and cancellation also fail.\n\nWhen format is json and the node runs inside the runtime, each stdout line is emitted as-is under eventName, without its trailing newline and without parsing. The data field is line. The runtime event name is __CUSTOM__ followed by that name. Without a runtime, no event is emitted. Those lines are not a node output. The text lines are among the events.\n\ndir is the start directory and the process working directory. OpenCode's positional directory argument is not passed; when it is omitted the CLI uses the process working directory. After trimming, an empty value uses the process working directory at this execution. A non-empty value is made absolute first. The result must be a directory, or the node fails. It is not resolved when the graph is built.\n\nThe caller starts this opencode. Cancel and timeout use the task context. When this opencode exits or is canceled, its process group is killed. A checkpoint keeps only the ordinary task input and these fields. Resume runs the node again. The command runs as the current user. This is not a sandbox. opencode must be on PATH.",
+    "configSchema": {
+      "description": "values written on the node",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "message passed to opencode run"
+        },
+        "dir": {
+          "type": "string",
+          "description": "process working directory; empty uses the process working directory when the node runs"
+        },
+        "format": {
+          "type": "string",
+          "description": "default or json; blank and default omit --format"
+        },
+        "model": {
+          "type": "string",
+          "description": "value of --model, as provider/model#variant; empty omits the flag"
+        },
+        "agent": {
+          "type": "string",
+          "description": "value of --agent; empty omits the flag"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with session"
+        },
+        "session": {
+          "type": "string",
+          "description": "session id for --session; empty starts a new session unless continue is true"
+        },
+        "fork": {
+          "type": "boolean",
+          "description": "add --fork when true; requires continue or session"
+        },
+        "worktree": {
+          "type": "boolean",
+          "description": "add --worktree when true; cannot be combined with continue or session"
+        },
+        "worktreeName": {
+          "type": "string",
+          "description": "use --worktree=name when set; cannot be combined with continue or session"
+        },
+        "file": {
+          "type": "array",
+          "description": "paths attached with one --file each; blank paths are dropped",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "value of --title; empty omits the flag"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "add --archived when true"
+        },
+        "thinking": {
+          "type": "boolean",
+          "description": "add --thinking when true"
+        },
+        "auto": {
+          "type": "boolean",
+          "description": "add --auto when true"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses opencode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "OpenCode",
+        "/description": "OpenCode 用本机 opencode run 完成一次任务。成功时输出这次任务的 result。format 为 json 时还有 sessionId。任务失败则节点失败。\n\ntask、dir、format、model、agent、continue、session、fork、worktree、worktreeName、file、title、archived、thinking、auto 和 eventName 可以不连线。未连线的输入使用节点上写的值。0、false、空字符串和 nil 都算写过。连线的值优先，显式零值也会覆盖。合并后 task 仍然是空白就失败。类型不对则失败。\n\ntask 是交给 opencode run 的消息。合并后仍然空白就失败。\n\nformat 只能是 default 或 json。空白和 default 都不传 --format，CLI 使用 default。json 加上 --format json，stdout 变成一行一个 JSON 事件，并决定成功时 result 的格式。\n\nmodel 是 --model，形式是 provider/model#variant。去掉空白后为空则不传。agent 是 --agent。去掉空白后为空则不传。节点不检查这两个值，CLI 拒绝时这次任务失败。\n\ncontinue 为 true 时加上 --continue，接当前目录最近一次会话。session 是 --session 的会话 id。两者都设置则失败，因为 CLI 会使用 session 并忽略 continue。都没有则开始新会话。\n\nfork 为 true 时加上 --fork，先复制要接上的会话再继续。它必须和 continue 或 session 一起设置，否则失败。\n\nworktree 为 true 时加上 --worktree，在一个新的 git worktree 里开始新会话。worktreeName 不为空时改为 --worktree=名字。worktree 不能和 continue 或 session 一起设置。\n\nfile 是附在消息上的路径。去掉空白项后，每一项单独传一个 --file。路径由 CLI 按启动目录解释。\n\ntitle 是 --title。archived 为 true 时加上 --archived，让新建的会话不出现在会话列表里。thinking 为 true 时加上 --thinking，输出里包含推理块。auto 为 true 时加上 --auto，自动批准没有被明确拒绝的权限。\n\neventName 是 format 为 json 时每一行使用的事件名。空白则用 opencode。它不传给 opencode。\n\nformat 为 default 时用退出码判断任务。退出码是 0 时，result 是 stdout 去掉末尾换行后的文本，sessionId 为空。这段文本是 CLI 打出的过程，不只是最后一句回答。退出码不是 0 时节点失败。format 为 json 时，退出码不是 0，或事件 type 为 error，节点失败。错误文本优先用 error.message。成功时 result 是 JSON 对象 {\"type\":\"text\",\"sessionID\":会话,\"text\":拼成的文本}。text 是最后一条 tool_use 之后的 text 按顺序拼成的文本。part.text 是每次新增的片段。没有 tool_use 时拼全部 text。reasoning 不拼进去。sessionId 是最后一条非空的 sessionID。拼完是空的则失败。\n\nformat 为 json 且节点在 runtime 里执行时，stdout 的每一行用 eventName 原样发出，数据字段是 line。runtime 实际事件名是 __CUSTOM__ 加上这个名字。这些 text 行也在事件里。\n\ndir 是启动目录，也是进程的工作目录。不传 OpenCode 的位置参数 directory。去掉空白后为空时，用这次执行时的进程工作目录。结果必须是目录。它不在构图时解析。\n\n调用方启动的是这个 opencode。取消和 timeout 使用 task context。这个 opencode 结束或被取消时，杀掉它所在的进程组。checkpoint 只保留普通 task 输入和这些字段；恢复后重新执行。命令以当前用户权限运行，不是 sandbox。PATH 里需要有 opencode。",
+        "/configSchema/description": "写在节点上的值",
+        "/configSchema/properties/task/description": "交给 opencode run 的消息",
+        "/contract/inputs/task/description": "交给 opencode run 的消息",
+        "/configSchema/properties/dir/description": "进程工作目录；空则在节点执行时使用进程工作目录",
+        "/contract/inputs/dir/description": "进程工作目录；空则在节点执行时使用进程工作目录",
+        "/configSchema/properties/format/description": "default 或 json；空白和 default 不传 --format",
+        "/contract/inputs/format/description": "default 或 json；空白和 default 不传 --format",
+        "/configSchema/properties/model/description": "--model 的值，形式是 provider/model#variant；空则不传",
+        "/contract/inputs/model/description": "--model 的值，形式是 provider/model#variant；空则不传",
+        "/configSchema/properties/agent/description": "--agent 的值；空则不传",
+        "/contract/inputs/agent/description": "--agent 的值；空则不传",
+        "/configSchema/properties/continue/description": "为 true 时加上 --continue；不能和 session 一起设置",
+        "/contract/inputs/continue/description": "为 true 时加上 --continue；不能和 session 一起设置",
+        "/configSchema/properties/session/description": "--session 的会话 id；空则开始新会话，除非 continue 为 true",
+        "/contract/inputs/session/description": "--session 的会话 id；空则开始新会话，除非 continue 为 true",
+        "/configSchema/properties/fork/description": "为 true 时加上 --fork；必须和 continue 或 session 一起设置",
+        "/contract/inputs/fork/description": "为 true 时加上 --fork；必须和 continue 或 session 一起设置",
+        "/configSchema/properties/worktree/description": "为 true 时加上 --worktree；不能和 continue 或 session 一起设置",
+        "/contract/inputs/worktree/description": "为 true 时加上 --worktree；不能和 continue 或 session 一起设置",
+        "/configSchema/properties/worktreeName/description": "不为空时使用 --worktree=名字；不能和 continue 或 session 一起设置",
+        "/contract/inputs/worktreeName/description": "不为空时使用 --worktree=名字；不能和 continue 或 session 一起设置",
+        "/configSchema/properties/file/description": "每一项单独传一个 --file；空白项去掉",
+        "/contract/inputs/file/description": "每一项单独传一个 --file；空白项去掉",
+        "/configSchema/properties/title/description": "--title 的值；空则不传",
+        "/contract/inputs/title/description": "--title 的值；空则不传",
+        "/configSchema/properties/archived/description": "为 true 时加上 --archived",
+        "/contract/inputs/archived/description": "为 true 时加上 --archived",
+        "/configSchema/properties/thinking/description": "为 true 时加上 --thinking",
+        "/contract/inputs/thinking/description": "为 true 时加上 --thinking",
+        "/configSchema/properties/auto/description": "为 true 时加上 --auto",
+        "/contract/inputs/auto/description": "为 true 时加上 --auto",
+        "/configSchema/properties/eventName/description": "json 事件名；空则用 opencode",
+        "/contract/inputs/eventName/description": "json 事件名；空则用 opencode",
+        "/contract/outputs/result/description": "format 为 default 时是 CLI 打出的文本；否则是 {\"type\":\"text\",\"sessionID\":会话,\"text\":最后一条 tool_use 之后按顺序拼成的文本}",
+        "/contract/outputs/sessionId/description": "format 为 json 时是最后一条非空的 sessionID；default 时为空"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "task": {
+          "type": "string",
+          "description": "message passed to opencode run"
+        },
+        "dir": {
+          "type": "string",
+          "description": "process working directory; empty uses the process working directory when the node runs"
+        },
+        "format": {
+          "type": "string",
+          "description": "default or json; blank and default omit --format"
+        },
+        "model": {
+          "type": "string",
+          "description": "value of --model, as provider/model#variant; empty omits the flag"
+        },
+        "agent": {
+          "type": "string",
+          "description": "value of --agent; empty omits the flag"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with session"
+        },
+        "session": {
+          "type": "string",
+          "description": "session id for --session; empty starts a new session unless continue is true"
+        },
+        "fork": {
+          "type": "boolean",
+          "description": "add --fork when true; requires continue or session"
+        },
+        "worktree": {
+          "type": "boolean",
+          "description": "add --worktree when true; cannot be combined with continue or session"
+        },
+        "worktreeName": {
+          "type": "string",
+          "description": "use --worktree=name when set; cannot be combined with continue or session"
+        },
+        "file": {
+          "type": "array",
+          "description": "paths attached with one --file each; blank paths are dropped",
+          "element": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "value of --title; empty omits the flag"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "add --archived when true"
+        },
+        "thinking": {
+          "type": "boolean",
+          "description": "add --thinking when true"
+        },
+        "auto": {
+          "type": "boolean",
+          "description": "add --auto when true"
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses opencode"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "string",
+          "description": "CLI text when format is default; otherwise {\"type\":\"text\",\"sessionID\":session,\"text\":joined text after the last tool_use}",
+          "required": true
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "last non-empty sessionID when format is json; empty when format is default",
+          "required": true
+        }
+      }
+    }
+  },
+  "Pi": {
+    "id": "Pi",
+    "category": [
+      "ai",
+      "pi"
+    ],
+    "title": "Pi",
+    "description": "Pi completes one task with the local pi. On success the output is that task's result. When mode is json it also returns sessionId. A failed task fails the node.\n\ntask, dir, mode, model, provider, thinking, continue, session, sessionId, fork, noSession, tools, appendSystemPrompt, file, and eventName can be left unconnected. An unconnected input uses the value written on the node. 0, false, an empty string, and nil all count as written. A connected value wins, including an explicit zero. A merged task that is still blank fails. A value of the wrong type fails.\n\ntask is the prompt passed to pi. A merged value that is still blank fails. It is placed after --, so a prompt that starts with - is not read as a flag.\n\nmode must be text or json. A blank value and text both use -p. The CLI writes the final assistant text to stdout and exits. json uses --mode json, does not pass -p, and stdout is one JSON event per line. This selects the format of result on success.\n\nmodel is --model. A blank value omits the flag. provider is --provider and restricts model lookup. A provider without a model fails. thinking is --thinking. The values are off, minimal, low, medium, high, xhigh, and max. A blank value omits the flag. The node does not check model or thinking. A value the CLI rejects fails the task.\n\ncontinue, session, sessionId, fork, and noSession each choose a session, and only one may be set. continue adds --continue and continues the most recent session in the current directory. session is the path or id for --session. sessionId is the id for --session-id; the CLI creates it when it does not exist. fork is the path or id for --fork. noSession adds --no-session and keeps the session in memory. Setting none starts a new session. --resume is not passed, because it opens a selector.\n\ntools is --tools and is passed as given. A blank value omits the flag. Each non-blank appendSystemPrompt item is one --append-system-prompt. file lists paths included in the first prompt. Each item becomes one @path. A path that already starts with @ is not prefixed again.\n\neventName is the event name used for each line when mode is json. A blank value uses pi. It is not passed to pi.\n\nWhen mode is text, the exit code judges the task. When the code is 0, result is stdout without trailing newlines and sessionId is empty. A non-zero code fails the node. The error text uses stderr, then stdout. When mode is json, a non-zero exit, or an event whose type is error or extension_error, fails the node. The error text prefers the error field. On success, result is the raw last message_end line whose message.role is assistant, and sessionId is id from the session event. A missing message fails.\n\nWhen mode is json and the node runs inside the runtime, each stdout line is emitted as-is under eventName. The data field is line. The runtime event name is __CUSTOM__ followed by that name. The final message_end line is one of the events.\n\ndir is the process working directory. After trimming, an empty value uses the process working directory at this execution. A non-empty value is made absolute first. The result must be a directory, or the node fails. It is not resolved when the graph is built.\n\nThe caller starts this pi. Cancel and timeout use the task context. When this pi exits or is canceled, its process group is killed. A checkpoint keeps only the ordinary task input and these fields. Resume runs the node again. The command runs as the current user. This is not a sandbox. pi must be on PATH.",
+    "configSchema": {
+      "description": "values written on the node",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to pi"
+        },
+        "dir": {
+          "type": "string",
+          "description": "process working directory; empty uses the process working directory when the node runs"
+        },
+        "mode": {
+          "type": "string",
+          "description": "text or json; blank and text use -p, json uses --mode json"
+        },
+        "model": {
+          "type": "string",
+          "description": "value of --model; empty omits the flag"
+        },
+        "provider": {
+          "type": "string",
+          "description": "value of --provider; requires model"
+        },
+        "thinking": {
+          "type": "string",
+          "description": "off, minimal, low, medium, high, xhigh, or max; empty omits the flag"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with another session selector"
+        },
+        "session": {
+          "type": "string",
+          "description": "path or id for --session; empty omits the flag"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "id for --session-id; empty omits the flag"
+        },
+        "fork": {
+          "type": "string",
+          "description": "path or id for --fork; empty omits the flag"
+        },
+        "noSession": {
+          "type": "boolean",
+          "description": "add --no-session when true"
+        },
+        "tools": {
+          "type": "string",
+          "description": "value of --tools, passed as given; empty omits the flag"
+        },
+        "appendSystemPrompt": {
+          "type": "array",
+          "description": "each item is one --append-system-prompt; blank items are dropped",
+          "items": {
+            "type": "string"
+          }
+        },
+        "file": {
+          "type": "array",
+          "description": "paths included as @path; a leading @ is not added twice",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses pi"
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "zh-CN": {
+        "/title": "Pi",
+        "/description": "Pi 用本机 pi 完成一次任务。成功时输出这次任务的 result。mode 为 json 时还有 sessionId。任务失败则节点失败。\n\ntask、dir、mode、model、provider、thinking、continue、session、sessionId、fork、noSession、tools、appendSystemPrompt、file 和 eventName 可以不连线。未连线的输入使用节点上写的值。0、false、空字符串和 nil 都算写过。连线的值优先，显式零值也会覆盖。合并后 task 仍然是空白就失败。类型不对则失败。\n\ntask 是交给 pi 的提示。它写在 -- 后面。\n\nmode 只能是 text 或 json。空白和 text 都用 -p。json 用 --mode json，不传 -p。\n\nmodel 是 --model。provider 不为空而 model 为空则失败。thinking 可取 off、minimal、low、medium、high、xhigh、max。\n\ncontinue、session、sessionId、fork 和 noSession 只能设置一个。不传 --resume，因为它会打开选择界面。\n\ntools 原样传给 --tools。appendSystemPrompt 每一项单独传一个 --append-system-prompt。file 每一项变成一个 @路径。\n\neventName 是 json 每一行的事件名。空白则用 pi。\n\nmode 为 text 时，成功的 result 是 stdout 去掉末尾换行后的文本，sessionId 为空。mode 为 json 时，成功的 result 是最后一条 message.role 为 assistant 的 message_end 原文，sessionId 是 session 事件的 id。没有这条消息，或事件 type 为 error 或 extension_error，或退出码不是 0，节点失败。\n\nmode 为 json 时，stdout 的每一行用 eventName 原样发出。最后那条 message_end 也在事件里。\n\ndir 是进程工作目录。空则在节点执行时使用进程工作目录。\n\n调用方启动的是这个 pi。PATH 里需要有 pi。",
+        "/configSchema/description": "写在节点上的值",
+        "/configSchema/properties/task/description": "交给 pi 的提示",
+        "/contract/inputs/task/description": "交给 pi 的提示",
+        "/configSchema/properties/dir/description": "进程工作目录；空则在节点执行时使用进程工作目录",
+        "/contract/inputs/dir/description": "进程工作目录；空则在节点执行时使用进程工作目录",
+        "/configSchema/properties/mode/description": "text 或 json；空白和 text 用 -p，json 用 --mode json",
+        "/contract/inputs/mode/description": "text 或 json；空白和 text 用 -p，json 用 --mode json",
+        "/configSchema/properties/model/description": "--model 的值；空则不传",
+        "/contract/inputs/model/description": "--model 的值；空则不传",
+        "/configSchema/properties/provider/description": "--provider 的值；必须同时有 model",
+        "/contract/inputs/provider/description": "--provider 的值；必须同时有 model",
+        "/configSchema/properties/thinking/description": "off、minimal、low、medium、high、xhigh 或 max；空则不传",
+        "/contract/inputs/thinking/description": "off、minimal、low、medium、high、xhigh 或 max；空则不传",
+        "/configSchema/properties/continue/description": "为 true 时加上 --continue；不能和其他会话选择一起设置",
+        "/contract/inputs/continue/description": "为 true 时加上 --continue；不能和其他会话选择一起设置",
+        "/configSchema/properties/session/description": "--session 的路径或 id；空则不传",
+        "/contract/inputs/session/description": "--session 的路径或 id；空则不传",
+        "/configSchema/properties/sessionId/description": "--session-id 的 id；空则不传",
+        "/contract/inputs/sessionId/description": "--session-id 的 id；空则不传",
+        "/configSchema/properties/fork/description": "--fork 的路径或 id；空则不传",
+        "/contract/inputs/fork/description": "--fork 的路径或 id；空则不传",
+        "/configSchema/properties/noSession/description": "为 true 时加上 --no-session",
+        "/contract/inputs/noSession/description": "为 true 时加上 --no-session",
+        "/configSchema/properties/tools/description": "--tools 的值，原样传递；空则不传",
+        "/contract/inputs/tools/description": "--tools 的值，原样传递；空则不传",
+        "/configSchema/properties/appendSystemPrompt/description": "每一项单独传一个 --append-system-prompt；空白项去掉",
+        "/contract/inputs/appendSystemPrompt/description": "每一项单独传一个 --append-system-prompt；空白项去掉",
+        "/configSchema/properties/file/description": "每一项变成一个 @路径；已经以 @ 开头的不再加",
+        "/contract/inputs/file/description": "每一项变成一个 @路径；已经以 @ 开头的不再加",
+        "/configSchema/properties/eventName/description": "json 事件名；空则用 pi",
+        "/contract/inputs/eventName/description": "json 事件名；空则用 pi",
+        "/contract/outputs/result/description": "mode 为 text 时是最后的助手文本；否则是最后一条助手 message_end 原文",
+        "/contract/outputs/sessionId/description": "mode 为 json 时是 session 事件的 id；text 时为空"
+      }
+    },
+    "contract": {
+      "inputs": {
+        "task": {
+          "type": "string",
+          "description": "prompt passed to pi"
+        },
+        "dir": {
+          "type": "string",
+          "description": "process working directory; empty uses the process working directory when the node runs"
+        },
+        "mode": {
+          "type": "string",
+          "description": "text or json; blank and text use -p, json uses --mode json"
+        },
+        "model": {
+          "type": "string",
+          "description": "value of --model; empty omits the flag"
+        },
+        "provider": {
+          "type": "string",
+          "description": "value of --provider; requires model"
+        },
+        "thinking": {
+          "type": "string",
+          "description": "off, minimal, low, medium, high, xhigh, or max; empty omits the flag"
+        },
+        "continue": {
+          "type": "boolean",
+          "description": "add --continue when true; cannot be combined with another session selector"
+        },
+        "session": {
+          "type": "string",
+          "description": "path or id for --session; empty omits the flag"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "id for --session-id; empty omits the flag"
+        },
+        "fork": {
+          "type": "string",
+          "description": "path or id for --fork; empty omits the flag"
+        },
+        "noSession": {
+          "type": "boolean",
+          "description": "add --no-session when true"
+        },
+        "tools": {
+          "type": "string",
+          "description": "value of --tools, passed as given; empty omits the flag"
+        },
+        "appendSystemPrompt": {
+          "type": "array",
+          "description": "each item is one --append-system-prompt; blank items are dropped",
+          "element": {
+            "type": "string"
+          }
+        },
+        "file": {
+          "type": "array",
+          "description": "paths included as @path; a leading @ is not added twice",
+          "element": {
+            "type": "string"
+          }
+        },
+        "eventName": {
+          "type": "string",
+          "description": "json event name; empty uses pi"
+        }
+      },
+      "outputs": {
+        "result": {
+          "type": "string",
+          "description": "final assistant text when mode is text; otherwise the raw last assistant message_end line",
+          "required": true
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "id from the session event when mode is json; empty when mode is text",
+          "required": true
+        }
+      }
+    }
+  },
   "Bash": {
     "id": "Bash",
     "category": [
@@ -9999,7 +10687,7 @@
       "llm"
     ],
     "title": "LLMCaller",
-    "description": "LLMCaller resolves the current frame's model with llmKey, sends messages to it, and returns the one generated message.\n\nllmKey, toolDefsKey, eventName, and messages can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails. eventName is the business name of model part increments. An empty string uses message.\n\nmodel, stream, prompt, format, maxTokens, topP, temperature, tools, and allowedTools can be written on the node. An unset field keeps the resource value; an empty string, false, 0, or empty list written on the node is a real value. A missing key and an explicit nil both count as omitted and use the field. A nil field keeps the resource value. A present non-nil value replaces that field for this call only, including an empty string, false, 0, or an empty list, and is not written back to the resource. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. An omitted prompt uses the field, and a nil field leaves the model's prompt unchanged. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list. An empty toolDefsKey does not select a resource. A non-empty toolDefsKey selects a resource whose value is spec.ToolDefsGetter. Each call runs that function. A nil function is a node error. An empty list adds nothing. A non-empty toolDefsKey whose resource cannot be fetched, or whose value is not spec.ToolDefsGetter, is a node error.\n\nllmKey must resolve to a spec.LLMGetter resource. Each call runs that function. A nil function or a nil model is a node error. messages cannot be empty. A model error becomes a node failure.",
+    "description": "LLMCaller resolves the current frame's model with llmKey, sends messages to it, and returns the one generated message.\n\nllmKey, toolDefsKey, eventName, and messages can be left unconnected. An unconnected input uses the value written on the node, and 0, false, and an empty string all count as written. A connected value wins, including an explicit 0, false, or empty string. A value of the wrong type, or a result that breaks this node's rule, fails. eventName is the business name of model part increments. An empty string uses message.\n\nmodel, stream, prompt, format, maxTokens, topP, temperature, thinking, tools, and allowedTools can be written on the node. An unset field keeps the resource value; an empty string, false, 0, or empty list written on the node is a real value. A missing key and an explicit nil both count as omitted and use the field. A nil field keeps the resource value. A present non-nil value replaces that field for this call only, including an empty string, false, 0, or an empty list, and is not written back to the resource. This call's prompt is appended after the model's prompt. When both are non-empty, a blank line separates them. An empty prompt adds nothing. An omitted prompt uses the field, and a nil field leaves the model's prompt unchanged. The call's tools are the model's tools, then the definitions fetched by toolDefsKey, then tools. The same name keeps the later definition. An omitted tools value does not replace the model's list, and an empty list adds nothing. An omitted allowedTools list does not filter, while an empty list exposes no tools. allowedTools filters the combined list. An empty toolDefsKey does not select a resource. A non-empty toolDefsKey selects a resource whose value is spec.ToolDefsGetter. Each call runs that function. A nil function is a node error. An empty list adds nothing. A non-empty toolDefsKey whose resource cannot be fetched, or whose value is not spec.ToolDefsGetter, is a node error.\n\nllmKey must resolve to a spec.LLMGetter resource. Each call runs that function. A nil function or a nil model is a node error. messages cannot be empty. A model error becomes a node failure.",
     "configSchema": {
       "description": "values used when the same input is not connected",
       "type": "object",
@@ -10048,6 +10736,10 @@
           "description": "used when this input key is absent; an unset field does not replace the resource value",
           "type": "number"
         },
+        "thinking": {
+          "description": "thinking level for this call; an empty string omits it. Anthropic sends output_config.effort. OpenAI Responses sends reasoning.effort. Chat Completions sends reasoning_effort",
+          "type": "string"
+        },
         "tools": {
           "description": "used when this input key is absent; an unset field does not replace the resource value",
           "type": "array"
@@ -10062,7 +10754,7 @@
     "i18n": {
       "zh-CN": {
         "/title": "LLM 调用器",
-        "/description": "LLMCaller 用 llmKey 取回当前 frame 的模型，把 messages 发给它，并返回生成的那一条消息。\n\nllmKey、toolDefsKey、eventName 和 messages 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。eventName 是模型增量事件的业务名。空字符串使用 message。\n\nmodel、stream、prompt、format、maxTokens、topP、temperature、tools、allowedTools 可以写在节点上。字段没写就沿用资源上的值；写上空字符串、false、0 或空列表才是这次的值。键不存在或显式 nil 都是没传，用字段。字段也是 nil 时不覆盖资源上的值。非 nil 的连线只替换这一次，包括空字符串、false、0 和空列表，并且不写回资源。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。没传的 prompt 用字段，字段也是 nil 时不改变原来的 prompt。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。toolDefsKey 为空时不取资源。toolDefsKey 非空时取资源，资源值是 spec.ToolDefsGetter，每次调用都执行它。函数是 nil 是节点错误。返回空列表时不附加。toolDefsKey 非空但资源取不到，或资源值不是 spec.ToolDefsGetter 时，是节点错误。\n\nllmKey 必须能找到 spec.LLMGetter 资源，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。messages 不能为空。模型错误会变成节点失败。",
+        "/description": "LLMCaller 用 llmKey 取回当前 frame 的模型，把 messages 发给它，并返回生成的那一条消息。\n\nllmKey、toolDefsKey、eventName 和 messages 可以不连线。没连线时使用节点上为它写下的值，0、false 和空字符串都算写下了。连线上的值优先，显式的 0、false 或空字符串也会盖过节点上的值。类型不对，或结果不符合这个节点的规则，会失败。eventName 是模型增量事件的业务名。空字符串使用 message。\n\nmodel、stream、prompt、format、maxTokens、topP、temperature、thinking、tools、allowedTools 可以写在节点上。字段没写就沿用资源上的值；写上空字符串、false、0 或空列表才是这次的值。键不存在或显式 nil 都是没传，用字段。字段也是 nil 时不覆盖资源上的值。非 nil 的连线只替换这一次，包括空字符串、false、0 和空列表，并且不写回资源。这次的 prompt 接在模型原来的 prompt 后面。两边都不是空字符串时用空行隔开。空的 prompt 不另加内容。没传的 prompt 用字段，字段也是 nil 时不改变原来的 prompt。这次的工具列表是模型上的，再附上 toolDefsKey 取到的，再附上这次的 tools，同名保留后出现的。tools 没传不替换模型上的列表，空列表不附加。allowedTools 没传表示不过滤，空列表表示一个工具都不给。allowedTools 过滤合并后的列表。toolDefsKey 为空时不取资源。toolDefsKey 非空时取资源，资源值是 spec.ToolDefsGetter，每次调用都执行它。函数是 nil 是节点错误。返回空列表时不附加。toolDefsKey 非空但资源取不到，或资源值不是 spec.ToolDefsGetter 时，是节点错误。\n\nllmKey 必须能找到 spec.LLMGetter 资源，每次调用都执行它。函数是 nil 或返回 nil 是节点错误。messages 不能为空。模型错误会变成节点失败。",
         "/configSchema/description": "没连上该输入时使用的值",
         "/contract/inputs/llmKey/description": "Config.Slot 中 spec.LLMGetter 资源的 key",
         "/contract/inputs/toolDefsKey/description": "spec.ToolDefsGetter 资源的 key",
@@ -10075,6 +10767,7 @@
         "/contract/inputs/maxTokens/description": "这一次调用的最大输出 token 数",
         "/contract/inputs/topP/description": "这一次调用的 top-p",
         "/contract/inputs/temperature/description": "这一次调用的采样温度",
+        "/contract/inputs/thinking/description": "这一次调用的思考强度；空字符串不传",
         "/contract/inputs/tools/description": "这一次调用使用的工具定义",
         "/contract/inputs/allowedTools/description": "这一次调用暴露的工具名",
         "/contract/outputs/message/description": "生成的消息",
@@ -10089,6 +10782,7 @@
         "/configSchema/properties/maxTokens/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
         "/configSchema/properties/topP/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
         "/configSchema/properties/temperature/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
+        "/configSchema/properties/thinking/description": "这一次调用的思考强度；空字符串不传。Anthropic 发送 output_config.effort。OpenAI Responses 发送 reasoning.effort。Chat Completions 发送 reasoning_effort",
         "/configSchema/properties/tools/description": "该输入键没出现时使用；字段没写则不替换资源上的值",
         "/configSchema/properties/allowedTools/description": "该输入键没出现时使用；字段没写则不替换资源上的值"
       }
@@ -10143,6 +10837,10 @@
         "temperature": {
           "type": "number",
           "description": "sampling temperature for this call"
+        },
+        "thinking": {
+          "type": "string",
+          "description": "thinking level for this call; an empty string omits it"
         },
         "tools": {
           "type": "array",

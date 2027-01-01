@@ -391,6 +391,31 @@ func TestOpenAIMaxTokensUsesAPISpecificField(t *testing.T) {
 	}
 }
 
+func TestOpenAIThinkingUsesAPISpecificField(t *testing.T) {
+	responseBody, err := (response{OpenAI: OpenAI{thinking: "high"}}).buildBody(nil)
+	if err != nil {
+		t.Fatalf("build response body: %v", err)
+	}
+	reasoning, _ := responseBody["reasoning"].(map[string]any)
+	if reasoning["effort"] != "high" || responseBody["reasoning_effort"] != nil {
+		t.Fatalf("unexpected response thinking: %#v", responseBody)
+	}
+	completionBody, err := (completion{OpenAI: OpenAI{thinking: "low"}}).buildBody(nil)
+	if err != nil {
+		t.Fatalf("build completion body: %v", err)
+	}
+	if completionBody["reasoning_effort"] != "low" || completionBody["reasoning"] != nil {
+		t.Fatalf("unexpected completion thinking: %#v", completionBody)
+	}
+	plain, err := (response{}).buildBody(nil)
+	if err != nil {
+		t.Fatalf("build plain body: %v", err)
+	}
+	if _, exists := plain["reasoning"]; exists {
+		t.Fatalf("thinking sent when unset: %#v", plain["reasoning"])
+	}
+}
+
 func TestOpenAIToolsReturnsCopy(t *testing.T) {
 	llm := OpenAI{tools: []spec.ToolDef{{Name: "search"}}}
 	got := llm.Tools()

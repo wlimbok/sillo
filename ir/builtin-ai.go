@@ -51,7 +51,11 @@ func registerAIBuiltins(compiler *Compiler) {
 		return decodeConfig[ai.LLM]("LLM", resourceSpec.Config, allow("provider", "addr", "apiKey", "version", "autoBase64", "cacheTTL", "extraHeader", "betaFlags"))
 	})
 
-	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "eventName", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "tools", "allowedTools"))
+	registerActor[ai.Claude](compiler, "Claude", allow("task", "dir", "outputFormat", "includePartialMessages", "allowedTools", "permissionMode", "resume", "continue", "eventName"))
+	registerActor[ai.Codex](compiler, "Codex", allow("task", "dir", "json", "sandbox", "approveForMe", "resume", "resumeLast", "skipGitRepoCheck", "ephemeral", "eventName"))
+	registerActor[ai.OpenCode](compiler, "OpenCode", allow("task", "dir", "format", "model", "agent", "continue", "session", "fork", "worktree", "worktreeName", "file", "title", "archived", "thinking", "auto", "eventName"))
+	registerActor[ai.Pi](compiler, "Pi", allow("task", "dir", "mode", "model", "provider", "thinking", "continue", "session", "sessionId", "fork", "noSession", "tools", "appendSystemPrompt", "file", "eventName"))
+	registerActor[ai.LLMCaller](compiler, "LLMCaller", allow("llmKey", "toolDefsKey", "eventName", "messages", "model", "stream", "prompt", "format", "maxTokens", "topP", "temperature", "thinking", "tools", "allowedTools"))
 	registerActor[ai.ContextCompactor](compiler, "ContextCompactor", allow("llmKey", "messages", "threshold", "latest", "prompt"))
 	registerActor[ai.Jev](compiler, "Jev", allow("apiKey", "longContext", "state", "questions", "assets"))
 	registerActor[ai.JevQuestionFromFields](compiler, "JevQuestionFromFields", allow("type", "instructions", "criteria"))
