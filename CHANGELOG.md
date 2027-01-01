@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.6 - 2027-01-02
+
+- 图节点的 `graph` 就是那张图，`component` 就是那个组件。目录只登记 actor、router 和 resource。LLM 是唯一的 IR resource，不再读取 Launch 的 slot。
+- WebFetch 和 TavilySearch 一样是工具，也是 actor。AskUserQuestions 仍然会暂停。ContextCompactor 至少保留最新的估算 token，摘要写入一条 system 消息。原来的组件图移到 `example`。
+- 增加 Claude、Codex、OpenCode 和 Pi。每个节点按该命令的非交互参数完成一个任务，结果的文本格式跟随所选输出格式。
+- `LLMCaller` 可以设置 `thinking`。空字符串不传。Anthropic 写入 `output_config.effort`，OpenAI Responses 写入 `reasoning.effort`，Chat Completions 写入 `reasoning_effort`。
+- 节点执行时间不设置或为 0 时不限时，不再默认 5 分钟。正值小于 30 秒时按 30 秒。节点策略 `maxDuration` 可以替换这次运行的时间，`0s` 表示这个节点不限时。Graph 节点不占用这档时间。
+
+## 0.1.6 - 2027-01-02
+
+- A graph node's `graph` is the graph, and `component` is the component. The catalog registers only actors, routers, and resources. LLM is the only IR resource, and it no longer reads the Launch slot.
+- WebFetch is a tool and an actor, like TavilySearch. AskUserQuestions still suspends. ContextCompactor keeps at least the latest estimated tokens and writes the summary as a system message. The old component graphs moved to `example`.
+- Claude, Codex, OpenCode, and Pi are added. Each node runs that command's non-interactive task, and the result text follows the selected output format.
+- `LLMCaller` accepts `thinking`. An empty string is omitted. Anthropic sends `output_config.effort`, OpenAI Responses sends `reasoning.effort`, and Chat Completions sends `reasoning_effort`.
+- An unset or zero node execution time has no limit. It no longer defaults to 5 minutes. A positive value below 30 seconds runs as 30 seconds. A node policy `maxDuration` replaces the run time, and `0s` means that node has no limit. A Graph node does not consume this time.
+
 ## 0.1.5 - 2026-12-31
 
 - `AcquireMutex` 和 `ReleaseMutex` 的配置字段 `key` 使用 JSON 名 `key`。
